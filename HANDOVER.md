@@ -87,7 +87,7 @@ Timeline (6 weeks): week 1 discovery and sitemap; weeks 2-3 UI/UX design and rev
 ## 8. Open items (ask the owner, do not guess)
 
 - The domain name. (Decided by the owner on 9 Dec 2026: the name is Junks Media; the logo still reads "Junks".)
-- Brand assets: logo (SVG), colours, fonts. Design references beyond the two links above.
+- Brand assets: logo (done 9 Dec 2026, traced from the owner's PNG to SVG; red `#CF3239`), fonts. Design references beyond the two links above.
 - About page: video source, logo files, and whether it belongs in the scope.
 - Newsletter provider (Resend or Mailchimp), the ticketing platform and merch store URLs.
 - GitHub org and repository for the project, and the Cloudflare account that will own the domain.

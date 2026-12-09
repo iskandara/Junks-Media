@@ -57,7 +57,7 @@ const sections = [
 ---
 <Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
   <div class="themed" style={themeStyle(t)}>
-    <section class="relative overflow-clip px-4 pb-16 pt-12 sm:px-10" aria-labelledby="show-h">
+    <section class="relative overflow-clip px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="show-h">
       {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
       <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
       <div class="fit-box relative mx-auto flex max-w-[1440px] flex-col gap-5">

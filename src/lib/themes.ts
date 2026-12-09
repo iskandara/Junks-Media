@@ -42,7 +42,7 @@ interface Preset {
 export const PRESETS = {
   'junks-red': {
     label: 'Junks red',
-    background: '#D71F1A',
+    background: '#CF3239',
     text: '#FFFFFF',
     accent: '#FFE27A',
     paper: '#F2EBDC',
@@ -173,7 +173,8 @@ export function fitStyle(text: string): string {
 
 /** Google Fonts stylesheet URL for the given fonts plus the site's base fonts. */
 export function googleFontsUrl(fonts: Iterable<FontRequest>): string {
-  const families = new Set<string>(['Archivo:wght@400;600;800', 'Pacifico', FONTS.anton.google]);
+  // Space Mono is the receipt menu (Header.astro).
+  const families = new Set<string>(['Archivo:wght@400;600;800', FONTS.anton.google, 'Space+Mono:wght@400;700']);
   // Noto Sans JP is served in unicode-range slices, so a page only downloads the glyphs it shows.
   for (const id of fonts) families.add(id === 'jp' ? 'Noto+Sans+JP:wght@900' : FONTS[id].google);
   return `https://fonts.googleapis.com/css2?${[...families].map((f) => `family=${f}`).join('&')}&display=swap`;

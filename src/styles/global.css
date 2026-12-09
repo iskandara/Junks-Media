@@ -2,8 +2,11 @@
 
 /* Junks master brand. Shows bring their own colours through --bg/--ink/--accent/--paper/--headline. */
 @theme {
-  --color-junks: #d71f1a;
-  --color-junks-dark: #b5150f;
+  /* Junks red is the logo's own red (traced logo, 9 Dec 2026; was #d71f1a). */
+  --color-junks: #cf3239;
+  --color-junks-dark: #a8242a;
+  /* Footer panel. Same as the Night blue show theme. */
+  --color-navy: #101b3d;
   /* Site background and light text on ink. Still called "cream" in the classes (bg-cream, text-cream);
      the owner changed it to white on 9 Dec 2026 (was #f2ebdc). Show themes keep their own colours. */
   --color-cream: #ffffff;
@@ -11,14 +14,14 @@
   --color-highlight: #ffe27a;
   --font-sans: 'Archivo', system-ui, sans-serif;
   --font-poster: 'Anton', 'Archivo', sans-serif;
-  --font-logo: 'Pacifico', cursive;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
   /* Strong ease-out for UI motion (utility: ease-snap). */
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
   html {
-    /* --hdr is the sticky header's height; Header.astro keeps it exact as the header wraps. */
+    /* There is no header bar (the receipt menu floats), so anchors land at the very top. */
     scroll-padding-top: var(--hdr);
     -webkit-text-size-adjust: 100%;
   }
@@ -107,8 +110,13 @@
    poster and the page snaps to each one. Stage mode (below): the frame is pinned under the header,
    the page scrolls through invisible steps, and each step drives one show's wipe-in. */
 :root {
-  --hdr: 5.25rem;
+  /* No header bar any more: the receipt menu floats over the page, so the stage is the full screen.
+     --hdr stays as the one place to change if a bar ever comes back. */
+  --hdr: 0px;
   --step-h: calc(100svh - var(--hdr));
+  /* Room at the top of each page's first section (and each stage poster) so nothing sits under the
+     closed receipt (Header.astro). Use as pt-(--clear). */
+  --clear: 7rem;
 }
 /* Fallback snapping only. Proximity never traps the reader between distant snap points; in stage mode
    the snapping to each show is done by the script in PastStage.astro, only inside the stage. */
@@ -283,6 +291,152 @@ html:has(.stage) {
     }
   }
 }
+/* ---------- Receipt menu (Header.astro) ----------
+   Till-roll paper with a torn bottom edge. The tear is a mask, so the drop shadow sits on the wrapper
+   (a mask would clip a shadow on the paper itself). Opening grows the paper (grid rows 0fr to 1fr)
+   and prints the lines in one after another. */
+.receipt-wrap {
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.16)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3));
+}
+.receipt {
+  --tear: 10px;
+  background: #fbfaf6;
+  padding-bottom: var(--tear);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear) + 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H64V6L60 9 56 5 51 8 47 4 43 9 38 6 34 10 29 5 25 8 20 4 16 9 11 6 7 10 3 5 0 7Z'/%3E%3C/svg%3E")
+      bottom left / 64px var(--tear) repeat-x;
+}
+.receipt-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 480ms var(--ease-snap);
+}
+[data-open] .receipt-body {
+  grid-template-rows: 1fr;
+}
+.receipt-scroll {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-open] .receipt-scroll {
+  /* A short screen (phone held sideways) scrolls the receipt instead of cutting it off. */
+  max-height: calc(100svh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.receipt-rule {
+  margin-block: 0.75rem;
+  border-top: 2px dashed currentColor;
+  opacity: 0.55;
+}
+.receipt-line {
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 200ms ease-out,
+    translate 260ms var(--ease-snap);
+}
+[data-open] .receipt-line {
+  opacity: 1;
+  translate: none;
+  transition-delay: calc(120ms + var(--i, 0) * 45ms);
+}
+/* Two dots that turn into a cross. */
+.receipt-icon {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.receipt-icon i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 999px;
+  background: currentColor;
+  transition:
+    width 220ms var(--ease-snap),
+    translate 220ms var(--ease-snap),
+    rotate 220ms var(--ease-snap),
+    border-radius 220ms;
+}
+.receipt-icon i:first-child {
+  translate: -5px 0;
+}
+.receipt-icon i:last-child {
+  translate: 5px 0;
+}
+[data-open] .receipt-icon i {
+  width: 18px;
+  height: 2.5px;
+  margin: -1.25px 0 0 -9px;
+  border-radius: 1px;
+  translate: none;
+}
+[data-open] .receipt-icon i:first-child {
+  rotate: 45deg;
+}
+[data-open] .receipt-icon i:last-child {
+  rotate: -45deg;
+}
+.receipt-toggle:focus-visible,
+.receipt a:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Photo montage (Montage.astro) ----------
+   A light strip of washed-out photos. A tile changing photo shows a tiny copy of the next one,
+   scaled up without smoothing (a mosaic), for a moment before the sharp photo lands. */
+.montage {
+  background: #f3f1ec;
+  color: var(--color-ink);
+}
+.montage-strip {
+  display: flex;
+  gap: 4px;
+  height: clamp(180px, 28vw, 380px);
+  padding: 0 4px 4px;
+}
+.montage-tile {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: #e4e0d7;
+}
+.montage-tile:nth-child(n + 5) {
+  display: none;
+}
+@media (min-width: 640px) {
+  .montage-tile:nth-child(n + 5) {
+    display: block;
+  }
+}
+.montage-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.7) contrast(0.92) brightness(1.08);
+}
+.montage-pixel {
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.montage-tile[data-glitch] .montage-pixel {
+  opacity: 1;
+}
+.montage-pause:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

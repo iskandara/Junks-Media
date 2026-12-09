@@ -2,7 +2,7 @@
 
 Static site for Junks Media, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Workers (static assets plus a small Worker for the contact form and the nightly rebuild). Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
 
-**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. The page ends with About and the contact form. The red circle logo stays in the header throughout.
+**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. The page ends with About and the contact form. The Junks logo stays on a small torn receipt in the top-left corner throughout; tapping it unrolls the menu. The page ends with a navy footer (sitemap, contact, a huge red Junks) and a strip of show photos that keep swapping.
 
 > All shows, artists, venues and products in `src/content/` are **placeholders** ("Sample Artist A", "[Placeholder address]"). Replace them in the CMS before launch.
 
@@ -64,7 +64,7 @@ Node 22.12+.
 Add it in `src/lib/themes.ts` (check text contrast is at least 4.5:1), then add the same value to the `preset` or `headlineFont` options in `public/admin/config.yml`.
 
 ### Motion
-The home page's past shows sit in a pinned "stage" (`.stage` in `global.css`, markup in `index.astro`). One invisible full-height step per show gives the page its scroll length; each step's view timeline drives that show's wipe-in (`timeline-scope` on the stage lets the pinned layers read the steps' timelines). A short script in `index.astro` settles the page on one show when scrolling stops, only inside the stage, and scrolls a covered show into view when keyboard focus enters it. `--hdr` (set by `Header.astro`) keeps the stage and snap points exactly under the sticky header. Browsers without `timeline-scope` and scroll-driven animations, and anyone with reduced motion, get sticky full-screen posters that stack as they scroll instead. The hero poster has a one-time entrance on load; the SOLD OUT stamp is scroll-driven. Everything stops under `prefers-reduced-motion`.
+The home page's past shows sit in a pinned "stage" (`.stage` in `global.css`, markup in `index.astro`). One invisible full-height step per show gives the page its scroll length; each step's view timeline drives that show's wipe-in (`timeline-scope` on the stage lets the pinned layers read the steps' timelines). A short script in `index.astro` settles the page on one show when scrolling stops, only inside the stage, and scrolls a covered show into view when keyboard focus enters it. There is no header bar (`--hdr` is 0); the floating receipt menu sits over the content, and each page's first section starts below it with `pt-(--clear)`. Browsers without `timeline-scope` and scroll-driven animations, and anyone with reduced motion, get sticky full-screen posters that stack as they scroll instead. The hero poster has a one-time entrance on load; the SOLD OUT stamp is scroll-driven. Everything stops under `prefers-reduced-motion`.
 
 Stress test: `npm run dev`, then open `/dev/break-ui/worst/` (also `demo`, `empty`, `one`). It renders the show components with worst-case data from `src/dev/break-ui-fixtures.ts` and is not built in production.
 Sections that clip their content use `overflow-clip`, not `overflow-hidden`: `overflow: hidden` makes the section its own scroll container and the animations never run.
@@ -107,7 +107,8 @@ Put the GA4 ID in **Settings > Site settings**. Empty means no analytics script 
 ---
 
 ## Not done yet (open items)
-- Real logo (SVG): `src/components/Logo.astro` is a stand-in (wordmark in Pacifico on the red circle).
+- Logo: done. `src/assets/logo/junks-wordmark.svg` is traced from the owner's PNG (red `#CF3239`); `Logo.astro` renders it in any colour.
+- Footer photo strip (`Montage.astro`): uses show gallery photos once there are 6 or more, else the sample images in `src/assets/montage/` (labelled "Sample photos"). Delete the samples once real galleries exist.
 - About hero video: placeholder only, as agreed in `HANDOVER.md` section 5. The reference page (gchf.kr/about.html) could not be opened from the build environment.
 - Newsletter: left out for now (owner's call). Provider still open (Resend or Mailchimp).
 - Fonts are free Google Fonts, loaded from Google. Self-host or swap once brand fonts are chosen.

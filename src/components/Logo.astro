@@ -1,10 +1,28 @@
 ---
-// TODO(logo): replace with the real Junks SVG once the owner uploads it (HANDOVER.md, open items).
-// Until then this is the wordmark set in Pacifico inside the red circle, as on the Instagram avatar.
-interface Props { size?: number; class?: string }
-const { size = 64, class: className = '' } = Astro.props;
+// The Junks wordmark, traced from the owner's logo file (src/assets/logo/junks-wordmark.svg).
+// Size it with a width class (the height follows). Colour comes from `tone`; the default is Junks red.
+// `sticker` puts it on a white paper label with an ink border, for red or photo backgrounds.
+// With `label` it is announced as an image (use when it is the only content of a link);
+// without, it is decorative and hidden from screen readers.
+import Wordmark from '../assets/logo/junks-wordmark.svg';
+
+interface Props {
+  class?: string;
+  tone?: 'red' | 'white' | 'ink' | 'navy';
+  sticker?: boolean;
+  label?: string;
+}
+const { class: className = 'w-32', tone = 'red', sticker = false, label } = Astro.props;
+const color = { red: 'text-junks', white: 'text-white', ink: 'text-ink', navy: 'text-navy' }[tone];
+const role = label ? 'img' : undefined;
+const hidden = label ? undefined : 'true';
 ---
-<span
-  class:list={['inline-flex items-center justify-center rounded-full bg-junks text-white font-logo leading-none select-none', className]}
-  style={`width:${size}px;height:${size}px;font-size:${Math.round(size * 0.27)}px`}
-  aria-hidden="true">Junks</span>
+{sticker ? (
+  <span
+    class:list={['inline-block -rotate-3 border-4 border-ink bg-white px-[6%] py-[4%] shadow-[8px_8px_0_#141414]', className]}
+    role={role} aria-label={label} aria-hidden={hidden}>
+    <Wordmark class="block h-auto w-full text-junks" aria-hidden="true" focusable="false" />
+  </span>
+) : (
+  <Wordmark class={`block h-auto ${color} ${className}`} focusable="false" role={role} aria-label={label} aria-hidden={hidden} />
+)}

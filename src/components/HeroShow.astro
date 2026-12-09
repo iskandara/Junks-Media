@@ -10,7 +10,7 @@ const { show, others } = Astro.props;
 const t = show ? showTheme(show) : undefined;
 const venue = show ? await showVenue(show) : undefined;
 ---
-<section id="next" aria-labelledby="next-h" class="relative overflow-clip bg-junks px-4 pb-24 pt-14 text-white sm:px-10">
+<section id="next" aria-labelledby="next-h" class="relative overflow-clip bg-junks px-4 pb-24 pt-(--clear) text-white sm:px-10">
   <div class="mx-auto flex max-w-[1440px] flex-col items-center gap-7">
     <p class="font-poster text-xl uppercase">Next up from Junks</p>
     {show && t ? (

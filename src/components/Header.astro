@@ -1,41 +1,98 @@
 ---
+// Site menu: a torn till receipt with the Junks logo, floating top-left on every page (there is no
+// header bar). The dots button "prints" the receipt longer to show the menu as receipt lines.
+// Closed menu links are inert, so keyboard and screen-reader users only meet them once it is open.
+// Esc or a click outside closes it. With reduced motion it opens without the printing animation.
 import Logo from './Logo.astro';
+import { getSite } from '../lib/site';
+
+const site = await getSite();
 const path = Astro.url.pathname;
 const links = [
   { href: '/shows/', label: 'Upcoming' },
   { href: '/past/', label: 'Past shows' },
   { href: '/merch/', label: 'Merch' },
   { href: '/about/', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
 ];
+const instagram = site.socials.find((s) => /instagram/i.test(s.label));
 ---
-<header class="sticky top-0 z-50 border-b-[3px] border-ink bg-cream">
-  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3 py-3 min-[360px]:px-4 sm:px-10">
-    <a href="/" class="flex items-center gap-3 no-underline" aria-label="Junks Media, home">
-      <Logo size={56} />
-    </a>
-    <nav aria-label="Main">
-      <!-- Below 360px the gap shrinks so the four links stay on one row (a third row ate 30% of a small phone). -->
-      <ul class="flex flex-wrap gap-x-2.5 gap-y-1 text-[15px] font-extrabold min-[360px]:gap-x-5 sm:gap-x-7">
-        {links.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              aria-current={path === l.href ? 'page' : undefined}
-              class="inline-block py-3 underline-offset-[6px] decoration-[3px] hover:underline aria-[current=page]:underline"
-            >{l.label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+<header class="receipt-wrap fixed left-3 top-3 z-50 sm:left-5 sm:top-5" data-receipt>
+  <div class="receipt w-[180px] font-mono text-ink sm:w-[212px]">
+    <div class="flex items-center justify-between gap-2 py-2 pl-3.5 pr-1.5">
+      <a href="/" aria-label="Junks Media, home" class="block py-1.5">
+        <Logo class="w-[104px] sm:w-[128px]" />
+      </a>
+      <button
+        type="button"
+        class="receipt-toggle grid size-11 place-items-center"
+        aria-expanded="false"
+        aria-controls="receipt-menu"
+        aria-label="Menu"
+        data-receipt-toggle
+      >
+        <span class="receipt-icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+
+    <div id="receipt-menu" class="receipt-body" inert data-receipt-body>
+      <div class="receipt-scroll">
+        <div class="px-3.5 pb-5 text-[13px] leading-snug">
+          <p class="receipt-rule" aria-hidden="true"></p>
+          <p class="text-center text-[11px] font-bold uppercase tracking-[.2em]">Junks Media</p>
+          {site.tagline && <p class="mt-1 text-center text-[11px] uppercase">{site.tagline}</p>}
+          <p class="receipt-rule" aria-hidden="true"></p>
+          <nav aria-label="Main">
+            <ul>
+              {links.map((l, i) => (
+                <li class="receipt-line" style={`--i:${i}`}>
+                  <a
+                    href={l.href}
+                    aria-current={path === l.href ? 'page' : undefined}
+                    class="flex min-h-11 items-center gap-3 py-2 font-bold uppercase no-underline hover:underline aria-[current=page]:underline decoration-2 underline-offset-4"
+                  >
+                    <span class="text-[11px] font-normal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <span>{l.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p class="receipt-rule" aria-hidden="true"></p>
+          <p class="receipt-line flex justify-between text-[11px] uppercase" style={`--i:${links.length}`} aria-hidden="true">
+            <span>Items</span><span>{String(links.length).padStart(2, '0')}</span>
+          </p>
+          {instagram && (
+            <a href={instagram.url} rel="noopener" class="receipt-line flex min-h-11 items-center justify-between text-[11px] font-bold uppercase no-underline hover:underline" style={`--i:${links.length + 1}`}>
+              <span>Instagram</span><span aria-hidden="true">&nearr;</span>
+            </a>
+          )}
+          <p class="receipt-rule" aria-hidden="true"></p>
+          <p class="receipt-line text-center text-[11px] font-bold uppercase tracking-[.2em]" style={`--i:${links.length + 2}`}>Thank you</p>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
+
 <script>
-  // Keep --hdr equal to the sticky header's real height (it wraps onto two lines on phones),
-  // so pinned sections and snap points line up exactly under it.
-  const header = document.querySelector('header');
-  if (header) {
-    const setHdr = () => document.documentElement.style.setProperty('--hdr', `${header.offsetHeight}px`);
-    setHdr();
-    new ResizeObserver(setHdr).observe(header);
+  const wrap = document.querySelector<HTMLElement>('[data-receipt]');
+  const toggle = wrap?.querySelector<HTMLButtonElement>('[data-receipt-toggle]');
+  const body = wrap?.querySelector<HTMLElement>('[data-receipt-body]');
+  if (wrap && toggle && body) {
+    const set = (open: boolean) => {
+      wrap.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      body.inert = !open;
+    };
+    toggle.addEventListener('click', () => set(!wrap.hasAttribute('data-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrap.hasAttribute('data-open')) { set(false); toggle.focus(); }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (wrap.hasAttribute('data-open') && !wrap.contains(e.target as Node)) set(false);
+    });
+    // Following an in-page link (Contact on the home page) should not leave the receipt open over it.
+    body.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
   }
 </script>

@@ -12,11 +12,12 @@ Direction: Design A, "Poster wall", chosen by the owner on 2026-12-09.
 
 | Choice | Reason |
 |---|---|
-| Junks red `#D71F1A` + white `#FFFFFF` + ink `#141414` | Red is the logo; white and ink are paper and toner. These three stay on every page. (White replaced cream `#F2EBDC` at the owner's request, 9 Dec 2026; the token is still named `cream`.) |
+| Junks red `#CF3239` (from the logo file) + navy `#101B3D` (footer) + white `#FFFFFF` + ink `#141414` | Red is the logo; white and ink are paper and toner. These three stay on every page. (White replaced cream `#F2EBDC` at the owner's request, 9 Dec 2026; the token is still named `cream`.) |
 | One accent per show (`accent` in each preset) | Each poster gets a single highlight colour for its key line, never spread across the page. |
 | Full colour takeover per past show | The owner asked for each show to change the whole site's mood. On any one screen there is one background plus one accent, so the page holds 2 core colours + 1 accent even though the scroll passes several. |
 | Anton (headlines) | Condensed poster type that fits long band names on one line. |
-| Pacifico (logo wordmark only) | Matches the hand-lettered feel of the current red circle logo until the real file arrives. |
+| Logo: traced SVG of the owner's wordmark, no font | One shape in every size, any colour via `currentColor`. Space Mono sets the receipt menu and small labels. |
+| Receipt menu, navy footer, photo strip | Owner's request, 9 Dec 2026: the logo lives on a torn till receipt (top left, all pages) that unrolls into the menu; the footer is a navy panel with a giant red Junks; under it a light strip of photos that swap through a brief pixel mosaic, with a Pause button, nothing moving under reduced motion. |
 | Archivo (body) | Sturdy grotesque that stays readable at small sizes under loud headlines. |
 | Per-show fonts (Pirata One, Bebas Neue, Archivo Black, Special Elite, DM Serif Display, Shrikhand) | Each maps to a gig genre look: gothic, festival, xerox punk, typewriter zine, classic, retro. Picked per show in the CMS. |
 | Uppercase headlines | Flyer convention. Uppercase text uses normal letter-spacing; no wide-tracked labels. |

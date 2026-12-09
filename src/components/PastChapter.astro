@@ -19,7 +19,7 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
 <article
   aria-labelledby={headingId}
   data-layer={index}
-  class:list={['themed stage-layer flex items-center overflow-clip border-t-4 border-ink px-4 py-10 sm:px-10', { 'stage-last': last }]}
+  class:list={['themed stage-layer flex items-center overflow-clip border-t-4 border-ink px-4 pb-10 pt-(--clear) sm:px-10', { 'stage-last': last }]}
   style={themeStyle(t) + timelines}
 >
   {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute top-16 size-[640px] rounded-full opacity-20 md:opacity-50 ${flip ? '-left-24' : '-right-24'}`}></div>}

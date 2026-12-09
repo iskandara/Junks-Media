@@ -1,22 +1,57 @@
 ---
+// Footer: a navy panel (rounded, with a big curve on the left on wide screens) holding the tagline,
+// the sitemap and contact links, and the Junks wordmark set huge in red along the bottom.
+// Under it, the photo montage ends the page.
 import Logo from './Logo.astro';
+import Montage from './Montage.astro';
 import { getSite } from '../lib/site';
+
 const site = await getSite();
 const year = new Date().getFullYear();
-// 44px tap target (py-2.5 + 24px line), underline drops on hover, highlight on press.
-const link = 'self-start py-2.5 underline decoration-2 underline-offset-4 hover:no-underline active:text-highlight';
+const sitemap = [
+  { href: '/', label: 'Home' },
+  { href: '/shows/', label: 'Upcoming shows' },
+  { href: '/past/', label: 'Past shows' },
+  { href: '/merch/', label: 'Merch' },
+  { href: '/about/', label: 'About' },
+];
+// 44px tap targets (py-2.5 + 24px line).
+const link = 'inline-block py-2.5 no-underline hover:underline decoration-2 underline-offset-4';
+const heading = 'font-mono text-[11px] font-bold uppercase tracking-[.2em] text-white/75';
 ---
-<footer class="bg-ink text-cream">
-  <div class="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8 px-4 py-12 sm:px-10">
-    <div class="flex items-center gap-4">
-      <Logo size={72} />
-      {site.tagline && <p class="max-w-md font-poster text-2xl uppercase leading-tight">{site.tagline}</p>}
-    </div>
-    <div class="flex flex-col text-base">
-      {site.emails.info && <a href={`mailto:${site.emails.info}`} class={link}>{site.emails.info}</a>}
-      {site.emails.booking && <a href={`mailto:${site.emails.booking}`} class={link}>{site.emails.booking}</a>}
-      {site.socials.map((s) => <a href={s.url} class={link} rel="noopener">{s.label}</a>)}
-      <p class="mt-2 text-sm">© {year} {site.name}</p>
+<footer class="bg-white">
+  <div class="p-2 sm:p-3">
+    <div class="relative overflow-clip rounded-[28px] bg-navy text-white sm:rounded-[40px] lg:rounded-l-[min(24vw,340px)]">
+      <div class="grid gap-10 px-6 pt-12 sm:grid-cols-2 sm:px-12 sm:pt-16 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pl-[min(17vw,250px)]">
+        <div>
+          {site.tagline && <p class="max-w-sm font-poster text-3xl uppercase leading-tight sm:text-4xl">{site.tagline}</p>}
+          <p class="mt-4 text-sm">© {year} {site.name}</p>
+        </div>
+        <nav aria-labelledby="footer-sitemap">
+          <h2 id="footer-sitemap" class={heading}>Sitemap</h2>
+          <ul class="mt-3">
+            {sitemap.map((l) => <li><a href={l.href} class={link}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+        <div>
+          <h2 class={heading}>Get in touch</h2>
+          <ul class="mt-3">
+            <li><a href="/#contact" class={link}>Contact and booking</a></li>
+            {site.emails.info && <li><a href={`mailto:${site.emails.info}`} class={`${link} [overflow-wrap:anywhere]`}>{site.emails.info}</a></li>}
+            {site.emails.booking && <li><a href={`mailto:${site.emails.booking}`} class={`${link} [overflow-wrap:anywhere]`}>{site.emails.booking}</a></li>}
+          </ul>
+        </div>
+        {site.socials.length > 0 && (
+          <div>
+            <h2 class={heading}>Follow</h2>
+            <ul class="mt-3">
+              {site.socials.map((s) => <li><a href={s.url} rel="noopener" class={link}>{s.label}</a></li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+      <Logo tone="red" class="ml-auto mr-[4%] mt-10 w-[min(90%,1180px)] pb-[3%] sm:mt-16" />
     </div>
   </div>
+  <Montage />
 </footer>
