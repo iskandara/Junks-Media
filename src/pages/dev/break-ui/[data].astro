@@ -1,0 +1,83 @@
+---
+// Dev-only stress page for break-ui: renders the data-driven components with demo or worst-case data.
+// Not built in production: getStaticPaths returns nothing outside `astro dev`.
+// Open http://localhost:4321/dev/break-ui/worst/ (demo | worst | empty | one). The dataset lives in the
+// path because dev mode strips query strings from prerendered pages.
+import Base from '../../../layouts/Base.astro';
+import HeroShow from '../../../components/HeroShow.astro';
+import PastChapter from '../../../components/PastChapter.astro';
+import ShowCard from '../../../components/ShowCard.astro';
+import DateBlock from '../../../components/DateBlock.astro';
+import VenueBlock from '../../../components/VenueBlock.astro';
+import TicketsBlock from '../../../components/TicketsBlock.astro';
+import { getShows, showTheme, showVenue, type Show } from '../../../lib/shows';
+import { worstUpcoming, worstPast, worstVenue } from '../../../dev/break-ui-fixtures';
+
+const states = ['demo', 'worst', 'empty', 'one'] as const;
+type State = (typeof states)[number];
+
+export function getStaticPaths() {
+  // Runs in its own scope (Astro rule), so the list is repeated here.
+  return import.meta.env.DEV ? ['demo', 'worst', 'empty', 'one'].map((data) => ({ params: { data } })) : [];
+}
+
+const state = Astro.params.data as State;
+
+// The data boundary: everything below renders whichever dataset was chosen here.
+const demo = await getShows();
+let upcoming: Show[];
+let past: Show[];
+if (state === 'worst') { upcoming = worstUpcoming; past = worstPast; }
+else if (state === 'empty') { upcoming = []; past = []; }
+else if (state === 'one') { upcoming = demo.upcoming.slice(0, 1); past = demo.past.slice(0, 1); }
+else { upcoming = demo.upcoming; past = demo.past; }
+const featured = upcoming.find((s) => s.data.featured) ?? upcoming[0];
+const others = upcoming.filter((s) => s !== featured);
+const chapters = past.slice(0, 6);
+const detail = upcoming[0] ?? past[0];
+const venue = state === 'worst' ? worstVenue : detail ? await showVenue(detail) : undefined;
+const fonts = [...upcoming, ...past].map((s) => showTheme(s).fontId);
+---
+<Base title="break-ui (dev)" description="Dev-only stress page" fonts={fonts}>
+  <HeroShow show={featured} others={others} />
+
+  <section class="bg-ink px-4 py-10 text-cream sm:px-10"><h2 class="font-poster text-5xl uppercase">Past shows stage</h2></section>
+  {chapters.length > 0 ? (
+    <div class="stage" style={`--n:${chapters.length};timeline-scope:${chapters.map((_, i) => `--step-${i}`).join(',')}`}>
+      <div class="stage-pin">
+        {chapters.map((s, i) => <PastChapter show={s} index={i} last={i === chapters.length - 1} />)}
+      </div>
+      <div class="stage-steps" aria-hidden="true">
+        {chapters.map((_, i) => <div class="stage-step" style={`view-timeline-name:--step-${i}`}></div>)}
+      </div>
+    </div>
+  ) : <p class="px-4 py-10 sm:px-10">No past shows: the home page hides this section.</p>}
+
+  <section class="px-4 py-14 sm:px-10">
+    <h2 class="font-poster text-5xl uppercase">Show cards</h2>
+    {upcoming.length + past.length === 0 ? <p class="mt-4">No shows.</p> : (
+      <ul class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {[...upcoming, ...past].map((s, i) => <li><ShowCard show={s} tilt={i % 2 ? 1.5 : -1.5} /></li>)}
+      </ul>
+    )}
+  </section>
+
+  {detail && (
+    <section class="themed px-4 py-14 sm:px-10" style={`--bg:#F2EBDC;--ink:#141414;--accent:#E8508C;--paper:#FFE27A;--paper-ink:#141414;`}>
+      <h2 class="font-poster text-5xl uppercase">Show page blocks</h2>
+      <div class="mt-8 grid gap-12 md:grid-cols-2">
+        <DateBlock show={detail} />
+        <VenueBlock venue={venue} city={detail.data.city} />
+      </div>
+      <div class="mt-12"><TicketsBlock show={detail} past={!upcoming.includes(detail)} next={others[0]} /></div>
+    </section>
+  )}
+
+  <nav aria-label="Dataset" class="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 gap-1 rounded-full bg-neutral-200 p-1 font-[system-ui] text-sm shadow">
+    {states.map((s) => (
+      <a href={`/dev/break-ui/${s}/`} aria-current={s === state ? 'true' : undefined} class={`rounded-full px-3 py-1.5 no-underline ${s === state ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600'}`}>
+        {s === 'demo' ? 'Demo data' : s === 'worst' ? 'Worst case' : s === 'empty' ? 'Empty' : 'One'}
+      </a>
+    ))}
+  </nav>
+</Base>

@@ -19,7 +19,7 @@ const notes = show.data.entryNotes ? await marked.parse(show.data.entryNotes) : 
   ) : show.data.soldOut ? (
     <p class="font-poster text-4xl uppercase">Sold out</p>
   ) : show.data.ticketUrl ? (
-    <a href={show.data.ticketUrl} rel="noopener" class="self-start border-[3px] border-ink bg-junks px-6 py-3 font-poster text-2xl uppercase text-white no-underline shadow-[5px_5px_0_#141414] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#141414] active:shadow-none">Buy tickets</a>
+    <a href={show.data.ticketUrl} rel="noopener" class="self-start border-[3px] border-ink bg-junks px-6 py-3 font-poster text-2xl uppercase text-white no-underline shadow-[5px_5px_0_#141414] transition-[translate,box-shadow] duration-150 ease-snap hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#141414] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none active:duration-75">Buy tickets</a>
   ) : (
     <p class="text-xl font-extrabold">Ticket link goes live when sales open.</p>
   )}

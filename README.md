@@ -62,7 +62,9 @@ Node 22.12+.
 Add it in `src/lib/themes.ts` (check text contrast is at least 4.5:1), then add the same value to the `preset` or `headlineFont` options in `public/admin/config.yml`.
 
 ### Motion
-The poster "paste" and the SOLD OUT stamp use CSS scroll-driven animations (`animation-timeline: view()`). Browsers without support show the posters without motion. Everything stops under `prefers-reduced-motion`.
+The home page's past shows sit in a pinned "stage" (`.stage` in `global.css`, markup in `index.astro`). One invisible full-height step per show gives the page its scroll length; each step's view timeline drives that show's wipe-in (`timeline-scope` on the stage lets the pinned layers read the steps' timelines). A short script in `index.astro` settles the page on one show when scrolling stops, only inside the stage, and scrolls a covered show into view when keyboard focus enters it. `--hdr` (set by `Header.astro`) keeps the stage and snap points exactly under the sticky header. Browsers without `timeline-scope` and scroll-driven animations, and anyone with reduced motion, get sticky full-screen posters that stack as they scroll instead. The hero poster has a one-time entrance on load; the SOLD OUT stamp is scroll-driven. Everything stops under `prefers-reduced-motion`.
+
+Stress test: `npm run dev`, then open `/dev/break-ui/worst/` (also `demo`, `empty`, `one`). It renders the show components with worst-case data from `src/dev/break-ui-fixtures.ts` and is not built in production.
 Sections that clip their content use `overflow-clip`, not `overflow-hidden`: `overflow: hidden` makes the section its own scroll container and the animations never run.
 
 ---

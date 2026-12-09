@@ -24,7 +24,15 @@ const fonts = [...upcoming, ...chapters].map((s) => showTheme(s).fontId);
           <p class="mt-3 max-w-xl text-lg">Keep scrolling. Every show gets pasted over the last one, each in its own colours.</p>
         </div>
       </div>
-      {chapters.map((show, i) => <PastChapter show={show} index={i} />)}
+      <div class="stage" style={`--n:${chapters.length};timeline-scope:${chapters.map((_, i) => `--step-${i}`).join(',')}`}>
+        <div class="stage-pin">
+          {chapters.map((show, i) => <PastChapter show={show} index={i} last={i === chapters.length - 1} />)}
+        </div>
+        {/* One invisible, full-height step per show: they give the page its scroll length and its snap points. */}
+        <div class="stage-steps" aria-hidden="true">
+          {chapters.map((_, i) => <div class="stage-step" style={`view-timeline-name:--step-${i}`}></div>)}
+        </div>
+      </div>
       <div class="relative z-10 border-t-4 border-ink bg-ink px-4 py-10 text-center sm:px-10">
         <a href="/past/" class="inline-block border-[3px] border-cream px-6 py-3 font-poster text-2xl uppercase text-cream no-underline hover:bg-cream hover:text-ink">Every past show</a>
       </div>
@@ -41,6 +49,57 @@ const fonts = [...upcoming, ...chapters].map((s) => showTheme(s).fontId);
       <div class="flex flex-1 justify-center" aria-hidden="true"><Logo size={240} class="ring-8 ring-ink" /></div>
     </div>
   </section>
+
+  <script>
+    // In the pinned stage, shows that are not on screen sit under the current one. When keyboard focus
+    // moves into one of them, scroll to its step so the focused link is visible.
+    const stage = document.querySelector<HTMLElement>('.stage');
+    const pin = stage?.querySelector<HTMLElement>('.stage-pin');
+    const steps = stage ? [...stage.querySelectorAll<HTMLElement>('.stage-step')] : [];
+    const staged = () => !!pin && getComputedStyle(pin).position === 'sticky';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Snap to each show, only while inside the stage. When scrolling stops between two shows, settle on
+    // the one in the direction of travel once the reader has moved past 12% of a step; otherwise go back.
+    // Just above the first show, a downward scroll is pulled in so the stage locks into place. Below the
+    // last show nothing happens, so the reader always scrolls on freely to About and Contact.
+    let from = scrollY;
+    const settle = () => {
+      if (!staged() || steps.length < 2) { from = scrollY; return; }
+      // Step i rests where its top meets the pinned frame, which sits right under the header.
+      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 0;
+      const rest = steps.map((s) => s.getBoundingClientRect().top + scrollY - hdr);
+      const y = scrollY;
+      const down = y > from;
+      const stepH = rest[1] - rest[0];
+      const f = (y - rest[0]) / stepH;
+      let target: number | undefined;
+      if (f < 0 && f > -0.45 && down) target = 0;
+      else if (f >= 0 && f < steps.length - 1) {
+        const base = Math.floor(f), frac = f - base;
+        if (frac < 0.005) target = undefined;
+        else if (down) target = frac > 0.12 ? base + 1 : base;
+        else target = 1 - frac > 0.12 ? base : base + 1;
+      }
+      from = y;
+      if (target === undefined || Math.abs(rest[target] - y) < 2) return;
+      scrollTo({ top: rest[target], behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    if ('onscrollend' in window) addEventListener('scrollend', settle);
+    else {
+      let t: number | undefined;
+      addEventListener('scroll', () => { clearTimeout(t); t = window.setTimeout(settle, 140); }, { passive: true });
+    }
+
+    stage?.addEventListener('focusin', (e) => {
+      if (!staged()) return; // fallback layout scrolls by itself
+      const layer = (e.target as HTMLElement).closest<HTMLElement>('[data-layer]');
+      const step = layer ? steps[Number(layer.dataset.layer)] : undefined;
+      if (!step || !pin) return;
+      const top = step.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+      if (Math.abs(top) > 2) step.scrollIntoView({ block: 'start' });
+    });
+  </script>
 
   <section id="contact" aria-labelledby="contact-h" class="relative z-10 bg-ink px-4 py-20 text-cream sm:px-10">
     <div class="mx-auto flex max-w-[1440px] flex-wrap gap-14">

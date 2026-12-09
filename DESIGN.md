@@ -2,11 +2,11 @@
 
 Direction: Design A, "Poster wall", chosen by the owner on 2026-12-09.
 
-> Reading this as: a gig promoter's site for fans and bands in Jakarta and Bali, in a photocopied gig-flyer language, dial ENERGY 3 / RHYTHM 3 / MOTION 2.
+> Reading this as: a gig promoter's site for fans and bands in Jakarta and Bali, in a photocopied gig-flyer language, dial ENERGY 3 / RHYTHM 3 / MOTION 3.
 
 - **ENERGY 3**: Junks sells nights out. The site should say hello as loudly as a flyer on a wall.
 - **RHYTHM 3**: every past show is its own poster with its own colours, font and layout side, so sections are meant to differ.
-- **MOTION 2**: posters paste in and the SOLD OUT stamp lands as you scroll. No parallax and no pinned choreography, so it stays cheap on mid-range phones. Everything stops under `prefers-reduced-motion`.
+- **MOTION 3** (owner's request, 2026-12-09): on the home page the past-shows frame is pinned under the header and does not move; scrolling only moves the content. Each show's paper wipes up over the last one and the page settles on one show at a time. It runs on CSS scroll-driven animations (compositor, no scroll handlers driving styles); a small script only does the settling once scrolling stops, and only inside the stage. Everything else stays light: a one-time paste-in for the hero poster on load, the SOLD OUT stamp, short press feedback on buttons. Under `prefers-reduced-motion`, or in browsers without scroll-driven animations, the shows fall back to sticky posters that stack as you scroll, with no animation.
 
 ## Why each choice
 

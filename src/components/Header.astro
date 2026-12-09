@@ -28,3 +28,13 @@ const links = [
     </nav>
   </div>
 </header>
+<script>
+  // Keep --hdr equal to the sticky header's real height (it wraps onto two lines on phones),
+  // so pinned sections and snap points line up exactly under it.
+  const header = document.querySelector('header');
+  if (header) {
+    const setHdr = () => document.documentElement.style.setProperty('--hdr', `${header.offsetHeight}px`);
+    setHdr();
+    new ResizeObserver(setHdr).observe(header);
+  }
+</script>

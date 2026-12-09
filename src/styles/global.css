@@ -10,11 +10,14 @@
   --font-sans: 'Archivo', system-ui, sans-serif;
   --font-poster: 'Anton', 'Archivo', sans-serif;
   --font-logo: 'Pacifico', cursive;
+  /* Strong ease-out for UI motion (utility: ease-snap). */
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
   html {
-    scroll-padding-top: 6rem;
+    /* --hdr is the sticky header's height; Header.astro keeps it exact as the header wraps. */
+    scroll-padding-top: var(--hdr);
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -67,20 +70,161 @@
 
 /* The poster-wall motion: posters get pasted over the previous one as they scroll in.
    Progressive enhancement: browsers without scroll-driven animations show the final state. */
-@supports (animation-timeline: view()) {
-  .paste-in {
-    animation: paste-in linear both;
-    animation-range: entry 0% entry 90%;
+/* The hero poster is on screen at load, so a scroll-linked entrance would either never play or stall
+   half-done on short phones. It gets one time-based paste on load instead (first visit, rare: allowed to be slow). */
+.hero-paste {
+  animation: hero-paste 620ms var(--ease-snap) 60ms both;
+}
+@keyframes hero-paste {
+  from {
+    opacity: 0;
+    transform: translateY(80px) rotate(-3deg) scale(0.96);
   }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
   .stamp-in {
     animation: stamp-in linear both;
     animation-range: entry 40% cover 45%;
   }
   /* Separate, higher-specificity rule: the minifier would otherwise fold the timeline into the
      animation shorthand, which browsers reject (the timeline is reset-only in the shorthand). */
-  .paste-in.paste-in,
   .stamp-in.stamp-in {
     animation-timeline: view();
+  }
+}
+
+/* ---------- Home page: past shows stage ----------
+   Fallback (no scroll-driven animations, or reduced motion): each chapter is a sticky full-screen
+   poster and the page snaps to each one. Stage mode (below): the frame is pinned under the header,
+   the page scrolls through invisible steps, and each step drives one show's wipe-in. */
+:root {
+  --hdr: 5.25rem;
+  --step-h: calc(100svh - var(--hdr));
+}
+/* Fallback snapping only. Proximity never traps the reader between distant snap points; in stage mode
+   the snapping to each show is done by the script in index.astro, only inside the stage. */
+html:has(.stage) {
+  scroll-snap-type: y proximity;
+}
+.stage-steps {
+  display: none;
+}
+.stage-layer {
+  position: sticky;
+  top: var(--hdr);
+  min-height: var(--step-h);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.chapter-title {
+  font-size: clamp(3.25rem, min(9vw, 12svh), 8.5rem);
+  overflow-wrap: anywhere;
+}
+.chapter-photo {
+  max-height: 26svh;
+  width: auto;
+}
+@supports (animation-timeline: view()) {
+  .chapter-in {
+    animation: paste-in linear both;
+    animation-range: entry 0% entry 90%;
+  }
+  .chapter-in.chapter-in {
+    animation-timeline: view();
+  }
+}
+
+@supports (timeline-scope: --a) and (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stage {
+      position: relative;
+      height: calc(var(--n) * var(--step-h));
+    }
+    .stage-pin {
+      position: sticky;
+      top: var(--hdr);
+      height: var(--step-h);
+      overflow: clip;
+    }
+    .stage-layer {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      scroll-snap-align: none;
+    }
+    .stage-steps {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .stage-step {
+      height: var(--step-h);
+    }
+
+    /* The next show's paper wipes up from the bottom edge; the frame itself never moves. */
+    .stage-layer:not(:first-child) {
+      animation: stage-wipe linear both;
+      animation-range: entry 0% entry 100%;
+    }
+    /* Its content rides up a little behind the wipe edge. */
+    .stage-layer:not(:first-child) .chapter-in {
+      animation: stage-content-in linear both;
+      animation-range: entry 0% entry 100%;
+    }
+    /* The current show's content slides up and away as the next one covers it. */
+    .stage-layer:not(.stage-last) .stage-out {
+      animation: stage-content-out linear both;
+      animation-range: entry 0% entry 100%;
+    }
+    .stage-layer:first-child .chapter-in {
+      animation: none;
+    }
+    .stamp-in {
+      animation-range: entry 55% entry 100%;
+    }
+    /* Timelines in their own higher-specificity rules (see the note on .stamp-in above). */
+    .stage-layer.stage-layer:not(:first-child),
+    .stage-layer:not(:first-child) .chapter-in.chapter-in,
+    .stage-layer .stamp-in.stamp-in {
+      animation-timeline: var(--tl);
+    }
+    .stage-layer:not(.stage-last) .stage-out.stage-out {
+      animation-timeline: var(--tl-next);
+    }
+  }
+}
+@keyframes stage-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes stage-content-in {
+  from {
+    transform: translateY(35%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes stage-content-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-30%);
+    opacity: 0.2;
   }
 }
 @keyframes paste-in {

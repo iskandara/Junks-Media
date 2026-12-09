@@ -1,34 +1,40 @@
 ---
-// One past show on the home page: a full-screen poster that sticks while the next one is pasted over it.
+// One past show on the home page. Inside the pinned stage (see .stage in global.css) the frame stays put
+// and only the content moves: the next show wipes up from the bottom while this one's content slides away.
+// Without scroll-driven animation support, or with reduced motion, chapters fall back to sticky full-screen
+// posters that stack as you scroll.
 import { Image } from 'astro:assets';
 import Motif from './Motif.astro';
 import { themeStyle } from '../lib/themes';
 import { posterDate, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
-interface Props { show: Show; index: number }
-const { show, index } = Astro.props;
+interface Props { show: Show; index: number; last: boolean }
+const { show, index, last } = Astro.props;
 const t = showTheme(show);
 const venue = await showVenue(show);
 const headingId = `past-${show.id}`;
 const flip = index % 2 === 1;
+// Each layer reads its own step's timeline (enter) and the next step's (exit). Names are declared on the stage.
+const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
 ---
 <article
   aria-labelledby={headingId}
-  class="themed sticky top-0 flex min-h-[100svh] items-center overflow-clip border-t-4 border-ink px-4 py-16 sm:px-10"
-  style={themeStyle(t)}
+  data-layer={index}
+  class:list={['themed stage-layer flex items-center overflow-clip border-t-4 border-ink px-4 py-10 sm:px-10', { 'stage-last': last }]}
+  style={themeStyle(t) + timelines}
 >
-  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute size-[640px] rounded-full opacity-20 md:opacity-50${flip ? '-left-24' : '-right-24'} top-16`}></div>}
+  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute top-16 size-[640px] rounded-full opacity-20 md:opacity-50 ${flip ? '-left-24' : '-right-24'}`}></div>}
   <Motif motif={t.motif} class={`pointer-events-none absolute top-6 size-40 opacity-15 md:top-1/2 md:size-[clamp(14rem,34vw,30rem)] md:-translate-y-1/2 md:opacity-90 ${flip ? 'left-[3%]' : 'right-[3%]'}`} style="color:var(--ink)" />
-  <div class="relative mx-auto w-full max-w-[1440px]">
-  <div class={`paste-in flex flex-col gap-5 md:max-w-[58%] ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
-    <p class="text-base font-extrabold tracking-wide">{show.data.city} · {posterDate(show.data.startDate)}</p>
-    <h3 id={headingId} class="headline max-w-[14ch] text-[clamp(3.75rem,9vw,8.5rem)] uppercase">{show.data.title}</h3>
-    {show.data.subtitle && <p class:list={['paper px-3.5 py-1 font-poster text-3xl uppercase', flip ? 'self-end' : 'self-start']}>{show.data.subtitle}</p>}
-    {venue && <p class="text-lg">{venue.data.name}</p>}
-    {show.data.heroImage && (
-      <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="aspect-[3/2] w-full max-w-[520px] border-[3px] border-current object-cover" />
-    )}
-    <a href={showUrl(show)} class="py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Photos and details</a>
-  </div>
+  <div class="stage-out relative mx-auto w-full max-w-[1440px]">
+    <div class={`chapter-in flex min-w-0 flex-col gap-4 md:max-w-[58%] md:gap-5 ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
+      <p class="text-base font-extrabold tracking-wide">{show.data.city} · {posterDate(show.data.startDate)}</p>
+      <h3 id={headingId} class="chapter-title headline max-w-[14ch] uppercase">{show.data.title}</h3>
+      {show.data.subtitle && <p class:list={['paper max-w-full px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip ? 'self-end' : 'self-start']}>{show.data.subtitle}</p>}
+      {venue && <p class="text-lg">{venue.data.name}</p>}
+      {show.data.heroImage && (
+        <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="chapter-photo aspect-[3/2] w-full max-w-[520px] border-[3px] border-current object-cover" />
+      )}
+      <a href={showUrl(show)} class="py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Photos and details</a>
+    </div>
   </div>
   {show.data.soldOut && (
     <p style="transform:rotate(-12deg)" class="stamp-in paper absolute bottom-[12%] right-[8%] border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none">SOLD OUT</p>

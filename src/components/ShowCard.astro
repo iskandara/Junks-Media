@@ -12,8 +12,8 @@ const past = isPast(show);
 ---
 <a
   href={showUrl(show)}
-  class="themed group relative flex h-full flex-col gap-3 overflow-hidden border-[3px] border-ink p-5 no-underline shadow-[8px_8px_0_#141414] transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 active:translate-y-0"
-  style={`${themeStyle(t)}transform:rotate(${tilt}deg)`}
+  class="themed group relative flex h-full flex-col gap-3 overflow-hidden border-[3px] border-ink p-5 no-underline shadow-[8px_8px_0_#141414] rotate-(--tilt) transition-[translate,rotate] duration-200 ease-snap hover:-translate-y-1 hover:rotate-0 active:translate-y-0 active:duration-100"
+  style={`${themeStyle(t)}--tilt:${tilt}deg`}
 >
   {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-10 -top-10 size-48 rounded-full opacity-60`}></div>}
   <Motif motif={t.motif} class="pointer-events-none absolute -bottom-6 -right-6 size-32 opacity-90" style="color:var(--ink)" />
