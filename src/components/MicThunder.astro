@@ -1,6 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 520 900">
+---
+// The Junks Radio mic with its three thunder bolts (redrawn from the Junks Radio logo).
+// Drawn in currentColor. Each copy gets its own mask id, so several on one page never clash
+// (a shared id breaks when the first copy is hidden). Bolts carry data-bolt="1|2|3" for CSS.
+interface Props { class?: string; }
+const { class: className } = Astro.props;
+const id = `mic-cut-${Math.random().toString(36).slice(2, 8)}`;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 520 900" class={className} aria-hidden="true" focusable="false">
   <defs>
-    <mask id="mic-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="950">
+    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="950">
       <path fill="#fff" d="M196 280H452Q462 280 463 290L478 790Q478 800 468 800H96Q86 800 86 790L104 430Q105 420 115 420H190Z"/>
       <g fill="#000">
         <circle cx="112" cy="335" r="94"/>
@@ -14,7 +22,7 @@
     </mask>
   </defs>
   <g fill="currentColor">
-    <rect x="0" y="260" width="600" height="560" mask="url(#mic-cut)"/>
+    <rect x="0" y="260" width="600" height="560" mask={`url(#${id})`}/>
     <circle cx="112" cy="335" r="45" fill="none" stroke="currentColor" stroke-width="38"/>
     <path d="M58 818H518Q528 818 521 826L492 858Q488 862 480 862H96Q88 862 84 858L55 826Q48 818 58 818Z"/>
     <path fill-rule="evenodd" d="M166 862H408V898Q408 912 394 912H180Q166 912 166 898ZM192 872V896H382V872Z"/>

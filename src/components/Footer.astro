@@ -1,57 +1,264 @@
 ---
-// Footer: a navy panel (rounded, with a big curve on the left on wide screens) holding the tagline,
-// the sitemap and contact links, and the Junks wordmark set huge in red along the bottom.
-// Under it, the photo montage ends the page.
-import Logo from './Logo.astro';
+// Footer: a music-gear style control panel, then the photo strip (Montage).
+//   Screen   the Junks wordmark; the fader on the left switches its colours with a short glitch.
+//            The last fader stop turns the screen off: a dithered mic on black.
+//   PLAY     plays the audio file from Site settings (greyed out until one is set); the knob is volume.
+//   Mic pad  each press adds a thunder bolt above the mic, the fourth press clears them.
+//   Links    Upcoming events, Past events, Email, About, Merch (centre of the dial), four socials.
+//   Pin, phone, REC and the speaker grille are decoration (REC lights up while audio plays).
+// Everything works by keyboard, and nothing moves on its own: the dial text turns with scrolling only,
+// and not at all with reduced motion.
 import Montage from './Montage.astro';
+import MicThunder from './MicThunder.astro';
+import Wordmark from '../assets/logo/junks-wordmark.svg';
 import { getSite } from '../lib/site';
+import { getShows, formatDates } from '../lib/shows';
 
 const site = await getSite();
+const { upcoming, past, featured } = await getShows();
+const next = featured ?? upcoming[0];
 const year = new Date().getFullYear();
-const sitemap = [
-  { href: '/', label: 'Home' },
-  { href: '/shows/', label: 'Upcoming shows' },
-  { href: '/past/', label: 'Past shows' },
-  { href: '/merch/', label: 'Merch' },
-  { href: '/about/', label: 'About' },
+const email = site.emails.info || site.emails.booking;
+
+// Screen colour stops, top to bottom. The last one is "off".
+const palettes = [
+  { name: 'Junks red', bg: '#cf3239', fg: '#5ce1e6' },
+  { name: 'Hot pink', bg: '#e8175d', fg: '#19e39b' },
+  { name: 'Purple', bg: '#8b1cf2', fg: '#3ef07a' },
+  { name: 'Blue', bg: '#1e8ff0', fg: '#b9531c' },
+  { name: 'Green', bg: '#1ef06a', fg: '#6a1fa8' },
+  { name: 'Lime', bg: '#86f23a', fg: '#4b1fd1' },
+  { name: 'Yellow', bg: '#ffd60a', fg: '#101b3d' },
+  { name: 'Orange', bg: '#ff7a1a', fg: '#2b6fd6' },
+  { name: 'Navy', bg: '#101b3d', fg: '#cf3239' },
+  { name: 'Off', bg: '#000000', fg: '#9a9a9a' },
 ];
-// 44px tap targets (py-2.5 + 24px line).
-const link = 'inline-block py-2.5 no-underline hover:underline decoration-2 underline-offset-4';
-const heading = 'font-mono text-[11px] font-bold uppercase tracking-[.2em] text-[#c6cad6]';
+
+const icons: Record<string, string> = {
+  instagram: '<rect x="7" y="7" width="34" height="34" rx="10"/><circle cx="24" cy="24" r="8"/><circle cx="34" cy="14" r="1.6" fill="currentColor"/>',
+  linkedin: '<circle cx="12" cy="11.5" r="3.5"/><path d="M8.5 19h7v21h-7zM19.5 19h6.8v3.2c1.5-2.4 4-3.7 7-3.7 5.2 0 8.2 3.3 8.2 9.3V40h-7V29.1c0-3-1.2-4.6-3.7-4.6-2.6 0-4.3 1.8-4.3 4.8V40h-7z"/>',
+  tiktok: '<path d="M27 6h6.2c.7 4.4 3.4 7.3 7.8 7.9v6.3c-3 0-5.7-.9-7.9-2.5V31A11 11 0 1 1 22 20v6.3a4.8 4.8 0 1 0 5 4.8z"/>',
+  threads: '<path d="M31 24a7 7 0 1 1-7-7 7 7 0 0 1 7 7v2.6a4.2 4.2 0 0 0 8.4 0V24a15.4 15.4 0 1 0-6.1 12.3"/>',
+};
+const socials = [
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'tiktok', label: 'TikTok' },
+  { key: 'threads', label: 'Threads' },
+].map((s) => ({ ...s, url: site.socials.find((x) => x.label.toLowerCase().includes(s.key))?.url }));
+
+// Speaker grille: a 7 x 7 dot grid with the corners left out.
+const grille = Array.from({ length: 49 }, (_, i) => [i % 7, Math.floor(i / 7)])
+  .filter(([x, y]) => Math.hypot(x - 3, y - 3) < 3.6);
+const dialText = `${site.tagline || site.name} · `.toUpperCase();
 ---
 <footer class="bg-white">
-  <div class="p-2 sm:p-3">
-    <div class="relative overflow-clip rounded-[28px] bg-navy text-white sm:rounded-[40px] lg:rounded-l-[min(24vw,340px)]">
-      <div class="grid gap-10 px-6 pt-12 sm:grid-cols-2 sm:px-12 sm:pt-16 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:pl-[min(17vw,250px)]">
-        <div>
-          {site.tagline && <p class="max-w-sm font-poster text-3xl uppercase leading-tight sm:text-4xl">{site.tagline}</p>}
-          <p class="mt-4 text-sm">© {year} {site.name}</p>
-        </div>
-        <nav aria-labelledby="footer-sitemap">
-          <h2 id="footer-sitemap" class={heading}>Sitemap</h2>
-          <ul class="mt-3">
-            {sitemap.map((l) => <li><a href={l.href} class={link}>{l.label}</a></li>)}
-          </ul>
-        </nav>
-        <div>
-          <h2 class={heading}>Get in touch</h2>
-          <ul class="mt-3">
-            <li><a href="/#contact" class={link}>Contact and booking</a></li>
-            {site.emails.info && <li><a href={`mailto:${site.emails.info}`} class={`${link} [overflow-wrap:anywhere]`}>{site.emails.info}</a></li>}
-            {site.emails.booking && <li><a href={`mailto:${site.emails.booking}`} class={`${link} [overflow-wrap:anywhere]`}>{site.emails.booking}</a></li>}
-          </ul>
-        </div>
-        {site.socials.length > 0 && (
-          <div>
-            <h2 class={heading}>Follow</h2>
-            <ul class="mt-3">
-              {site.socials.map((s) => <li><a href={s.url} rel="noopener" class={link}>{s.label}</a></li>)}
-            </ul>
+  <div class="px-2 pb-3 pt-8 sm:px-3">
+    <div class="device" data-device style={`--scr-bg:${palettes[0].bg};--scr-fg:${palettes[0].fg}`}>
+      <div class="device-grid">
+        <span class="tile d-pin" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="dev-icon"><path d="M24 43s13-14.5 13-24a13 13 0 0 0-26 0c0 9.5 13 24 13 24z"/><circle cx="24" cy="19" r="5"/></svg>
+        </span>
+        <span class="tile d-phone" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="dev-icon"><path d="M17 7l-6 1.5C9.5 9 8.6 10.6 9 12.4 12 26 22 36 35.6 39c1.8.4 3.4-.5 3.9-2L41 31l-8.5-4.5-4 3.5c-4.4-2-8.2-5.8-10.2-10.2l3.5-4z"/></svg>
+        </span>
+
+        <div class="d-screen screen" data-screen role="img" aria-label="Junks logo on a little screen">
+          <div class="screen-bar" aria-hidden="true">
+            <svg viewBox="0 0 30 14" class="h-[1.1em]"><rect x="1" y="1" width="24" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="4" width="15" height="6" fill="currentColor"/><rect x="26" y="4.5" width="3" height="5" fill="currentColor"/></svg>
+            <svg viewBox="0 0 26 16" class="h-[1.1em]"><rect x="0" y="10" width="4" height="6" fill="currentColor"/><rect x="7" y="7" width="4" height="9" fill="currentColor"/><rect x="14" y="4" width="4" height="12" fill="currentColor"/><rect x="21" y="0" width="4" height="16" fill="currentColor"/></svg>
           </div>
-        )}
+          <div class="screen-main" aria-hidden="true">
+            <Wordmark class="screen-logo" focusable="false" />
+            <MicThunder class="screen-off" />
+          </div>
+          <div class="screen-bar" aria-hidden="true">
+            <span data-clock></span>
+            <svg viewBox="0 0 30 22" class="screen-speaker h-[1.2em]"><path d="M2 8h5l7-6v18l-7-6H2z" fill="currentColor"/><path class="wave" d="M18 7a5 5 0 0 1 0 8M22 4a9 9 0 0 1 0 14M26 1a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+        </div>
+
+        <button type="button" class="tile d-mic mic-pad" data-mic data-bolts="0" aria-label="Mic. Press to add a thunder bolt, 0 of 3">
+          <MicThunder class="h-[78%] w-auto text-[#2b2e83]" />
+        </button>
+        <span class="d-grille" aria-hidden="true">
+          <svg viewBox="-0.5 -0.5 7 7" class="h-[80%] w-[80%]">{grille.map(([x, y]) => <circle cx={x} cy={y} r=".26" />)}</svg>
+        </span>
+
+        <div class="tile d-fader">
+          <div class="fader" role="slider" tabindex="0" aria-label="Screen colour" aria-valuemin="0" aria-valuemax={palettes.length - 1}
+            aria-valuenow="0" aria-valuetext={palettes[0].name} aria-orientation="vertical" data-fader data-palettes={JSON.stringify(palettes)}>
+            <span class="fader-track"></span>
+            <span class="fader-thumb" data-thumb></span>
+          </div>
+        </div>
+        <span class="d-rec round-wrap" aria-hidden="true"><span class="round rec"><span class="rec-lamp"></span>REC</span></span>
+        <span class="d-play round-wrap">
+          <button type="button" class="round" data-play aria-disabled={site.footerAudio ? undefined : 'true'}
+            aria-label={site.footerAudio ? undefined : 'Play (audio coming soon)'} title={site.footerAudio ? undefined : 'Audio coming soon'}>
+            <span data-play-label>Play</span>
+          </button>
+        </span>
+        <span class="d-knob round-wrap">
+          <span class="knob" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" aria-valuetext="80%" data-knob>
+            <span class="knob-dot"></span>
+          </span>
+        </span>
+
+        <a href="/shows/" class="tile key d-up">
+          <span>Upcoming events</span>
+          <small>{next ? `Next: ${formatDates(next)}` : 'New dates soon'}</small>
+        </a>
+        <a href="/past/" class="tile key d-past">
+          <span>Past events</span>
+          <small>{past.length === 1 ? '1 show so far' : `${past.length} shows so far`}</small>
+        </a>
+
+        <ul class="d-social">
+          {socials.map((s) => (
+            <li>
+              {s.url ? (
+                <a href={s.url} rel="noopener" class="tile social" aria-label={s.label}>
+                  <svg viewBox="0 0 48 48" class="dev-icon" aria-hidden="true" set:html={icons[s.key]} />
+                </a>
+              ) : (
+                <span class="tile social is-off" title={`${s.label}: link coming soon`}>
+                  <svg viewBox="0 0 48 48" class="dev-icon" aria-hidden="true" set:html={icons[s.key]} />
+                  <span class="sr-only">[Placeholder] {s.label} link coming soon</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {email ? <a href={`mailto:${email}`} class="tile pad d-email">Email</a> : <span class="tile pad d-email is-off">Email</span>}
+        <a href="/about/" class="tile pad d-about">About</a>
+
+        <div class="d-dial">
+          <svg viewBox="0 0 200 200" class="dial-ring" aria-hidden="true">
+            <defs><path id="dial-path" d="M100 100m-86 0a86 86 0 1 1 172 0a86 86 0 1 1-172 0"/></defs>
+            <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="100" y1="22" x2="100" y2="30" stroke="currentColor" stroke-width="2"/>
+            <text><textPath href="#dial-path" textLength="535" lengthAdjust="spacing">{dialText}{dialText}</textPath></text>
+          </svg>
+          <a href="/merch/" class="tile round dial-btn">Merch</a>
+        </div>
       </div>
-      <Logo tone="red" class="ml-auto mr-[4%] mt-10 w-[min(90%,1180px)] pb-[3%] sm:mt-16" />
     </div>
+    <p class="mt-3 flex flex-wrap justify-between gap-2 px-2 font-mono text-[11px] uppercase tracking-[.2em]">
+      <span>© {year} {site.name}</span>
+      {email && <a href={`mailto:${email}`} class="underline-offset-4 hover:underline">{email}</a>}
+    </p>
   </div>
+  {site.footerAudio && <audio src={site.footerAudio} preload="none" data-audio></audio>}
   <Montage />
 </footer>
+
+<script>
+  const device = document.querySelector<HTMLElement>('[data-device]');
+  if (device) {
+    const screen = device.querySelector<HTMLElement>('[data-screen]')!;
+
+    // Clock on the screen, Jakarta time like the rest of the site.
+    const clock = device.querySelector<HTMLElement>('[data-clock]')!;
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    const tick = () => {
+      const p = Object.fromEntries(fmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
+      clock.textContent = `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute} WIB`;
+    };
+    tick();
+    setInterval(tick, 30000);
+
+    // Fader: drag, click or arrow keys. Each stop is a screen palette; changing it glitches the logo.
+    const fader = device.querySelector<HTMLElement>('[data-fader]')!;
+    const thumb = fader.querySelector<HTMLElement>('[data-thumb]')!;
+    const palettes: { name: string; bg: string; fg: string }[] = JSON.parse(fader.dataset.palettes!);
+    const last = palettes.length - 1;
+    let stop = 0, glitchTimer: number | undefined;
+    const place = (t: number) => fader.style.setProperty('--pos', String(Math.min(1, Math.max(0, t))));
+    const setStop = (i: number, snap = true) => {
+      i = Math.min(last, Math.max(0, i));
+      if (snap) place(i / last);
+      if (i === stop) return;
+      stop = i;
+      const p = palettes[i];
+      device.style.setProperty('--scr-bg', p.bg);
+      device.style.setProperty('--scr-fg', p.fg);
+      screen.toggleAttribute('data-off', i === last);
+      fader.setAttribute('aria-valuenow', String(i));
+      fader.setAttribute('aria-valuetext', p.name);
+      screen.removeAttribute('data-glitch');
+      void screen.offsetWidth; // restart the glitch animation
+      screen.setAttribute('data-glitch', '');
+      window.clearTimeout(glitchTimer);
+      glitchTimer = window.setTimeout(() => screen.removeAttribute('data-glitch'), 400);
+    };
+    const fromPointer = (e: PointerEvent) => {
+      const r = fader.getBoundingClientRect();
+      const pad = thumb.offsetHeight / 2;
+      const t = (e.clientY - r.top - pad) / (r.height - pad * 2);
+      place(t);
+      setStop(Math.round(Math.min(1, Math.max(0, t)) * last), false);
+    };
+    fader.addEventListener('pointerdown', (e) => {
+      fader.setPointerCapture(e.pointerId);
+      fader.dataset.drag = '';
+      fromPointer(e);
+    });
+    fader.addEventListener('pointermove', (e) => { if (fader.dataset.drag !== undefined) fromPointer(e); });
+    const release = () => { delete fader.dataset.drag; place(stop / last); };
+    fader.addEventListener('pointerup', release);
+    fader.addEventListener('pointercancel', release);
+    fader.addEventListener('keydown', (e) => {
+      const map: Record<string, number> = { ArrowDown: stop + 1, ArrowRight: stop + 1, ArrowUp: stop - 1, ArrowLeft: stop - 1, Home: 0, End: last, PageDown: stop + 3, PageUp: stop - 3 };
+      if (e.key in map) { e.preventDefault(); setStop(map[e.key]); }
+    });
+    place(0);
+
+    // Audio: PLAY toggles, the knob sets the volume, REC and the speaker light up while it plays.
+    const audio = document.querySelector<HTMLAudioElement>('[data-audio]');
+    const play = device.querySelector<HTMLButtonElement>('[data-play]')!;
+    const playLabel = play.querySelector<HTMLElement>('[data-play-label]')!;
+    let volume = 0.8;
+    if (audio) {
+      audio.volume = volume;
+      play.addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+      const sync = () => {
+        const on = !audio.paused;
+        device.toggleAttribute('data-playing', on);
+        playLabel.textContent = on ? 'Pause' : 'Play';
+      };
+      audio.addEventListener('play', sync);
+      audio.addEventListener('pause', sync);
+      audio.addEventListener('ended', sync);
+    }
+
+    const knob = device.querySelector<HTMLElement>('[data-knob]')!;
+    const setVolume = (v: number) => {
+      volume = Math.min(1, Math.max(0, v));
+      const pct = Math.round(volume * 100);
+      knob.style.setProperty('--turn', `${-135 + volume * 270}deg`);
+      knob.setAttribute('aria-valuenow', String(pct));
+      knob.setAttribute('aria-valuetext', `${pct}%`);
+      if (audio) audio.volume = volume;
+    };
+    let dragY: number | null = null, dragV = 0;
+    knob.addEventListener('pointerdown', (e) => { knob.setPointerCapture(e.pointerId); dragY = e.clientY; dragV = volume; });
+    knob.addEventListener('pointermove', (e) => { if (dragY !== null) setVolume(dragV + (dragY - e.clientY) / 150); });
+    knob.addEventListener('pointerup', () => { dragY = null; });
+    knob.addEventListener('pointercancel', () => { dragY = null; });
+    knob.addEventListener('keydown', (e) => {
+      const map: Record<string, number> = { ArrowUp: volume + 0.05, ArrowRight: volume + 0.05, ArrowDown: volume - 0.05, ArrowLeft: volume - 0.05, Home: 0, End: 1 };
+      if (e.key in map) { e.preventDefault(); setVolume(map[e.key]); }
+    });
+    setVolume(volume);
+
+    // Mic pad: 1, 2, 3 bolts, then none.
+    const mic = device.querySelector<HTMLButtonElement>('[data-mic]')!;
+    mic.addEventListener('click', () => {
+      const n = (Number(mic.dataset.bolts) + 1) % 4;
+      mic.dataset.bolts = String(n);
+      mic.setAttribute('aria-label', `Mic. Press to ${n === 3 ? 'clear the thunder' : 'add a thunder bolt'}, ${n} of 3`);
+    });
+  }
+</script>

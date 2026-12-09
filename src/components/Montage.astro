@@ -110,19 +110,18 @@ const tiles = [1.15, 0.8, 1.6, 0.9, 1.3, 1];
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const behavior = (): ScrollBehavior => (reduce.matches ? 'instant' : 'smooth');
     const bottom = () => document.documentElement.scrollHeight - innerHeight;
-    let locked = true, revealing = false, returning = false;
+    let locked = true, revealing = false;
     let start: number | null = null, idle: number | undefined, back: number | undefined, touchY = 0;
     root.hidden = true;
 
     const lock = () => {
-      locked = true; returning = false;
+      locked = true;
       window.clearTimeout(back); back = undefined;
       root.hidden = true;
     };
     const goBack = () => {
       back = undefined;
       if (root.contains(document.activeElement)) { back = window.setTimeout(goBack, 5000); return; }
-      returning = true;
       scrollTo({ top: Math.round(root.getBoundingClientRect().top + scrollY - innerHeight), behavior: behavior() });
     };
     const reveal = () => {

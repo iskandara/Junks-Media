@@ -239,8 +239,15 @@ collections:
             widget: list
             summary: "{{fields.label}}"
             fields:
-              - { name: label, label: Label, widget: string, hint: "e.g. Instagram" }
+              - { name: label, label: Network, widget: select, options: [Instagram, LinkedIn, TikTok, Threads], hint: "Each one lights up its icon in the footer. Icons without a link show greyed out." }
               - { name: url, label: Link, widget: string, pattern: ["^https://", "Must start with https://"] }
+          - name: footerAudio
+            label: Footer audio (Play button)
+            widget: file
+            required: false
+            media_folder: /public/audio
+            public_folder: /audio
+            hint: "MP3, ideally under 5 MB. Until a file is set, the footer Play button shows as coming soon."
           - name: seo
             label: Search and sharing
             widget: object

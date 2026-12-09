@@ -112,6 +112,7 @@ const settings = defineCollection({
       tagline: z.string().optional(),
       contactEmails: z.object({ info: z.string().optional(), booking: z.string().optional() }).optional(),
       socials: z.array(z.object({ label: z.string(), url })).optional(),
+      footerAudio: opt(z.string()),
       seo: z
         .object({
           defaultTitle: z.string(),

@@ -437,6 +437,334 @@ html:has(.stage) {
   outline-offset: 2px;
 }
 
+/* ---------- Footer control panel (Footer.astro) ----------
+   A strict grid: six columns (2 narrow, 2 wide, 2 narrow) on wider screens, four on phones.
+   Sizes scale with the panel's own width (container query units). */
+.device {
+  container-type: inline-size;
+  max-width: 1440px;
+  margin-inline: auto;
+  border: 2px solid var(--color-ink);
+  border-radius: clamp(18px, 2.4cqi, 34px);
+  background: #f1f1ee;
+  color: var(--color-ink);
+  padding: clamp(10px, 1.6cqi, 22px);
+}
+.device-grid {
+  --gap: clamp(8px, 1.3cqi, 18px);
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    'screen screen screen screen'
+    'fader play rec knob'
+    'fader mic email about'
+    'up up past past'
+    'social social social social'
+    'dial dial dial dial';
+  --label: clamp(11px, 3.3cqi, 15px);
+  --key: clamp(15px, 4.6cqi, 24px);
+}
+.d-pin, .d-phone, .d-grille { display: none !important; }
+@container (min-width: 760px) {
+  .device-grid {
+    grid-template-columns: 1fr 1fr 2.1fr 2.1fr 1fr 1fr;
+    grid-template-areas:
+      'pin phone screen screen mic grille'
+      'fader rec screen screen email about'
+      'fader play up past dial dial'
+      'fader knob social social dial dial';
+    --label: clamp(11px, 1.2cqi, 17px);
+    --key: clamp(16px, 2.5cqi, 38px);
+  }
+  .d-pin, .d-phone, .d-grille { display: grid !important; }
+}
+.d-pin { grid-area: pin; }
+.d-phone { grid-area: phone; }
+.d-screen { grid-area: screen; }
+.d-mic { grid-area: mic; }
+.d-grille { grid-area: grille; }
+.d-fader { grid-area: fader; }
+.d-rec { grid-area: rec; }
+.d-play { grid-area: play; }
+.d-knob { grid-area: knob; }
+.d-up { grid-area: up; }
+.d-past { grid-area: past; }
+.d-social { grid-area: social; }
+.d-email { grid-area: email; }
+.d-about { grid-area: about; }
+.d-dial { grid-area: dial; }
+
+.device .tile {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--color-ink);
+  border-radius: clamp(10px, 1.3cqi, 18px);
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-size: var(--label);
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.d-pin, .d-phone, .d-mic, .d-email, .d-about, .round-wrap, .d-grille { aspect-ratio: 1; }
+.device a.tile, .device button.tile, .device .round:is(a, button):not([aria-disabled='true']) {
+  cursor: pointer;
+  transition: translate 120ms var(--ease-snap), box-shadow 120ms var(--ease-snap);
+}
+.device a.tile:hover, .device button.tile:hover, .device .round:is(a, button):not([aria-disabled='true']):hover {
+  translate: 1px 1px;
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+.device a.tile:active, .device button.tile:active, .device .round:is(a, button):not([aria-disabled='true']):active {
+  translate: 3px 3px;
+  box-shadow: 0 0 0 var(--color-ink);
+}
+.device .is-off {
+  color: #8a8a86;
+  border-color: #a9a9a4;
+  box-shadow: 3px 3px 0 #a9a9a4;
+}
+.device :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-junks);
+  outline-offset: 3px;
+}
+.dev-icon {
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+/* Screen */
+.screen {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: clamp(6px, 0.8cqi, 10px);
+  background: var(--scr-bg);
+  color: var(--scr-fg);
+  padding: clamp(6px, 1cqi, 14px) clamp(8px, 1.2cqi, 16px);
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 0.95cqi, 13px);
+  font-weight: 700;
+}
+@container (min-width: 760px) {
+  .screen { aspect-ratio: auto; }
+}
+.screen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.screen-main {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+}
+.screen-logo {
+  width: 80%;
+  height: auto;
+  max-height: 100%;
+  color: var(--scr-fg);
+}
+.screen-off {
+  position: absolute;
+  height: 92%;
+  width: auto;
+  display: none;
+  color: var(--scr-fg);
+  /* Dithered look: the mic seen through a fine dot screen. */
+  mask: radial-gradient(circle, #000 52%, transparent 58%) 0 0 / 4px 4px;
+}
+.screen[data-off] .screen-logo { display: none; }
+.screen[data-off] .screen-off { display: block; }
+.screen[data-glitch] .screen-main > * {
+  animation: screen-glitch 380ms steps(1, end);
+}
+@keyframes screen-glitch {
+  0% { clip-path: inset(0 0 58% 0); translate: -5% 0; }
+  18% { clip-path: inset(42% 0 18% 0); translate: 6% 0; }
+  36% { clip-path: inset(8% 0 62% 0); translate: -3% 0; }
+  54% { clip-path: inset(64% 0 0 0); translate: 4% 0; }
+  72% { clip-path: inset(22% 0 36% 0); translate: -7% 0; }
+  90% { clip-path: inset(0 0 0 0); translate: 1.5% 0; }
+  100% { clip-path: none; translate: none; }
+}
+.screen-speaker .wave { opacity: 0.35; }
+[data-playing] .screen-speaker .wave { opacity: 1; }
+/* Fader */
+.d-fader { padding-block: clamp(10px, 2cqi, 24px); }
+.fader {
+  --pos: 0;
+  position: relative;
+  width: 70%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.fader-track {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: clamp(8px, 1cqi, 14px);
+  translate: -50% 0;
+  border-radius: 99px;
+  background: var(--color-ink);
+}
+.fader-thumb {
+  --size: clamp(22px, 2.4cqi, 34px);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pos) * (100% - var(--size)));
+  width: var(--size);
+  height: var(--size);
+  translate: -50% 0;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+.fader:not([data-drag]) .fader-thumb { transition: top 160ms var(--ease-snap); }
+/* Round buttons and the knob */
+.round-wrap { display: grid; place-items: center; }
+.device .round {
+  display: grid;
+  place-items: center;
+  width: 92%;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  font-size: var(--label);
+  font-weight: 600;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.device .round[aria-disabled='true'] { color: #6f6f6b; }
+.rec { position: relative; }
+.rec-lamp {
+  position: absolute;
+  top: 22%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d5d5d0;
+}
+[data-playing] .rec-lamp { background: var(--color-junks); }
+.knob {
+  --turn: 81deg;
+  position: relative;
+  width: 70%;
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  rotate: var(--turn);
+  touch-action: none;
+  cursor: ns-resize;
+}
+.knob-dot {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+/* Big keys and pads */
+.device .key {
+  align-content: center;
+  gap: 0.4em;
+  min-height: 5.5rem;
+  padding: 0.6em;
+  text-align: center;
+  font-size: var(--key);
+  line-height: 1.05;
+}
+.device .key small {
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.45em, 14px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.d-social {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.d-social .tile { aspect-ratio: 1; }
+@container (min-width: 760px) {
+  .d-social .tile { aspect-ratio: auto; height: 100%; }
+}
+/* Mic pad: press to add bolts, fourth press clears. */
+.mic-pad [data-bolt] {
+  opacity: 0;
+  scale: 0.4;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 120ms, scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mic-pad:is([data-bolts='1'], [data-bolts='2'], [data-bolts='3']) [data-bolt='1'],
+.mic-pad:is([data-bolts='2'], [data-bolts='3']) [data-bolt='2'],
+.mic-pad[data-bolts='3'] [data-bolt='3'] {
+  opacity: 1;
+  scale: 1;
+}
+/* Speaker grille */
+.d-grille { place-items: center; }
+.d-grille svg { fill: var(--color-ink); }
+/* Dial: Merch in the middle, the tagline around it turns as the page scrolls. */
+.d-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(68%, 17rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  margin-block: 4%;
+}
+@container (min-width: 760px) {
+  .d-dial { width: 100%; margin-block: 0; }
+}
+.dial-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  fill: currentColor;
+}
+@supports (animation-timeline: view()) {
+  .dial-ring {
+    animation: dial-turn linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes dial-turn {
+  from { rotate: -40deg; }
+  to { rotate: 220deg; }
+}
+.device .dial-btn {
+  width: 52%;
+  font-size: var(--key);
+}
+
 /* ---------- Connect with us (ConnectSection.astro) ---------- */
 .connect-word {
   display: block;

@@ -9,6 +9,7 @@ export async function getSite() {
     tagline: d.tagline || '',
     emails: { info: d.contactEmails?.info || '', booking: d.contactEmails?.booking || '' },
     socials: d.socials ?? [],
+    footerAudio: d.footerAudio || '',
     seo: d.seo ?? { defaultTitle: 'Junks Media', defaultDescription: '' },
     gaId: d.gaId || '',
   };

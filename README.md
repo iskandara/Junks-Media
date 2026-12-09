@@ -2,7 +2,7 @@
 
 Static site for Junks Media, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Workers (static assets plus a small Worker for the nightly rebuild). Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
 
-**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. Then About, and "Connect with us": a huge heading, the Junks Radio mic with blinking bolts and one "Send email" button. The Junks logo stays on a small torn receipt in the top-left corner throughout; tapping it unrolls the menu. The page ends with a navy footer (sitemap, contact, a huge red Junks) and a strip of show photos that keep swapping.
+**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. Then About, and "Connect with us": a huge heading, the Junks Radio mic with blinking bolts and one "Send email" button. The Junks logo stays on a small torn receipt in the top-left corner throughout; tapping it unrolls the menu. The page ends with a footer built like a piece of music gear (a fader that recolours the Junks screen, Play and volume for a footer track, a mic pad that adds thunder bolts, keys for Upcoming, Past, Email, About and Merch, and the socials), then a strip of show photos that keep swapping.
 
 > All shows, artists, venues and products in `src/content/` are **placeholders** ("Sample Artist A", "[Placeholder address]"). Replace them in the CMS before launch.
 
@@ -28,7 +28,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
 ### Other content
 - **Merch**: name, photo, price as it should read, link to the product on the external store, collection.
 - **Team** and **Partners**: show up on the About page once at least one is added.
-- **Settings > Site settings**: tagline, contact emails (the "Send email" button opens the info address, else booking, else Instagram), social links, search defaults, Google Analytics ID (empty = off).
+- **Settings > Site settings**: footer audio (an MP3 for the footer's Play button; until one is set, Play shows as coming soon), social links (Instagram, LinkedIn, TikTok, Threads: each lights up its footer icon, missing ones show greyed out), tagline, contact emails (the "Send email" button opens the info address, else booking, else Instagram), social links, search defaults, Google Analytics ID (empty = off).
 - **Settings > About page**: the story, the line under the logo, and the hero video link (see below).
 
 Images: upload JPG or PNG up to a few MB. The site resizes them itself.

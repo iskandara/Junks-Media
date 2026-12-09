@@ -3,7 +3,7 @@
 // mic whose three bolts light up one by one, blink three times and start again, and one button
 // that opens an email to the address in Site settings (Instagram if none is set).
 // The bolts stand still with reduced motion, and the Pause button stops them (WCAG 2.2.2).
-import MicThunder from '../assets/brand/mic-thunder.svg';
+import MicThunder from './MicThunder.astro';
 import { getSite } from '../lib/site';
 
 interface Props { headingId?: string; }
@@ -20,7 +20,7 @@ const label = email ? 'Send email' : `Message us on ${site.socials[0]?.label ?? 
       <span class="connect-word sm:pl-[38%]">with us</span>
     </h2>
     <div class="mt-8 flex flex-col items-center gap-2 sm:-mt-[clamp(3rem,8vw,8.5rem)] sm:pr-8">
-      <MicThunder class="connect-mic h-auto w-[min(42vw,260px)] text-[#2b2e83]" aria-hidden="true" focusable="false" />
+      <MicThunder class="connect-mic h-auto w-[min(42vw,260px)] text-[#2b2e83]"/>
       <button type="button" class="connect-pause min-h-11 px-3 font-mono text-[11px] font-bold uppercase tracking-[.2em]" aria-pressed="false" aria-label="Pause the animation" data-connect-pause>Pause</button>
     </div>
     {href && (
