@@ -11,7 +11,7 @@ const { Content } = about ? await render(about) : { Content: null };
 const team = await getCollection('team');
 const partners = await getCollection('partners');
 ---
-<Base title="About" description={site.tagline ? `${site.tagline}. The story of Junks.` : undefined}>
+<Base title="About" description={site.tagline ? `${site.tagline}. The story of Junks Media.` : undefined}>
   <AboutHero videoUrl={about?.data.heroVideoUrl} poster={about?.data.heroPoster} tagline={about?.data.intro || site.tagline} />
 
   <section class="mx-auto max-w-[1440px] px-4 py-20 sm:px-10" aria-labelledby="story-h">

@@ -41,7 +41,7 @@ const jsonLd = {
     name: venue?.data.name ?? show.data.city,
     address: venue?.data.address ?? show.data.city,
   },
-  organizer: { '@type': 'Organization', name: 'Junks', url: Astro.site?.href },
+  organizer: { '@type': 'Organization', name: 'Junks Media', url: Astro.site?.href },
   ...(og ? { image: [new URL(og, Astro.site).href] } : {}),
   ...(show.data.ticketUrl && !past
     ? { offers: { '@type': 'Offer', url: show.data.ticketUrl, availability: show.data.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } }

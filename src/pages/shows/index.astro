@@ -9,7 +9,7 @@ const genres = uniq(upcoming.map((s) => s.data.genre));
 const months = uniq(upcoming.map((s) => monthKey(s.data.startDate)));
 const select = 'border-[3px] border-ink bg-white px-3 py-2.5 font-semibold';
 ---
-<Base title="Upcoming shows" description="Every show Junks has coming up, with dates, venues and tickets." fonts={showFonts(upcoming)}>
+<Base title="Upcoming shows" description="Every show Junks Media has coming up, with dates, venues and tickets." fonts={showFonts(upcoming)}>
   <section class="mx-auto max-w-[1440px] px-4 py-14 sm:px-10" aria-labelledby="h">
     <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Upcoming shows</h1>
 

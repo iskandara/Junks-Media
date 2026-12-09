@@ -107,7 +107,7 @@ Put the GA4 ID in **Settings > Site settings**. Empty means no analytics script 
 - Newsletter: left out for now (owner's call). Provider still open (Resend or Mailchimp).
 - Fonts are free Google Fonts, loaded from Google. Self-host or swap once brand fonts are chosen.
 - Cookie consent for GA4: ask the owner if a banner is wanted.
-- Final name (Junks / Junks Media / Junks Team), domain, GitHub org, Cloudflare account.
+- Domain and GitHub org. (Decided: the name is Junks Media; the logo still reads "Junks".)
 
 ## Launch checklist
 - [ ] Placeholder content replaced; no "Sample" or "[Placeholder" left (`grep -ri "sample\|placeholder" src/content`)

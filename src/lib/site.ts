@@ -5,11 +5,11 @@ export async function getSite() {
   const entry = await getEntry('settings', 'site');
   const d = entry?.data ?? {};
   return {
-    name: d.siteName || 'Junks',
+    name: d.siteName || 'Junks Media',
     tagline: d.tagline || '',
     emails: { info: d.contactEmails?.info || '', booking: d.contactEmails?.booking || '' },
     socials: d.socials ?? [],
-    seo: d.seo ?? { defaultTitle: 'Junks', defaultDescription: '' },
+    seo: d.seo ?? { defaultTitle: 'Junks Media', defaultDescription: '' },
     gaId: d.gaId || '',
   };
 }
