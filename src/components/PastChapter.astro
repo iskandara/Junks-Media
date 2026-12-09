@@ -16,7 +16,7 @@ const flip = index % 2 === 1;
   class="themed sticky top-0 flex min-h-[100svh] items-center overflow-clip border-t-4 border-ink px-4 py-16 sm:px-10"
   style={themeStyle(t)}
 >
-  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute size-[640px] rounded-full opacity-50 ${flip ? '-left-24' : '-right-24'} top-16`}></div>}
+  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute size-[640px] rounded-full opacity-20 md:opacity-50${flip ? '-left-24' : '-right-24'} top-16`}></div>}
   <Motif motif={t.motif} class={`pointer-events-none absolute top-6 size-40 opacity-15 md:top-1/2 md:size-[clamp(14rem,34vw,30rem)] md:-translate-y-1/2 md:opacity-90 ${flip ? 'left-[3%]' : 'right-[3%]'}`} style="color:var(--ink)" />
   <div class="relative mx-auto w-full max-w-[1440px]">
   <div class={`paste-in flex flex-col gap-5 md:max-w-[58%] ${flip ? 'items-end text-right md:ml-auto' : ''}`}>

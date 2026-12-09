@@ -7,6 +7,8 @@ const products = await Promise.all(
 );
 const collections = (await getCollection('collections')).sort((a, b) => a.data.order - b.data.order);
 const used = collections.filter((c) => products.some((p) => p.coll?.id === c.id));
+// Pressed = filled ink; hover = highlight fill; press = nudge down.
+const chip = 'border-[3px] border-ink px-4 py-2.5 font-extrabold aria-[pressed=false]:hover:bg-highlight active:translate-y-0.5 aria-pressed:bg-ink aria-pressed:text-cream';
 ---
 <Base title="Merch" description="Junks merch. Buying happens on our store.">
   <section class="mx-auto max-w-[1440px] px-4 py-14 sm:px-10" aria-labelledby="h">
@@ -18,8 +20,8 @@ const used = collections.filter((c) => products.some((p) => p.coll?.id === c.id)
       <>
         {used.length > 1 && (
           <div data-coll-filter role="group" aria-label="Filter by collection" class="mt-8 flex flex-wrap gap-3">
-            <button type="button" data-coll="" aria-pressed="true" class="border-[3px] border-ink px-4 py-2.5 font-extrabold aria-pressed:bg-ink aria-pressed:text-cream">All</button>
-            {used.map((c) => <button type="button" data-coll={c.id} aria-pressed="false" class="border-[3px] border-ink px-4 py-2.5 font-extrabold aria-pressed:bg-ink aria-pressed:text-cream">{c.data.name}</button>)}
+            <button type="button" data-coll="" aria-pressed="true" class={chip}>All</button>
+            {used.map((c) => <button type="button" data-coll={c.id} aria-pressed="false" class={chip}>{c.data.name}</button>)}
           </div>
         )}
         <ul class="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">

@@ -12,7 +12,7 @@ const venue = show ? await showVenue(show) : undefined;
 ---
 <section id="next" aria-labelledby="next-h" class="relative overflow-clip bg-junks px-4 pb-24 pt-14 text-white sm:px-10">
   <div class="mx-auto flex max-w-[1440px] flex-col items-center gap-7">
-    <p class="font-poster text-xl uppercase tracking-[.08em]">Next up from Junks</p>
+    <p class="font-poster text-xl uppercase">Next up from Junks</p>
     {show && t ? (
       <article
         class="themed paste-in relative w-full max-w-[780px] -rotate-2 border-4 border-ink p-6 shadow-[14px_14px_0_#141414] sm:p-10"
@@ -47,7 +47,7 @@ const venue = show ? await showVenue(show) : undefined;
       <div class="w-full max-w-[780px] border-4 border-ink bg-cream p-8 text-ink shadow-[14px_14px_0_#141414]">
         <h1 id="next-h" class="font-poster text-6xl uppercase">No show announced yet</h1>
         <p class="mt-4 text-lg">The next one is in the works. Follow us on Instagram to hear first, or look back at what we have done.</p>
-        <a href="/past/" class="mt-4 inline-block py-3 text-lg font-extrabold underline decoration-[3px]">Past shows</a>
+        <a href="/past/" class="mt-4 inline-block py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Past shows</a>
       </div>
     )}
     {others.length > 0 && (
