@@ -1,26 +1,25 @@
-// POST /api/contact: contact and booking form (Cloudflare Pages Function).
+// POST /api/contact: contact and booking form, called from worker/index.ts.
 // Validates, drops honeypot submissions, rate-limits per IP when a KV namespace is bound,
 // then sends the message through Resend to the booking@ or info@ inbox.
 //
-// Environment (Cloudflare Pages > Settings > Variables and secrets):
+// Environment (Cloudflare > Workers & Pages > junks-media > Settings > Variables and secrets):
 //   RESEND_API_KEY  secret   Resend API key
-//   CONTACT_FROM    var      Sender on a domain verified in Resend, e.g. "Junks website <web@your-domain>"
-//   BOOKING_TO      var      Inbox for booking enquiries
-//   INFO_TO         var      Inbox for everything else
-//   RATE_LIMIT      KV       Optional KV namespace binding for rate limiting
+//   CONTACT_FROM    text     Sender on a domain verified in Resend, e.g. "Junks Media website <web@your-domain>"
+//   BOOKING_TO      text     Inbox for booking enquiries
+//   INFO_TO         text     Inbox for everything else
+//   RATE_LIMIT      KV       KV namespace binding for rate limiting (set in wrangler.jsonc; optional)
 
-interface KV {
+export interface KV {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
 }
-interface Env {
+export interface ContactEnv {
   RESEND_API_KEY?: string;
   CONTACT_FROM?: string;
   BOOKING_TO?: string;
   INFO_TO?: string;
   RATE_LIMIT?: KV;
 }
-interface Ctx { request: Request; env: Env }
 
 const MAX_PER_WINDOW = 5;
 const WINDOW_SECONDS = 600;
@@ -31,7 +30,9 @@ const json = (status: number, body: Record<string, unknown>) =>
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> => {
+export const handleContact = async (request: Request, env: ContactEnv): Promise<Response> => {
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
+
   // Same-origin only.
   const origin = request.headers.get('origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) return json(403, { ok: false, error: 'forbidden' });
@@ -86,6 +87,3 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
   }
   return json(200, { ok: true });
 };
-
-export const onRequest = async (): Promise<Response> =>
-  new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });

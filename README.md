@@ -1,6 +1,6 @@
-# Junks website
+# Junks Media website
 
-Static site for Junks, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Pages. Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
+Static site for Junks Media, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Workers (static assets plus a small Worker for the contact form and the nightly rebuild). Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
 
 **Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. The page ends with About and the contact form. The red circle logo stays in the header throughout.
 
@@ -56,8 +56,9 @@ Node 22.12+.
 | `src/components/` | Header, ShowCard, HeroShow, PastChapter, the five show sections, ContactForm, AboutHero |
 | `src/pages/` | `/`, `/shows/`, `/shows/[slug]/`, `/past/`, `/merch/`, `/about/`, `404` |
 | `public/admin/` | Sveltia CMS loader and config |
-| `functions/api/contact.ts` | Contact and booking form endpoint (Pages Function) |
-| `workers/rebuild/` | Daily cron Worker that calls the Pages deploy hook |
+| `wrangler.jsonc` | Cloudflare Worker config: static assets from `dist`, 404 page, `/api/*` routing, nightly timer, KV binding |
+| `worker/index.ts` | The Worker: routes `/api/contact`, runs the nightly rebuild (calls the build's deploy hook) |
+| `worker/contact.ts` | Contact and booking form endpoint |
 
 ### Adding a theme preset or font
 Add it in `src/lib/themes.ts` (check text contrast is at least 4.5:1), then add the same value to the `preset` or `headlineFont` options in `public/admin/config.yml`.
@@ -74,9 +75,12 @@ Sections that clip their content use `overflow-clip`, not `overflow-hidden`: `ov
 
 Versions followed: Astro 7.4, Tailwind 4.3, Sveltia CMS 5.x, sveltia-cms-auth as of 8 Dec 2026.
 
-### 1. Cloudflare Pages
-- Connect the GitHub repository. Framework preset: Astro. Build command `npm run build`, output `dist`, Node 22.
-- Set the production domain, then replace `https://junks.example` in `astro.config.mjs`, `public/robots.txt` and `public/admin/config.yml`.
+### 1. Cloudflare Worker (done 9 Dec 2026)
+- The Worker `junks-media` is connected to this GitHub repository (Workers Builds, branch `main`). Every push to `main` runs `npm run build` and then `npx wrangler deploy`, which reads `wrangler.jsonc`.
+- Test address: `https://junks-media.iskandara.workers.dev`.
+- The KV namespace `junks-media-rate-limit` is created and bound in `wrangler.jsonc`.
+- Custom domain: Worker > Settings > **Domains & Routes** > Add > Custom domain. Then replace `https://junks.example` in `astro.config.mjs`, `public/robots.txt` and `public/admin/config.yml`.
+- Local test of the Worker: `npm run build && npx wrangler dev`.
 
 ### 2. CMS sign-in (GitHub)
 `ARCHITECTURE.md` suggested writing the OAuth helper as Pages Functions. Instead this uses Sveltia's maintained authenticator, [sveltia/sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth), deployed as its own Worker. It handles token refresh and domain allow-listing, and gets security fixes upstream.
@@ -86,15 +90,16 @@ Versions followed: Astro 7.4, Tailwind 4.3, Sveltia CMS 5.x, sveltia-cms-auth as
 4. Put the Worker URL in `public/admin/config.yml` under `backend.base_url`, and check `backend.repo`.
 
 ### 3. Contact form
-On the Pages project set `RESEND_API_KEY` (secret), `CONTACT_FROM`, `BOOKING_TO` and `INFO_TO` (see `.env.example`). The sender domain must be verified in Resend. For rate limiting, create a KV namespace and bind it as `RATE_LIMIT` (optional; without it the form still works, with the honeypot only).
+On the Worker, **Settings > Variables and secrets**, add `RESEND_API_KEY` (type Secret), and `CONTACT_FROM`, `BOOKING_TO` and `INFO_TO` (type Text; see `.env.example`). The sender domain must be verified in Resend. `keep_vars` in `wrangler.jsonc` keeps these when the site redeploys. Rate limiting (5 messages per 10 minutes per visitor) is already on through the `RATE_LIMIT` KV binding.
 
 ### 4. Email routing
 In Cloudflare, **Email > Email Routing**: add `info@` and `booking@` and forward them to the owners' inboxes.
 
 ### 5. Daily rebuild
-1. Pages project > Settings > Builds > **Deploy hooks**: create one for `main`.
-2. `cd workers/rebuild && npx wrangler deploy && npx wrangler secret put DEPLOY_HOOK_URL`
-It runs at 00:05 WIB every day.
+The timer is already in `wrangler.jsonc` (00:05 WIB every day). It only needs the hook:
+1. Worker > Settings > Build > **Deploy Hooks** > Add: name it `nightly`, branch `main`. Copy the URL.
+2. Worker > Settings > **Variables and secrets** > Add: type **Secret**, name `DEPLOY_HOOK_URL`, paste the URL.
+Until then the timer runs and skips the rebuild (it logs a warning).
 
 ### 6. Analytics
 Put the GA4 ID in **Settings > Site settings**. Empty means no analytics script at all.
