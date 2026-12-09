@@ -4,7 +4,9 @@
 @theme {
   --color-junks: #d71f1a;
   --color-junks-dark: #b5150f;
-  --color-cream: #f2ebdc;
+  /* Site background and light text on ink. Still called "cream" in the classes (bg-cream, text-cream);
+     the owner changed it to white on 9 Dec 2026 (was #f2ebdc). Show themes keep their own colours. */
+  --color-cream: #ffffff;
   --color-ink: #141414;
   --color-highlight: #ffe27a;
   --font-sans: 'Archivo', system-ui, sans-serif;

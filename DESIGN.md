@@ -12,7 +12,7 @@ Direction: Design A, "Poster wall", chosen by the owner on 2026-12-09.
 
 | Choice | Reason |
 |---|---|
-| Junks red `#D71F1A` + cream `#F2EBDC` + ink `#141414` | Red is the logo; cream and ink are flyer paper and toner. These three stay on every page. |
+| Junks red `#D71F1A` + white `#FFFFFF` + ink `#141414` | Red is the logo; white and ink are paper and toner. These three stay on every page. (White replaced cream `#F2EBDC` at the owner's request, 9 Dec 2026; the token is still named `cream`.) |
 | One accent per show (`accent` in each preset) | Each poster gets a single highlight colour for its key line, never spread across the page. |
 | Full colour takeover per past show | The owner asked for each show to change the whole site's mood. On any one screen there is one background plus one accent, so the page holds 2 core colours + 1 accent even though the scroll passes several. |
 | Anton (headlines) | Condensed poster type that fits long band names on one line. |

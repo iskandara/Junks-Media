@@ -51,9 +51,10 @@ export const PRESETS = {
     texture: 'none',
     motif: 'none',
   },
+  // The id stays 'poster-cream' so saved shows keep working; it is white since 9 Dec 2026 (owner's request).
   'poster-cream': {
-    label: 'Cream poster (black star, pink halftone)',
-    background: '#F2EBDC',
+    label: 'White poster (black star, pink halftone)',
+    background: '#FFFFFF',
     text: '#141414',
     accent: '#E8508C',
     paper: '#FFE27A',

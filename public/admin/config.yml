@@ -62,7 +62,7 @@ collections:
             default: poster-cream
             options:
               - { label: "Junks red", value: junks-red }
-              - { label: "Cream poster (black star, pink halftone)", value: poster-cream }
+              - { label: "White poster (black star, pink halftone)", value: poster-cream }
               - { label: "Gothic maroon", value: gothic-maroon }
               - { label: "Xerox yellow", value: xerox-yellow }
               - { label: "Night blue", value: night-blue }
