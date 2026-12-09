@@ -101,4 +101,44 @@ const tiles = [1.15, 0.8, 1.6, 0.9, 1.3, 1];
     });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(root);
   }
+
+  // The strip hides just past the footer. A scroll (wheel, swipe or key) that arrives at the footer
+  // stops there; only a new scroll that starts from the footer bottom goes on into the photos. Five
+  // seconds after they show, the page glides back to the footer bottom. Dragging the scrollbar is
+  // never held. If focus is inside the strip (the Pause button), it waits.
+  if (root) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const wall = () => Math.round(root.getBoundingClientRect().top + scrollY - innerHeight);
+    let start: number | null = null; // scrollY when the current gesture began
+    let touching = false, idle: number | undefined, back: number | undefined, returning = false;
+    const settle = () => { if (!touching) start = null; };
+    const extend = () => { window.clearTimeout(idle); idle = window.setTimeout(settle, 260); };
+    const begin = () => { if (start === null) start = scrollY; extend(); };
+    addEventListener('wheel', begin, { passive: true });
+    addEventListener('keydown', (e) => { if (/^(ArrowDown|PageDown|End| )$/.test(e.key)) { start = scrollY; extend(); } });
+    addEventListener('touchstart', () => { touching = true; start = scrollY; }, { passive: true });
+    addEventListener('touchend', () => { touching = false; extend(); }, { passive: true });
+    addEventListener('touchcancel', () => { touching = false; extend(); }, { passive: true });
+
+    const goBack = () => {
+      back = undefined;
+      if (root.contains(document.activeElement)) { back = window.setTimeout(goBack, 5000); return; }
+      returning = true;
+      scrollTo({ top: wall(), behavior: reduce.matches ? 'instant' : 'smooth' });
+    };
+    addEventListener('scroll', () => {
+      if (start !== null) extend(); // momentum after a swipe or flick belongs to the same gesture
+      const w = wall();
+      if (w <= 0) return; // page too short to hide anything
+      if (scrollY > w + 1) {
+        if (returning) return;
+        if (start !== null && start < w - 2) { scrollTo({ top: w, behavior: 'instant' }); return; }
+        if (back === undefined) back = window.setTimeout(goBack, 5000);
+      } else {
+        returning = false;
+        window.clearTimeout(back);
+        back = undefined;
+      }
+    }, { passive: true });
+  }
 </script>

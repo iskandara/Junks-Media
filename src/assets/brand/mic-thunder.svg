@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 520 900">
+  <defs>
+    <mask id="mic-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="950">
+      <path fill="#fff" d="M196 280H452Q462 280 463 290L478 790Q478 800 468 800H96Q86 800 86 790L104 430Q105 420 115 420H190Z"/>
+      <g fill="#000">
+        <circle cx="112" cy="335" r="94"/>
+        <rect x="50" y="474" width="178" height="42" rx="21"/>
+        <rect x="50" y="582" width="178" height="42" rx="21"/>
+        <rect x="50" y="680" width="178" height="42" rx="21"/>
+        <rect x="362" y="474" width="178" height="42" rx="21"/>
+        <rect x="362" y="582" width="178" height="42" rx="21"/>
+        <rect x="362" y="680" width="178" height="42" rx="21"/>
+      </g>
+    </mask>
+  </defs>
+  <g fill="currentColor">
+    <rect x="0" y="260" width="600" height="560" mask="url(#mic-cut)"/>
+    <circle cx="112" cy="335" r="45" fill="none" stroke="currentColor" stroke-width="38"/>
+    <path d="M58 818H518Q528 818 521 826L492 858Q488 862 480 862H96Q88 862 84 858L55 826Q48 818 58 818Z"/>
+    <path fill-rule="evenodd" d="M166 862H408V898Q408 912 394 912H180Q166 912 166 898ZM192 872V896H382V872Z"/>
+    <g fill="none" stroke="currentColor" stroke-width="13" stroke-linejoin="miter" stroke-miterlimit="8">
+      <polyline data-bolt="1" points="120,92 174,160 150,154 210,228"/>
+      <polyline data-bolt="2" points="316,40 290,128 320,120 264,242"/>
+      <polyline data-bolt="3" points="430,94 386,160 412,152 340,228"/>
+    </g>
+  </g>
+</svg>

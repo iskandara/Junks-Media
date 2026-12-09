@@ -1,26 +1,21 @@
-// The junks-media Worker. Cloudflare serves the built site (dist/) as static assets and only runs
-// this code for /api/* (see run_worker_first in wrangler.jsonc) and for the nightly timer.
+// The junks-media Worker. Cloudflare serves the built site (dist/) as static assets straight from the
+// edge; this code only runs for the nightly timer.
 //
-//   POST /api/contact   contact and booking form (worker/contact.ts)
 //   cron 00:05 WIB      calls the build's deploy hook, so shows whose end date has passed move
 //                       from Upcoming to Past without anyone touching them
 //
 // Secret DEPLOY_HOOK_URL: Workers & Pages > junks-media > Settings > Build > Deploy hooks (create one
 // for main), then add its URL under Settings > Variables and secrets as a Secret.
+// (There is no contact form: "Send email" on the site opens the visitor's own mail app.)
 
-import { handleContact, type ContactEnv } from './contact';
-
-interface Env extends ContactEnv {
+interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   DEPLOY_HOOK_URL?: string;
 }
 
 export default {
+  // Only reached if a request ever falls through the static assets; serve the site as usual.
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
-    if (pathname === '/api/contact' || pathname === '/api/contact/') return handleContact(request, env);
-    if (pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
-    // Anything else: the static site, with its own 404 page for unknown paths.
     return env.ASSETS.fetch(request);
   },
 

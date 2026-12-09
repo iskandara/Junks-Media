@@ -95,7 +95,7 @@ Show status lives in `src/lib/shows.ts`: a show is **past** when `endDate` is be
 
 ## 6. Services (Cloudflare)
 
-> **As built (9 Dec 2026):** hosted as one Cloudflare **Worker** with static assets (`wrangler.jsonc`), not Pages. The form endpoint is `worker/contact.ts`, routed by `worker/index.ts`; the daily rebuild is a cron trigger on the same Worker that calls the Workers Builds deploy hook. CMS login uses Sveltia's maintained auth Worker. The plan below is kept for reference.
+> **As built (9 Dec 2026):** hosted as one Cloudflare **Worker** with static assets (`wrangler.jsonc`), not Pages. There is no contact form any more (owner's call, 9 Dec 2026; "Send email" is a mailto link), so the Worker only serves assets and runs the daily rebuild: a cron trigger that calls the Workers Builds deploy hook. CMS login uses Sveltia's maintained auth Worker. The plan below is kept for reference.
 
 - **Hosting:** Cloudflare Pages, Astro static output, build command `npm run build`, output `dist`.
 - **CMS login:** the GitHub OAuth helper for Sveltia as Pages Functions `auth.ts` and `callback.ts` **(verify: use Sveltia's maintained OAuth worker as the reference)**. Env vars: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.

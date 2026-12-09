@@ -16,7 +16,7 @@ A five-menu website for a music promoter: **Home, Upcoming Shows, Past Shows, Me
 | CMS | Sveltia CMS at `/admin` | Git-based, content stored as files in the repo |
 | CMS login | GitHub OAuth through a Cloudflare Worker | Editors only need a GitHub account |
 | Hosting | Cloudflare (Pages/Workers), CDN, SSL | Domain registered through Cloudflare in the client's name |
-| Forms and newsletter | Cloudflare Worker for the contact/booking form; newsletter via Resend or Mailchimp | Pick one at setup |
+| Forms and newsletter | No contact form: the owner replaced it with a "Send email" button (9 Dec 2026). Newsletter left out for now | |
 | Email | Cloudflare Email Routing for info@ and booking@ | Optional add-on: Google Workspace mailboxes |
 | Analytics | GA4 | |
 
@@ -32,7 +32,7 @@ Shared header and footer on every page.
 | Upcoming Shows | Show list with filters (city, month, genre); show page (see section 4) | Show, Artist, Venue |
 | Past Shows | Archive grouped by year; show page uses the same template; optional aftermovie embed | Past shows (same Show fields), Video link |
 | Merchandise | Product grid: photo, name, price, "Buy" link to the external store; collection filter | Product, Collection |
-| About | Promoter story, team, partners and sponsors, booking and contact form, social links, hero video with logo (section 5) | About text, Team, Partner, Contact settings |
+| About | Promoter story, team, partners and sponsors, "Connect with us" block with a Send email button (the form was dropped at the owner's request, 9 Dec 2026), social links, hero video with logo (section 5) | About text, Team, Partner, Contact settings |
 | Global | Header, footer, newsletter form, SEO tags, analytics | Site settings, social links |
 
 ## 4. Show page template (upcoming and past)

@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import AboutHero from '../components/AboutHero.astro';
-import ContactForm from '../components/ContactForm.astro';
+import ConnectSection from '../components/ConnectSection.astro';
 import { getAbout, getSite } from '../lib/site';
 const site = await getSite();
 const about = await getAbout();
@@ -48,16 +48,5 @@ const partners = await getCollection('partners');
     </section>
   )}
 
-  <section id="contact" aria-labelledby="contact-h" class="bg-ink px-4 py-20 text-cream sm:px-10">
-    <div class="mx-auto flex max-w-[1440px] flex-wrap gap-14">
-      <div class="flex min-w-[min(100%,22rem)] flex-1 flex-col gap-4">
-        <h2 id="contact-h" class="font-poster text-[clamp(3rem,7vw,4.5rem)] uppercase leading-none">Booking and contact</h2>
-        <p class="text-lg">Write to us here and we reply by email.</p>
-        {site.emails.booking && <a href={`mailto:${site.emails.booking}`} class="self-start py-2 text-lg underline">{site.emails.booking}</a>}
-        {site.emails.info && <a href={`mailto:${site.emails.info}`} class="self-start py-2 text-lg underline">{site.emails.info}</a>}
-        {site.socials.map((s) => <a href={s.url} rel="noopener" class="self-start py-2 text-lg font-extrabold underline">{s.label}</a>)}
-      </div>
-      <div class="min-w-[min(100%,30rem)] flex-[1.3]"><ContactForm /></div>
-    </div>
-  </section>
+  <ConnectSection />
 </Base>

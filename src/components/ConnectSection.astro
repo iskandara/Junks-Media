@@ -1,0 +1,45 @@
+---
+// "Connect with us": the contact block on Home and About. A huge two-line heading, the Junks Radio
+// mic whose three bolts light up one by one, blink three times and start again, and one button
+// that opens an email to the address in Site settings (Instagram if none is set).
+// The bolts stand still with reduced motion, and the Pause button stops them (WCAG 2.2.2).
+import MicThunder from '../assets/brand/mic-thunder.svg';
+import { getSite } from '../lib/site';
+
+interface Props { headingId?: string; }
+const { headingId = 'contact-h' } = Astro.props;
+const site = await getSite();
+const email = site.emails.info || site.emails.booking;
+const href = email ? `mailto:${email}` : site.socials[0]?.url;
+const label = email ? 'Send email' : `Message us on ${site.socials[0]?.label ?? 'social media'}`;
+---
+<section id="contact" aria-labelledby={headingId} class="connect relative z-10 overflow-clip bg-white px-5 pb-24 pt-(--clear) text-ink sm:px-10" data-connect>
+  <div class="mx-auto grid max-w-[1440px] grid-cols-1 items-start sm:grid-cols-[38%_minmax(0,1fr)]">
+    <h2 id={headingId} class="font-sans font-normal uppercase sm:col-span-2">
+      <span class="connect-word">Connect</span>
+      <span class="connect-word sm:pl-[38%]">with us</span>
+    </h2>
+    <div class="mt-8 flex flex-col items-center gap-2 sm:-mt-[clamp(3rem,8vw,8.5rem)] sm:pr-8">
+      <MicThunder class="connect-mic h-auto w-[min(42vw,260px)] text-[#2b2e83]" aria-hidden="true" focusable="false" />
+      <button type="button" class="connect-pause min-h-11 px-3 font-mono text-[11px] font-bold uppercase tracking-[.2em]" aria-pressed="false" aria-label="Pause the animation" data-connect-pause>Pause</button>
+    </div>
+    {href && (
+      <div class="mt-8 flex flex-col items-start gap-6 sm:mt-10">
+        <a href={href} rel={email ? undefined : 'noopener'} class="connect-btn">{label}</a>
+        <p class="text-lg sm:text-xl">Hit us up about anything.</p>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-connect]');
+  const btn = root?.querySelector<HTMLButtonElement>('[data-connect-pause]');
+  btn?.addEventListener('click', () => {
+    const paused = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.textContent = paused ? 'Play' : 'Pause';
+    btn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
+    root!.toggleAttribute('data-paused', paused);
+  });
+</script>
