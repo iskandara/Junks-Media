@@ -23,5 +23,5 @@ const notes = show.data.entryNotes ? await marked.parse(show.data.entryNotes) : 
   ) : (
     <p class="text-xl font-extrabold">Ticket link goes live when sales open.</p>
   )}
-  {!past && notes && <div class="prose-notes text-lg [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-2" set:html={notes} />}
+  {!past && notes && <div class="prose-notes text-lg [overflow-wrap:anywhere] [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-2" set:html={notes} />}
 </section>

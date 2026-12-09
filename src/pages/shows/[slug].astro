@@ -8,8 +8,8 @@ import VenueBlock from '../../components/VenueBlock.astro';
 import DiscoverAreas from '../../components/DiscoverAreas.astro';
 import Gallery from '../../components/Gallery.astro';
 import TicketsBlock from '../../components/TicketsBlock.astro';
-import { themeStyle } from '../../lib/themes';
-import { getShows, isPast, isoDay, formatDates, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
+import { fitStyle, themeStyle } from '../../lib/themes';
+import { getShows, isPast, isoDay, formatDates, showFonts, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
 
 export async function getStaticPaths() {
   const shows = await getCollection('shows');
@@ -55,18 +55,18 @@ const sections = [
   ['tickets', 'Tickets'],
 ];
 ---
-<Base title={show.data.title} description={description} image={og} fonts={[t.fontId]} jsonLd={jsonLd}>
+<Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
   <div class="themed" style={themeStyle(t)}>
     <section class="relative overflow-clip px-4 pb-16 pt-12 sm:px-10" aria-labelledby="show-h">
       {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
       <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
-      <div class="relative mx-auto flex max-w-[1440px] flex-col gap-5">
+      <div class="fit-box relative mx-auto flex max-w-[1440px] flex-col gap-5">
         <p class="text-base font-extrabold">
           <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
           <span aria-hidden="true"> / </span>{show.data.city} · {show.data.genre}
         </p>
-        <h1 id="show-h" class="headline max-w-[14ch] md:max-w-[62%] text-[clamp(3.75rem,10vw,9rem)] uppercase">{show.data.title}</h1>
-        {show.data.subtitle && <p class="paper self-start px-3.5 py-1 font-poster text-3xl uppercase">{show.data.subtitle}</p>}
+        <h1 id="show-h" class="headline fit-title uppercase [--measure:14ch] [--min:2.25rem] [--size:clamp(3.75rem,10vw,9rem)] md:[--measure:62%]" style={fitStyle(show.data.title)}>{show.data.title}</h1>
+        {show.data.subtitle && <p class="paper max-w-full self-start px-3.5 py-1 font-poster text-3xl uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
         <p class="text-xl font-extrabold">{formatDates(show)}{venue && `, ${venue.data.name}`}</p>
         {show.data.heroImage && (
           <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 1000px, 92vw" loading="eager" fetchpriority="high" class="mt-4 aspect-video w-full max-w-[1000px] border-4 border-current object-cover" />
@@ -85,7 +85,7 @@ const sections = [
         <DateBlock show={show} />
         <VenueBlock venue={venue} city={show.data.city} />
       </div>
-      {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed"><Content /></div>}
+      {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere]"><Content /></div>}
       <DiscoverAreas show={show} />
       <Gallery show={show} past={past} />
       {show.data.videoUrl && (

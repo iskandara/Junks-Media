@@ -5,7 +5,7 @@
 // posters that stack as you scroll.
 import { Image } from 'astro:assets';
 import Motif from './Motif.astro';
-import { themeStyle } from '../lib/themes';
+import { fitStyle, themeStyle } from '../lib/themes';
 import { posterDate, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
 interface Props { show: Show; index: number; last: boolean }
 const { show, index, last } = Astro.props;
@@ -25,10 +25,14 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
   {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute top-16 size-[640px] rounded-full opacity-20 md:opacity-50 ${flip ? '-left-24' : '-right-24'}`}></div>}
   <Motif motif={t.motif} class={`pointer-events-none absolute top-6 size-40 opacity-15 md:top-1/2 md:size-[clamp(14rem,34vw,30rem)] md:-translate-y-1/2 md:opacity-90 ${flip ? 'left-[3%]' : 'right-[3%]'}`} style="color:var(--ink)" />
   <div class="stage-out relative mx-auto w-full max-w-[1440px]">
-    <div class={`chapter-in flex min-w-0 flex-col gap-4 md:max-w-[58%] md:gap-5 ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
+    <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[58%] md:gap-5 ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
       <p class="text-base font-extrabold tracking-wide">{show.data.city} · {posterDate(show.data.startDate)}</p>
-      <h3 id={headingId} class="chapter-title headline max-w-[14ch] uppercase">{show.data.title}</h3>
+      <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={fitStyle(show.data.title)}>{show.data.title}</h3>
       {show.data.subtitle && <p class:list={['paper max-w-full px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip ? 'self-end' : 'self-start']}>{show.data.subtitle}</p>}
+      {show.data.soldOut && (
+        // Phones: the stamp sits in the text flow so it can never cover the title or the link.
+        <p style="transform:rotate(-12deg)" class:list={['stamp-in paper border-4 border-ink px-3 py-1 font-poster text-3xl leading-none md:hidden', flip ? 'self-end' : 'self-start']}>SOLD OUT</p>
+      )}
       {venue && <p class="text-lg">{venue.data.name}</p>}
       {show.data.heroImage && (
         <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="chapter-photo aspect-[3/2] w-full max-w-[520px] border-[3px] border-current object-cover" />
@@ -37,6 +41,7 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
     </div>
   </div>
   {show.data.soldOut && (
-    <p style="transform:rotate(-12deg)" class="stamp-in paper absolute bottom-[12%] right-[8%] border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none">SOLD OUT</p>
+    // Wider screens: slapped on the empty side of the poster, opposite the text column.
+    <p style="transform:rotate(-12deg)" class={`stamp-in paper absolute bottom-[12%] hidden border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none md:block ${flip ? 'left-[8%]' : 'right-[8%]'}`}>SOLD OUT</p>
   )}
 </article>

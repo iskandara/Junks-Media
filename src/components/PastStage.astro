@@ -1,0 +1,105 @@
+---
+// The home page's past shows: a frame pinned under the header where each show wipes up over the last
+// and the page settles on one show at a time. Styles: "Home page: past shows stage" in global.css.
+import PastChapter from './PastChapter.astro';
+import type { Show } from '../lib/shows';
+interface Props { chapters: Show[] }
+const { chapters } = Astro.props;
+---
+<div class="stage" style={`--n:${chapters.length};timeline-scope:${chapters.map((_, i) => `--step-${i}`).join(',')}`}>
+  <div class="stage-pin">
+    {chapters.map((show, i) => <PastChapter show={show} index={i} last={i === chapters.length - 1} />)}
+  </div>
+  {/* One invisible, full-height step per show: they give the page its scroll length and its snap points. */}
+  <div class="stage-steps" aria-hidden="true">
+    {chapters.map((_, i) => <div class="stage-step" style={`view-timeline-name:--step-${i}`}></div>)}
+  </div>
+</div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('.stage');
+  const pin = stage?.querySelector<HTMLElement>('.stage-pin');
+  const steps = stage ? [...stage.querySelectorAll<HTMLElement>('.stage-step')] : [];
+  const staged = () => !!pin && getComputedStyle(pin).position === 'sticky';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Pinned mode only when every show fits its frame. Otherwise (a very long bill, a phone held sideways,
+  // 200% zoom) fall back to stacked posters, which grow with their content, so nothing is cut off.
+  const layers = stage ? [...stage.querySelectorAll<HTMLElement>('.stage-layer')] : [];
+  const fit = () => {
+    if (!stage) return;
+    stage.removeAttribute('data-stack');
+    for (const layer of layers) { layer.style.removeProperty('--stick'); layer.removeAttribute('data-tall'); }
+    if (staged()) {
+      const tooTall = layers.some((layer) => {
+        const content = layer.querySelector<HTMLElement>('.chapter-in');
+        if (!content) return false;
+        const cs = getComputedStyle(layer);
+        return content.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > layer.clientHeight + 1;
+      });
+      if (!tooTall) return;
+      stage.setAttribute('data-stack', '');
+    }
+    // Stacked posters: one taller than the room under the header sticks by its bottom edge instead.
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 0;
+    for (const layer of layers) {
+      const h = layer.offsetHeight;
+      if (h > innerHeight - hdr + 1) {
+        layer.style.setProperty('--stick', `${innerHeight - h}px`);
+        layer.setAttribute('data-tall', '');
+      }
+    }
+  };
+  let fitQueued = false;
+  const queueFit = () => {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fit(); });
+  };
+  fit();
+  document.fonts.ready.then(queueFit);
+  addEventListener('resize', queueFit);
+
+  // Snap to each show, only while inside the stage. When scrolling stops between two shows, settle on
+  // the one in the direction of travel once the reader has moved past 12% of a step; otherwise go back.
+  // Just above the first show, a downward scroll is pulled in so the stage locks into place. Below the
+  // last show nothing happens, so the reader always scrolls on freely to About and Contact.
+  let from = scrollY;
+  const settle = () => {
+    if (!staged() || steps.length < 2) { from = scrollY; return; }
+    // Step i rests where its top meets the pinned frame, which sits right under the header.
+    const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 0;
+    const rest = steps.map((s) => s.getBoundingClientRect().top + scrollY - hdr);
+    const y = scrollY;
+    const down = y > from;
+    const stepH = rest[1] - rest[0];
+    const f = (y - rest[0]) / stepH;
+    let target: number | undefined;
+    if (f < 0 && f > -0.45 && down) target = 0;
+    else if (f >= 0 && f < steps.length - 1) {
+      const base = Math.floor(f), frac = f - base;
+      if (frac < 0.005) target = undefined;
+      else if (down) target = frac > 0.12 ? base + 1 : base;
+      else target = 1 - frac > 0.12 ? base : base + 1;
+    }
+    from = y;
+    if (target === undefined || Math.abs(rest[target] - y) < 2) return;
+    scrollTo({ top: rest[target], behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  if ('onscrollend' in window) addEventListener('scrollend', settle);
+  else {
+    let t: number | undefined;
+    addEventListener('scroll', () => { clearTimeout(t); t = window.setTimeout(settle, 140); }, { passive: true });
+  }
+
+  // Shows that are not on screen sit under the current one. When keyboard focus moves into one of them,
+  // scroll to its step so the focused link is visible.
+  stage?.addEventListener('focusin', (e) => {
+    if (!staged()) return; // the stacked layout scrolls by itself
+    const layer = (e.target as HTMLElement).closest<HTMLElement>('[data-layer]');
+    const step = layer ? steps[Number(layer.dataset.layer)] : undefined;
+    if (!step || !pin) return;
+    const top = step.getBoundingClientRect().top - pin.getBoundingClientRect().top;
+    if (Math.abs(top) > 2) step.scrollIntoView({ block: 'start' });
+  });
+</script>

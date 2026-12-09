@@ -22,13 +22,15 @@ const shows = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/shows' }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      subtitle: opt(z.string()),
+      // Length limits match public/admin/config.yml (maxlength). The layout is tested at these limits
+      // with the worst-case data in src/dev/break-ui-fixtures.ts.
+      title: z.string().max(70),
+      subtitle: opt(z.string().max(80)),
       startDate: z.coerce.date(),
       endDate: z.coerce.date(),
-      doorsOpen: opt(z.string()),
-      city: z.string(),
-      genre: z.string(),
+      doorsOpen: opt(z.string().max(64)),
+      city: z.string().max(40),
+      genre: z.string().max(40),
       venue: reference('venues'),
       heroImage: opt(picture(image())),
       areas: z
@@ -71,7 +73,7 @@ const artists = defineCollection({
 
 const venues = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/venues' }),
-  schema: z.object({ name: z.string(), address: z.string(), mapUrl: opt(url) }),
+  schema: z.object({ name: z.string().max(80), address: z.string().max(200), mapUrl: opt(url) }),
 });
 
 const merchCollections = defineCollection({

@@ -27,7 +27,8 @@ export const worstUpcoming: Show[] = [
   show('worst-long-collective', {
     // Long, hyphenated, multi-word act names are common for Indonesian collectives and festival bills.
     title: 'Sample Kolektif Bunyi-Bunyian Nusantara & The Late Night Orchestra',
-    subtitle: 'Live in Jakarta, with special guests and an extended late-night DJ set until close',
+    // At or near the schema limits (title 70, subtitle 80, doors 64): the longest the CMS accepts.
+    subtitle: 'Live in Jakarta with special guests, then an extended late-night DJ set to close',
     startDate: d('2026-12-31'),
     endDate: d('2027-01-01'), // New Year's Eve into New Year's Day: spans two years
     doorsOpen: '16.00 WIB (early entry for VIP ticket holders from 15.00 WIB)',

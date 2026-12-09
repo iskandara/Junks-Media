@@ -16,7 +16,7 @@ const partners = await getCollection('partners');
 
   <section class="mx-auto max-w-[1440px] px-4 py-20 sm:px-10" aria-labelledby="story-h">
     <h2 id="story-h" class="font-poster text-6xl uppercase">Our story</h2>
-    <div class="mt-6 max-w-2xl text-xl leading-relaxed [&_p+p]:mt-4">{Content && <Content />}</div>
+    <div class="mt-6 max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere] [&_p+p]:mt-4">{Content && <Content />}</div>
   </section>
 
   {team.length > 0 && (

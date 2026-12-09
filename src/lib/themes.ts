@@ -1,17 +1,26 @@
 // Show ambience presets. Editors pick one in the CMS; optional fields override parts of it.
 // Every preset's text colour passes WCAG AA (4.5:1) on its background.
 
+// glyph: average uppercase letter width in em, measured in Chromium (+5% headroom). Used to size headlines
+// so the longest word fits on one line (see .fit-title in global.css).
+// 'Noto Sans JP' sits in every stack so Japanese titles get a heavy poster face; it only loads on pages
+// that have Japanese text (see googleFontsUrl and showFonts).
+const JP = "'Noto Sans JP'";
 export const FONTS = {
-  anton: { label: 'Anton (condensed poster)', family: "'Anton', sans-serif", google: 'Anton' },
-  pirata: { label: 'Pirata One (blackletter)', family: "'Pirata One', cursive", google: 'Pirata+One' },
-  bebas: { label: 'Bebas Neue (tall caps)', family: "'Bebas Neue', sans-serif", google: 'Bebas+Neue' },
-  archivoBlack: { label: 'Archivo Black (heavy grotesk)', family: "'Archivo Black', sans-serif", google: 'Archivo+Black' },
-  specialElite: { label: 'Special Elite (typewriter)', family: "'Special Elite', monospace", google: 'Special+Elite' },
-  dmSerif: { label: 'DM Serif Display (elegant serif)', family: "'DM Serif Display', serif", google: 'DM+Serif+Display' },
-  shrikhand: { label: 'Shrikhand (fat retro script)', family: "'Shrikhand', cursive", google: 'Shrikhand' },
+  anton: { label: 'Anton (condensed poster)', family: `'Anton', ${JP}, sans-serif`, google: 'Anton', glyph: 0.47 },
+  pirata: { label: 'Pirata One (blackletter)', family: `'Pirata One', ${JP}, cursive`, google: 'Pirata+One', glyph: 0.43 },
+  bebas: { label: 'Bebas Neue (tall caps)', family: `'Bebas Neue', ${JP}, sans-serif`, google: 'Bebas+Neue', glyph: 0.4 },
+  archivoBlack: { label: 'Archivo Black (heavy grotesk)', family: `'Archivo Black', ${JP}, sans-serif`, google: 'Archivo+Black', glyph: 0.79 },
+  specialElite: { label: 'Special Elite (typewriter)', family: `'Special Elite', ${JP}, monospace`, google: 'Special+Elite', glyph: 0.64 },
+  dmSerif: { label: 'DM Serif Display (elegant serif)', family: `'DM Serif Display', ${JP}, serif`, google: 'DM+Serif+Display', glyph: 0.63 },
+  shrikhand: { label: 'Shrikhand (fat retro script)', family: `'Shrikhand', ${JP}, cursive`, google: 'Shrikhand', glyph: 0.75 },
 } as const;
 export type FontId = keyof typeof FONTS;
 export const FONT_IDS = Object.keys(FONTS) as [FontId, ...FontId[]];
+/** A font request for a page: a show font, or 'jp' for the Japanese fallback. */
+export type FontRequest = FontId | 'jp';
+/** Japanese (and other CJK) characters that the Latin poster fonts lack. */
+export const CJK = /[぀-ヿ㐀-鿿ｦ-ﾟ]/;
 
 export const TEXTURE_IDS = ['none', 'halftone', 'grain', 'stripes'] as const;
 export type Texture = (typeof TEXTURE_IDS)[number];
@@ -140,6 +149,7 @@ export function resolveTheme(input: ThemeInput | undefined) {
     paperText: base.paperText,
     fontId,
     font: FONTS[fontId].family,
+    glyph: FONTS[fontId].glyph,
     texture: input?.texture ?? base.texture,
     motif: input?.motif ?? base.motif,
   };
@@ -148,12 +158,22 @@ export type Theme = ReturnType<typeof resolveTheme>;
 
 /** CSS custom properties for a themed block. */
 export function themeStyle(t: Theme): string {
-  return `--bg:${t.background};--ink:${t.text};--accent:${t.accent};--paper:${t.paper};--paper-ink:${t.paperText};--headline:${t.font};`;
+  return `--bg:${t.background};--ink:${t.text};--accent:${t.accent};--paper:${t.paper};--paper-ink:${t.paperText};--headline:${t.font};--glyph:${t.glyph};`;
 }
 
-/** Google Fonts stylesheet URL for the given font ids plus the site's base fonts. */
-export function googleFontsUrl(fontIds: Iterable<FontId>): string {
+/** CSS variables that let .fit-title size a headline so its longest word fits on one line. */
+export function fitStyle(text: string): string {
+  const longest = Math.max(1, ...text.split(/\s+/).map((w) => [...w].length));
+  const length = [...text].length;
+  // Long bills step down so they stay a poster headline instead of a wall of type.
+  const lenScale = length > 48 ? 0.62 : length > 30 ? 0.78 : 1;
+  return `--longest:${longest};--len-scale:${lenScale};`;
+}
+
+/** Google Fonts stylesheet URL for the given fonts plus the site's base fonts. */
+export function googleFontsUrl(fonts: Iterable<FontRequest>): string {
   const families = new Set<string>(['Archivo:wght@400;600;800', 'Pacifico', FONTS.anton.google]);
-  for (const id of fontIds) families.add(FONTS[id].google);
+  // Noto Sans JP is served in unicode-range slices, so a page only downloads the glyphs it shows.
+  for (const id of fonts) families.add(id === 'jp' ? 'Noto+Sans+JP:wght@900' : FONTS[id].google);
   return `https://fonts.googleapis.com/css2?${[...families].map((f) => `family=${f}`).join('&')}&display=swap`;
 }

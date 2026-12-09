@@ -5,12 +5,12 @@
 // path because dev mode strips query strings from prerendered pages.
 import Base from '../../../layouts/Base.astro';
 import HeroShow from '../../../components/HeroShow.astro';
-import PastChapter from '../../../components/PastChapter.astro';
+import PastStage from '../../../components/PastStage.astro';
 import ShowCard from '../../../components/ShowCard.astro';
 import DateBlock from '../../../components/DateBlock.astro';
 import VenueBlock from '../../../components/VenueBlock.astro';
 import TicketsBlock from '../../../components/TicketsBlock.astro';
-import { getShows, showTheme, showVenue, type Show } from '../../../lib/shows';
+import { getShows, showFonts, showVenue, type Show } from '../../../lib/shows';
 import { worstUpcoming, worstPast, worstVenue } from '../../../dev/break-ui-fixtures';
 
 const states = ['demo', 'worst', 'empty', 'one'] as const;
@@ -36,34 +36,25 @@ const others = upcoming.filter((s) => s !== featured);
 const chapters = past.slice(0, 6);
 const detail = upcoming[0] ?? past[0];
 const venue = state === 'worst' ? worstVenue : detail ? await showVenue(detail) : undefined;
-const fonts = [...upcoming, ...past].map((s) => showTheme(s).fontId);
+const fonts = showFonts([...upcoming, ...past]);
 ---
 <Base title="break-ui (dev)" description="Dev-only stress page" fonts={fonts}>
   <HeroShow show={featured} others={others} />
 
   <section class="bg-ink px-4 py-10 text-cream sm:px-10"><h2 class="font-poster text-5xl uppercase">Past shows stage</h2></section>
-  {chapters.length > 0 ? (
-    <div class="stage" style={`--n:${chapters.length};timeline-scope:${chapters.map((_, i) => `--step-${i}`).join(',')}`}>
-      <div class="stage-pin">
-        {chapters.map((s, i) => <PastChapter show={s} index={i} last={i === chapters.length - 1} />)}
-      </div>
-      <div class="stage-steps" aria-hidden="true">
-        {chapters.map((_, i) => <div class="stage-step" style={`view-timeline-name:--step-${i}`}></div>)}
-      </div>
-    </div>
-  ) : <p class="px-4 py-10 sm:px-10">No past shows: the home page hides this section.</p>}
+  {chapters.length > 0 ? <PastStage chapters={chapters} /> : <p class="px-4 py-10 sm:px-10">No past shows: the home page hides this section.</p>}
 
   <section class="px-4 py-14 sm:px-10">
     <h2 class="font-poster text-5xl uppercase">Show cards</h2>
     {upcoming.length + past.length === 0 ? <p class="mt-4">No shows.</p> : (
-      <ul class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {[...upcoming, ...past].map((s, i) => <li><ShowCard show={s} tilt={i % 2 ? 1.5 : -1.5} /></li>)}
       </ul>
     )}
   </section>
 
   {detail && (
-    <section class="themed px-4 py-14 sm:px-10" style={`--bg:#F2EBDC;--ink:#141414;--accent:#E8508C;--paper:#FFE27A;--paper-ink:#141414;`}>
+    <section class="themed px-4 py-14 sm:px-10" style={`--bg:#F2EBDC;--ink:#141414;--accent:#E8508C;--paper:#FFE27A;--paper-ink:#141414;--headline:'Anton',sans-serif;--glyph:0.47;`}>
       <h2 class="font-poster text-5xl uppercase">Show page blocks</h2>
       <div class="mt-8 grid gap-12 md:grid-cols-2">
         <DateBlock show={detail} />

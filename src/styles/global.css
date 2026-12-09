@@ -109,7 +109,7 @@
   --step-h: calc(100svh - var(--hdr));
 }
 /* Fallback snapping only. Proximity never traps the reader between distant snap points; in stage mode
-   the snapping to each show is done by the script in index.astro, only inside the stage. */
+   the snapping to each show is done by the script in PastStage.astro, only inside the stage. */
 html:has(.stage) {
   scroll-snap-type: y proximity;
 }
@@ -118,14 +118,38 @@ html:has(.stage) {
 }
 .stage-layer {
   position: sticky;
-  top: var(--hdr);
+  /* A poster taller than the screen gets a negative --stick from PastStage.astro, so it scrolls all
+     the way to its bottom edge before it sticks and the next one covers it. Nothing is hidden. */
+  top: var(--stick, var(--hdr));
   min-height: var(--step-h);
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.chapter-title {
-  font-size: clamp(3.25rem, min(9vw, 12svh), 8.5rem);
+.stage-layer[data-tall] {
+  scroll-snap-align: none;
+}
+/* A stacked poster stops moving once it sticks, so its stamp must finish landing on the way in. */
+.stage .stamp-in {
+  animation-range: entry 0% entry 100%;
+}
+/* Show titles from the CMS can be one long word or a long bill. A .fit-title sits inside a .fit-box and
+   takes the smallest of: its design size (--size), that size scaled down for long titles (--len-scale),
+   and the size at which its longest word (--longest characters of --glyph em each) fills the box.
+   It never goes below --min; past that, the word breaks rather than overflowing. */
+.fit-box {
+  container-type: inline-size;
+}
+.fit-title {
+  font-size: max(
+    var(--min, 2rem),
+    min(calc(var(--size, 3rem) * var(--len-scale, 1)), calc(100cqi / (var(--longest, 8) * var(--glyph, 0.6))))
+  );
+  max-width: min(100%, max(var(--measure, 100%), calc(var(--longest, 8) * var(--glyph, 0.6) * 1em)));
   overflow-wrap: anywhere;
+}
+.chapter-title {
+  --size: clamp(3.25rem, min(9vw, 12svh), 8.5rem);
+  --measure: 14ch;
 }
 .chapter-photo {
   max-height: 26svh;
@@ -141,63 +165,67 @@ html:has(.stage) {
   }
 }
 
+/* Stage mode. [data-stack] is set by the script in index.astro when any show's content is taller than
+   the pinned frame (very long titles, short landscape screens, 200% zoom): the stage then drops back to
+   the stacked fallback above so nothing is ever cut off. */
 @supports (timeline-scope: --a) and (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .stage {
+    .stage:not([data-stack]) {
       position: relative;
       height: calc(var(--n) * var(--step-h));
-    }
-    .stage-pin {
-      position: sticky;
-      top: var(--hdr);
-      height: var(--step-h);
-      overflow: clip;
-    }
-    .stage-layer {
-      position: absolute;
-      inset: 0;
-      min-height: 0;
-      scroll-snap-align: none;
-    }
-    .stage-steps {
-      display: block;
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    .stage-step {
-      height: var(--step-h);
-    }
 
-    /* The next show's paper wipes up from the bottom edge; the frame itself never moves. */
-    .stage-layer:not(:first-child) {
-      animation: stage-wipe linear both;
-      animation-range: entry 0% entry 100%;
-    }
-    /* Its content rides up a little behind the wipe edge. */
-    .stage-layer:not(:first-child) .chapter-in {
-      animation: stage-content-in linear both;
-      animation-range: entry 0% entry 100%;
-    }
-    /* The current show's content slides up and away as the next one covers it. */
-    .stage-layer:not(.stage-last) .stage-out {
-      animation: stage-content-out linear both;
-      animation-range: entry 0% entry 100%;
-    }
-    .stage-layer:first-child .chapter-in {
-      animation: none;
-    }
-    .stamp-in {
-      animation-range: entry 55% entry 100%;
-    }
-    /* Timelines in their own higher-specificity rules (see the note on .stamp-in above). */
-    .stage-layer.stage-layer:not(:first-child),
-    .stage-layer:not(:first-child) .chapter-in.chapter-in,
-    .stage-layer .stamp-in.stamp-in {
-      animation-timeline: var(--tl);
-    }
-    .stage-layer:not(.stage-last) .stage-out.stage-out {
-      animation-timeline: var(--tl-next);
+      & .stage-pin {
+        position: sticky;
+        top: var(--hdr);
+        height: var(--step-h);
+        overflow: clip;
+      }
+      & .stage-layer {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+        scroll-snap-align: none;
+      }
+      & .stage-steps {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      & .stage-step {
+        height: var(--step-h);
+      }
+
+      /* The next show's paper wipes up from the bottom edge; the frame itself never moves. */
+      & .stage-layer:not(:first-child) {
+        animation: stage-wipe linear both;
+        animation-range: entry 0% entry 100%;
+      }
+      /* Its content rides up a little behind the wipe edge. */
+      & .stage-layer:not(:first-child) .chapter-in {
+        animation: stage-content-in linear both;
+        animation-range: entry 0% entry 100%;
+      }
+      /* The current show's content slides up and away as the next one covers it. */
+      & .stage-layer:not(.stage-last) .stage-out {
+        animation: stage-content-out linear both;
+        animation-range: entry 0% entry 100%;
+      }
+      & .stage-layer:first-child .chapter-in {
+        animation: none;
+      }
+      & .stamp-in {
+        animation-range: entry 55% entry 100%;
+      }
+      /* Timelines in their own higher-specificity rules (see the note on .stamp-in above). */
+      & .stage-layer.stage-layer:not(:first-child),
+      & .stage-layer:not(:first-child) .chapter-in.chapter-in,
+      & .stage-layer .stamp-in.stamp-in {
+        animation-timeline: var(--tl);
+      }
+      & .stage-layer:not(.stage-last) .stage-out.stage-out {
+        animation-timeline: var(--tl-next);
+      }
     }
   }
 }

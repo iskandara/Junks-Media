@@ -35,11 +35,11 @@ collections:
     sortable_fields: [startDate, title, city]
     preview_path: shows/{{slug}}/
     fields:
-      - { name: title, label: Headline act or show name, widget: string, hint: "Big headline on the poster, e.g. the band name." }
-      - { name: subtitle, label: Subtitle, widget: string, required: false, hint: "Short line under the headline, e.g. Live in Jakarta." }
+      - { name: title, label: Headline act or show name, widget: string, maxlength: 70, hint: "Big headline on the poster, e.g. the band name. Up to 70 characters." }
+      - { name: subtitle, label: Subtitle, widget: string, required: false, maxlength: 80, hint: "Short line under the headline, e.g. Live in Jakarta. Up to 80 characters." }
       - { name: startDate, label: Start date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "First day of the show." }
       - { name: endDate, label: End date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Same as the start date for a one-day show. The show moves to Past the day after this date." }
-      - { name: doorsOpen, label: Doors open, widget: string, required: false, hint: "e.g. 17.30 WIB" }
+      - { name: doorsOpen, label: Doors open, widget: string, required: false, maxlength: 64, hint: "e.g. 17.30 WIB" }
       - { name: city, label: City, widget: select, options: [Jakarta, Bali, Bandung, Surabaya, Yogyakarta, Other], hint: "Used by the city filter on Upcoming shows." }
       - { name: genre, label: Genre, widget: select, options: [Indie, Rock, Post-punk, Shoegaze, Punk, Pop, Electronic, Hip hop, Jazz, Festival, Other], hint: "Used by the genre filter." }
       - { name: venue, label: Venue, widget: relation, collection: venues, value_field: "{{slug}}", search_fields: [name], display_fields: [name], hint: "Add new venues under Venues first." }
@@ -139,8 +139,8 @@ collections:
     identifier_field: name
     slug: "{{name}}"
     fields:
-      - { name: name, label: Name, widget: string }
-      - { name: address, label: Address, widget: text }
+      - { name: name, label: Name, widget: string, maxlength: 80 }
+      - { name: address, label: Address, widget: text, maxlength: 200 }
       - { name: mapUrl, label: Map link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "Google Maps share link." }
 
   - name: products

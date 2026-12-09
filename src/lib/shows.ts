@@ -2,7 +2,7 @@
 // A show is past when its endDate is before today in Asia/Jakarta, at build time.
 // The daily rebuild Worker (workers/rebuild) re-runs this after midnight WIB.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { resolveTheme, type Theme } from './themes';
+import { resolveTheme, CJK, type Theme, type FontRequest } from './themes';
 
 export type Show = CollectionEntry<'shows'>;
 export type Venue = CollectionEntry<'venues'>;
@@ -49,6 +49,13 @@ export function showTheme(show: Show): Theme {
   return resolveTheme(show.data.theme);
 }
 
+/** Fonts a page needs for these shows: each show's headline font, plus the Japanese fallback if any title needs it. */
+export function showFonts(shows: Show[]): FontRequest[] {
+  const fonts: FontRequest[] = shows.map((s) => showTheme(s).fontId);
+  if (shows.some((s) => CJK.test(`${s.data.title} ${s.data.subtitle ?? ''}`))) fonts.push('jp');
+  return fonts;
+}
+
 export async function showVenue(show: Show): Promise<Venue | undefined> {
   return getEntry(show.data.venue);
 }
@@ -60,6 +67,9 @@ const dayShort = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'shor
 export function formatDates(show: Show): string {
   const { startDate: s, endDate: e } = show.data;
   if (isoDay(s) === isoDay(e)) return dayFmt.format(s);
+  // Across years both dates need their year; within one month the month is said once: "12 to 13 Apr 2025".
+  if (s.getUTCFullYear() !== e.getUTCFullYear()) return `${dayFmt.format(s)} to ${dayFmt.format(e)}`;
+  if (s.getUTCMonth() === e.getUTCMonth()) return `${s.getUTCDate()} to ${dayFmt.format(e)}`;
   return `${dayShort.format(s)} to ${dayFmt.format(e)}`;
 }
 

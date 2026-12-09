@@ -16,6 +16,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
 1. **Venues** first: add the venue if it is new (name, address, Google Maps link).
 2. **Artists**: add any artist who is not listed yet.
 3. **Shows > New Show**. Fill in the headline, dates, city, genre and venue.
+   - **Lengths**: headline up to 70 characters, subtitle up to 80, doors time up to 64. Long names are fine: the poster scales the headline down to fit, and the CMS stops you at the limit.
    - **End date**: same as the start date for a one-day show. The day after the end date, the show moves from Upcoming to Past by itself (a rebuild runs every night just after midnight WIB).
    - **Look and feel**: pick a **preset**. This sets the show's colours, headline font, texture and big shape on the home page and on its own page. The other fields there are optional tweaks. If your colours are hard to read, the site switches the text to black or white.
    - **Discover**: one item per stage or area, with its artists.
