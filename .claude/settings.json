@@ -5,9 +5,16 @@
         "source": "github",
         "repo": "miqdadbadjuber/anti-slop"
       }
+    },
+    "emilkowalski": {
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills"
+      }
     }
   },
   "enabledPlugins": {
-    "antislop@anti-slop": true
+    "antislop@anti-slop": true,
+    "emil@emilkowalski": true
   }
 }
