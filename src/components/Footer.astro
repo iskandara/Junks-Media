@@ -1,0 +1,20 @@
+---
+import Logo from './Logo.astro';
+import { getSite } from '../lib/site';
+const site = await getSite();
+const year = new Date().getFullYear();
+---
+<footer class="bg-ink text-cream">
+  <div class="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-8 px-4 py-12 sm:px-10">
+    <div class="flex items-center gap-4">
+      <Logo size={72} />
+      {site.tagline && <p class="max-w-md font-poster text-2xl uppercase leading-tight">{site.tagline}</p>}
+    </div>
+    <div class="flex flex-col gap-2 text-base">
+      {site.emails.info && <a href={`mailto:${site.emails.info}`} class="py-1 underline">{site.emails.info}</a>}
+      {site.emails.booking && <a href={`mailto:${site.emails.booking}`} class="py-1 underline">{site.emails.booking}</a>}
+      {site.socials.map((s) => <a href={s.url} class="py-1 underline" rel="noopener">{s.label}</a>)}
+      <p class="text-sm">© {year} {site.name}</p>
+    </div>
+  </div>
+</footer>

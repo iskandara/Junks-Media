@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import ShowCard from '../components/ShowCard.astro';
+import { getShows, groupByYear, showTheme } from '../lib/shows';
+const { past } = await getShows();
+const years = groupByYear(past);
+---
+<Base title="Past shows" description="Every show Junks has put on, newest first." fonts={past.map((s) => showTheme(s).fontId)}>
+  <section class="mx-auto max-w-[1440px] px-4 py-14 sm:px-10" aria-labelledby="h">
+    <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Past shows</h1>
+    {years.length === 0 ? (
+      <p class="mt-8 text-xl">Our first show is still ahead. <a href="/shows/" class="font-extrabold underline decoration-[3px]">See what is coming up</a>.</p>
+    ) : (
+      years.map(([year, shows]) => (
+        <section class="mt-14" aria-labelledby={`y-${year}`}>
+          <h2 id={`y-${year}`} class="border-b-4 border-ink pb-2 font-poster text-5xl">{year}</h2>
+          <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+            {shows.map((s, i) => <li><ShowCard show={s} tilt={i % 2 ? 1 : -1} /></li>)}
+          </ul>
+        </section>
+      ))
+    )}
+  </section>
+</Base>

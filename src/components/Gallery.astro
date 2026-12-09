@@ -1,0 +1,48 @@
+---
+// Captioned photo gallery with prev/next buttons and arrow keys. Lazy-loaded, below the fold.
+import { Image } from 'astro:assets';
+import type { Show } from '../lib/shows';
+interface Props { show: Show; past: boolean }
+const { show, past } = Astro.props;
+const photos = show.data.gallery;
+---
+<section id="gallery" aria-labelledby="gallery-h" class="flex flex-col gap-6">
+  <h2 id="gallery-h" class="headline text-5xl uppercase">Gallery</h2>
+  {photos.length === 0 ? (
+    <p class="text-lg">{past ? 'Photos from this show are coming soon.' : 'Photos go up here after the show.'}</p>
+  ) : (
+    <div data-gallery class="flex flex-col gap-4" role="region" aria-roledescription="carousel" aria-label="Show photos">
+      <ul data-track class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2" tabindex="0" aria-label="Photos. Use the arrow keys to move.">
+        {photos.map((p, i) => (
+          <li class="w-[85%] shrink-0 snap-center sm:w-[60%]" aria-roledescription="slide" aria-label={`${i + 1} of ${photos.length}`}>
+            <figure class="flex flex-col gap-2">
+              <Image src={p.image} alt={p.alt} widths={[480, 960, 1400]} sizes="(min-width: 640px) 60vw, 85vw" class="aspect-[3/2] w-full border-[3px] border-current object-cover" />
+              {p.caption && <figcaption class="text-base">{p.caption}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <div class="flex gap-3">
+        <button type="button" data-prev class="paper border-[3px] border-ink px-5 py-2.5 font-extrabold hover:opacity-80 active:translate-y-0.5">Previous photo</button>
+        <button type="button" data-next class="paper border-[3px] border-ink px-5 py-2.5 font-extrabold hover:opacity-80 active:translate-y-0.5">Next photo</button>
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  for (const g of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const track = g.querySelector<HTMLElement>('[data-track]')!;
+    const step = (dir: number) => {
+      const slide = track.querySelector<HTMLElement>('li');
+      const width = slide ? slide.offsetWidth + 16 : track.clientWidth;
+      track.scrollBy({ left: dir * width, behavior: 'smooth' });
+    };
+    g.querySelector('[data-prev]')?.addEventListener('click', () => step(-1));
+    g.querySelector('[data-next]')?.addEventListener('click', () => step(1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+  }
+</script>

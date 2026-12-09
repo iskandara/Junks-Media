@@ -1,0 +1,266 @@
+# Sveltia CMS configuration. Keep in sync with src/content.config.ts (ARCHITECTURE.md, section 4).
+# Theme option lists mirror src/lib/themes.ts: add a preset or font there first, then here.
+
+backend:
+  name: github
+  repo: iskandara/Junks-Media # TODO: final GitHub org/repo (HANDOVER.md, open items)
+  branch: main
+  base_url: https://sveltia-cms-auth.YOUR-SUBDOMAIN.workers.dev # TODO: the deployed auth Worker URL (README.md)
+
+publish_mode: editorial_workflow
+site_url: https://junks.example # TODO: production domain
+display_url: https://junks.example
+logo_url: /favicon.svg
+
+# Uploaded images live in src/assets/uploads so Astro can resize them.
+# Paths are written relative to the entry (all entries sit two folders below src/).
+media_folder: src/assets/uploads
+public_folder: ../../assets/uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: shows
+    label: Shows
+    label_singular: Show
+    description: One entry per show. A show moves from Upcoming to Past by itself the day after its end date.
+    folder: src/content/shows
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{title}}-{{city}}"
+    summary: "{{title}}, {{city}} ({{startDate}})"
+    sortable_fields: [startDate, title, city]
+    preview_path: shows/{{slug}}/
+    fields:
+      - { name: title, label: Headline act or show name, widget: string, hint: "Big headline on the poster, e.g. the band name." }
+      - { name: subtitle, label: Subtitle, widget: string, required: false, hint: "Short line under the headline, e.g. Live in Jakarta." }
+      - { name: startDate, label: Start date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "First day of the show." }
+      - { name: endDate, label: End date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Same as the start date for a one-day show. The show moves to Past the day after this date." }
+      - { name: doorsOpen, label: Doors open, widget: string, required: false, hint: "e.g. 17.30 WIB" }
+      - { name: city, label: City, widget: select, options: [Jakarta, Bali, Bandung, Surabaya, Yogyakarta, Other], hint: "Used by the city filter on Upcoming shows." }
+      - { name: genre, label: Genre, widget: select, options: [Indie, Rock, Post-punk, Shoegaze, Punk, Pop, Electronic, Hip hop, Jazz, Festival, Other], hint: "Used by the genre filter." }
+      - { name: venue, label: Venue, widget: relation, collection: venues, value_field: "{{slug}}", search_fields: [name], display_fields: [name], hint: "Add new venues under Venues first." }
+      - name: heroImage
+        label: Poster or key visual
+        widget: object
+        required: false
+        hint: "Optional. Without it the show is a pure type poster in its theme colours."
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string, hint: "Describe the image for people who cannot see it." }
+      - name: theme
+        label: Look and feel
+        widget: object
+        hint: "Pick a preset. The other fields are optional overrides."
+        fields:
+          - name: preset
+            label: Preset
+            widget: select
+            default: poster-cream
+            options:
+              - { label: "Junks red", value: junks-red }
+              - { label: "Cream poster (black star, pink halftone)", value: poster-cream }
+              - { label: "Gothic maroon", value: gothic-maroon }
+              - { label: "Xerox yellow", value: xerox-yellow }
+              - { label: "Night blue", value: night-blue }
+              - { label: "Mint retro", value: mint-retro }
+          - name: headlineFont
+            label: Headline font (optional)
+            widget: select
+            required: false
+            options:
+              - { label: "Anton (condensed poster)", value: anton }
+              - { label: "Pirata One (blackletter)", value: pirata }
+              - { label: "Bebas Neue (tall caps)", value: bebas }
+              - { label: "Archivo Black (heavy grotesk)", value: archivoBlack }
+              - { label: "Special Elite (typewriter)", value: specialElite }
+              - { label: "DM Serif Display (elegant serif)", value: dmSerif }
+              - { label: "Shrikhand (fat retro script)", value: shrikhand }
+          - { name: texture, label: Texture (optional), widget: select, required: false, options: [none, halftone, grain, stripes] }
+          - { name: motif, label: Big shape (optional), widget: select, required: false, options: [none, star, circle, bolt] }
+          - { name: background, label: Background colour (optional), widget: color, required: false, hint: "Text colour switches to black or white automatically if your colours would be hard to read." }
+          - { name: text, label: Text colour (optional), widget: color, required: false }
+          - { name: accent, label: Accent colour (optional), widget: color, required: false, hint: "Used for textures and big decorative shapes only." }
+      - name: areas
+        label: Discover (stages and areas)
+        widget: list
+        required: false
+        summary: "{{fields.name}}"
+        fields:
+          - { name: name, label: Stage or area name, widget: string }
+          - { name: description, label: Short description, widget: text, required: false }
+          - { name: artists, label: Artists, widget: relation, collection: artists, value_field: "{{slug}}", search_fields: [name], display_fields: [name], multiple: true, required: false, hint: "Add new artists under Artists first." }
+      - name: gallery
+        label: Gallery
+        widget: list
+        required: false
+        summary: "{{fields.caption}}"
+        fields:
+          - { name: image, label: Photo, widget: image }
+          - { name: alt, label: Alt text, widget: string, hint: "Describe the photo for people who cannot see it." }
+          - { name: caption, label: Caption, widget: string, required: false }
+      - { name: ticketUrl, label: Ticket link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "Full link to the ticket platform. Leave empty until sales open." }
+      - { name: soldOut, label: Sold out, widget: boolean, default: false }
+      - { name: entryNotes, label: Entry notes, widget: markdown, required: false, hint: "ID check, bag policy, age limit and so on." }
+      - { name: videoUrl, label: Aftermovie link, widget: string, required: false, pattern: ["^https://", "Must start with https://"] }
+      - { name: featured, label: Feature on the home page, widget: boolean, default: false, hint: "Only one show should be featured. If none is, the next upcoming show is used." }
+      - { name: body, label: Description, widget: markdown, required: false }
+
+  - name: artists
+    label: Artists
+    label_singular: Artist
+    folder: src/content/artists
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - name: photo
+        label: Photo
+        widget: object
+        required: false
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+      - { name: link, label: Link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "Website or Instagram." }
+
+  - name: venues
+    label: Venues
+    label_singular: Venue
+    folder: src/content/venues
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: address, label: Address, widget: text }
+      - { name: mapUrl, label: Map link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "Google Maps share link." }
+
+  - name: products
+    label: Merch
+    label_singular: Product
+    folder: src/content/products
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - name: photo
+        label: Photo
+        widget: object
+        required: false
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+      - { name: price, label: Price, widget: string, hint: "As it should appear, e.g. IDR 350.000" }
+      - { name: buyUrl, label: Store link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "Product page on the external store." }
+      - { name: collection, label: Collection, widget: relation, collection: collections, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+
+  - name: collections
+    label: Merch collections
+    label_singular: Collection
+    folder: src/content/collections
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: order, label: Order, widget: number, value_type: int, default: 0, hint: "Lower numbers come first." }
+
+  - name: team
+    label: Team
+    label_singular: Team member
+    folder: src/content/team
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: role, label: Role, widget: string }
+      - name: photo
+        label: Photo
+        widget: object
+        required: false
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+
+  - name: partners
+    label: Partners
+    label_singular: Partner
+    folder: src/content/partners
+    extension: json
+    format: json
+    create: true
+    identifier_field: name
+    slug: "{{name}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - name: logo
+        label: Logo
+        widget: object
+        required: false
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+      - { name: url, label: Website, widget: string, required: false, pattern: ["^https://", "Must start with https://"] }
+
+  - name: settings
+    label: Settings
+    files:
+      - name: site
+        label: Site settings
+        file: src/content/settings/site.json
+        format: json
+        fields:
+          - { name: siteName, label: Site name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - name: contactEmails
+            label: Contact emails
+            widget: object
+            fields:
+              - { name: info, label: General email, widget: string, required: false }
+              - { name: booking, label: Booking email, widget: string, required: false }
+          - name: socials
+            label: Social links
+            widget: list
+            summary: "{{fields.label}}"
+            fields:
+              - { name: label, label: Label, widget: string, hint: "e.g. Instagram" }
+              - { name: url, label: Link, widget: string, pattern: ["^https://", "Must start with https://"] }
+          - name: seo
+            label: Search and sharing
+            widget: object
+            fields:
+              - { name: defaultTitle, label: Default page title, widget: string }
+              - { name: defaultDescription, label: Default description, widget: text }
+              - { name: ogImage, label: Default share image, widget: image, required: false }
+          - { name: gaId, label: Google Analytics ID, widget: string, required: false, hint: "Starts with G-. Leave empty to turn analytics off." }
+      - name: about
+        label: About page
+        file: src/content/settings/about.md
+        format: frontmatter
+        fields:
+          - { name: intro, label: Line under the logo, widget: string, required: false }
+          - { name: heroVideoUrl, label: Hero video link, widget: string, required: false, pattern: ["^https://", "Must start with https://"], hint: "MP4 hosted on Cloudflare R2 or Stream. Not stored in the CMS." }
+          - name: heroPoster
+            label: Hero poster image
+            widget: object
+            required: false
+            fields:
+              - { name: src, label: Image, widget: image }
+              - { name: alt, label: Alt text, widget: string }
+          - { name: body, label: Story, widget: markdown }

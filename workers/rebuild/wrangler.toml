@@ -1,0 +1,7 @@
+name = "junks-rebuild"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+# 17:05 UTC = 00:05 WIB (UTC+7), every day.
+crons = ["5 17 * * *"]

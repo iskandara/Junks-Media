@@ -1,0 +1,33 @@
+---
+import { getEntries } from 'astro:content';
+import type { Show } from '../lib/shows';
+interface Props { show: Show }
+const { show } = Astro.props;
+const areas = await Promise.all(
+  show.data.areas.map(async (a) => ({ ...a, artistEntries: await getEntries(a.artists) })),
+);
+---
+<section id="discover" aria-labelledby="discover-h" class="flex flex-col gap-6">
+  <h2 id="discover-h" class="headline text-5xl uppercase">Discover</h2>
+  {areas.length === 0 ? (
+    <p class="text-lg">Line-up and stages will be announced soon.</p>
+  ) : (
+    <ul class="grid gap-6 md:grid-cols-2">
+      {areas.map((a) => (
+        <li class="paper border-[3px] border-ink p-6">
+          <h3 class="headline text-4xl uppercase">{a.name}</h3>
+          {a.description && <p class="mt-2 text-lg">{a.description}</p>}
+          {a.artistEntries.length > 0 && (
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {a.artistEntries.map((ar) => (
+                <li class="border-2 border-current px-3 py-1.5 font-semibold">
+                  {ar.data.link ? <a href={ar.data.link} rel="noopener" class="underline">{ar.data.name}</a> : ar.data.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

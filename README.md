@@ -1,0 +1,119 @@
+# Junks website
+
+Static site for Junks, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Pages. Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
+
+**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. The page ends with About and the contact form. The red circle logo stays in the header throughout.
+
+> All shows, artists, venues and products in `src/content/` are **placeholders** ("Sample Artist A", "[Placeholder address]"). Replace them in the CMS before launch.
+
+---
+
+## For editors: using the CMS
+
+Open `https://<your-domain>/admin/` and sign in with GitHub. You need write access to the site's repository.
+
+### Add a show
+1. **Venues** first: add the venue if it is new (name, address, Google Maps link).
+2. **Artists**: add any artist who is not listed yet.
+3. **Shows > New Show**. Fill in the headline, dates, city, genre and venue.
+   - **End date**: same as the start date for a one-day show. The day after the end date, the show moves from Upcoming to Past by itself (a rebuild runs every night just after midnight WIB).
+   - **Look and feel**: pick a **preset**. This sets the show's colours, headline font, texture and big shape on the home page and on its own page. The other fields there are optional tweaks. If your colours are hard to read, the site switches the text to black or white.
+   - **Discover**: one item per stage or area, with its artists.
+   - **Gallery**: add photos after the show. Every photo needs alt text (a short description for people who cannot see it).
+   - **Ticket link**: leave empty until sales open; the page then says the link is coming.
+   - **Feature on the home page**: tick it on the one show that should be the big poster at the top. If no show is ticked, the next upcoming show is used.
+4. **Save**, then **Submit for review** and **Publish**. The site rebuilds in about a minute.
+
+### Other content
+- **Merch**: name, photo, price as it should read, link to the product on the external store, collection.
+- **Team** and **Partners**: show up on the About page once at least one is added.
+- **Settings > Site settings**: tagline, contact emails, social links, search defaults, Google Analytics ID (empty = off).
+- **Settings > About page**: the story, the line under the logo, and the hero video link (see below).
+
+Images: upload JPG or PNG up to a few MB. The site resizes them itself.
+
+---
+
+## For developers
+
+```bash
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # static output in dist/
+npm run check     # type-check (astro check)
+```
+
+Node 22.12+.
+
+### Where things are
+| Path | What |
+| --- | --- |
+| `src/content.config.ts` | Content schemas (zod). Mirror of `public/admin/config.yml`. |
+| `src/content/` | Content files written by the CMS |
+| `src/lib/shows.ts` | Upcoming vs past (end date before today in Asia/Jakarta), sorting, grouping |
+| `src/lib/themes.ts` | Show theme presets, fonts, contrast fallback |
+| `src/components/` | Header, ShowCard, HeroShow, PastChapter, the five show sections, ContactForm, AboutHero |
+| `src/pages/` | `/`, `/shows/`, `/shows/[slug]/`, `/past/`, `/merch/`, `/about/`, `404` |
+| `public/admin/` | Sveltia CMS loader and config |
+| `functions/api/contact.ts` | Contact and booking form endpoint (Pages Function) |
+| `workers/rebuild/` | Daily cron Worker that calls the Pages deploy hook |
+
+### Adding a theme preset or font
+Add it in `src/lib/themes.ts` (check text contrast is at least 4.5:1), then add the same value to the `preset` or `headlineFont` options in `public/admin/config.yml`.
+
+### Motion
+The poster "paste" and the SOLD OUT stamp use CSS scroll-driven animations (`animation-timeline: view()`). Browsers without support show the posters without motion. Everything stops under `prefers-reduced-motion`.
+Sections that clip their content use `overflow-clip`, not `overflow-hidden`: `overflow: hidden` makes the section its own scroll container and the animations never run.
+
+---
+
+## Setup (one time)
+
+Versions followed: Astro 7.4, Tailwind 4.3, Sveltia CMS 5.x, sveltia-cms-auth as of 8 Dec 2026.
+
+### 1. Cloudflare Pages
+- Connect the GitHub repository. Framework preset: Astro. Build command `npm run build`, output `dist`, Node 22.
+- Set the production domain, then replace `https://junks.example` in `astro.config.mjs`, `public/robots.txt` and `public/admin/config.yml`.
+
+### 2. CMS sign-in (GitHub)
+`ARCHITECTURE.md` suggested writing the OAuth helper as Pages Functions. Instead this uses Sveltia's maintained authenticator, [sveltia/sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth), deployed as its own Worker. It handles token refresh and domain allow-listing, and gets security fixes upstream.
+1. Deploy it (its README has a one-click button, or `wrangler deploy` from a clone).
+2. Register a GitHub App as its README describes, with the callback `<worker-url>/callback`.
+3. On the Worker set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (secret) and `ALLOWED_DOMAINS` (your site domain).
+4. Put the Worker URL in `public/admin/config.yml` under `backend.base_url`, and check `backend.repo`.
+
+### 3. Contact form
+On the Pages project set `RESEND_API_KEY` (secret), `CONTACT_FROM`, `BOOKING_TO` and `INFO_TO` (see `.env.example`). The sender domain must be verified in Resend. For rate limiting, create a KV namespace and bind it as `RATE_LIMIT` (optional; without it the form still works, with the honeypot only).
+
+### 4. Email routing
+In Cloudflare, **Email > Email Routing**: add `info@` and `booking@` and forward them to the owners' inboxes.
+
+### 5. Daily rebuild
+1. Pages project > Settings > Builds > **Deploy hooks**: create one for `main`.
+2. `cd workers/rebuild && npx wrangler deploy && npx wrangler secret put DEPLOY_HOOK_URL`
+It runs at 00:05 WIB every day.
+
+### 6. Analytics
+Put the GA4 ID in **Settings > Site settings**. Empty means no analytics script at all.
+
+---
+
+## Not done yet (open items)
+- Real logo (SVG): `src/components/Logo.astro` is a stand-in (wordmark in Pacifico on the red circle).
+- About hero video: placeholder only, as agreed in `HANDOVER.md` section 5. The reference page (gchf.kr/about.html) could not be opened from the build environment.
+- Newsletter: left out for now (owner's call). Provider still open (Resend or Mailchimp).
+- Fonts are free Google Fonts, loaded from Google. Self-host or swap once brand fonts are chosen.
+- Cookie consent for GA4: ask the owner if a banner is wanted.
+- Final name (Junks / Junks Media / Junks Team), domain, GitHub org, Cloudflare account.
+
+## Launch checklist
+- [ ] Placeholder content replaced; no "Sample" or "[Placeholder" left (`grep -ri "sample\|placeholder" src/content`)
+- [ ] Domain set in `astro.config.mjs`, `robots.txt`, CMS config
+- [ ] CMS sign-in works for an editor account; a test show publishes and appears
+- [ ] Contact form: test message arrives in booking@ and info@
+- [ ] Changing a show's end date to yesterday moves it to Past after the next build
+- [ ] Lighthouse on mobile for Home and a show page (record the measured scores)
+- [ ] Keyboard-only pass: header, filters, gallery, form; visible focus everywhere
+- [ ] Checked at 360, 768 and 1280 px; Chrome, Safari, Firefox
+- [ ] Broken-link check; 404 page; sitemap at `/sitemap-index.xml`
+- [ ] Owner sign-off

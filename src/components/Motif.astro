@@ -1,0 +1,14 @@
+---
+import type { Motif } from '../lib/themes';
+interface Props { motif: Motif; class?: string; style?: string }
+const { motif, class: className, style } = Astro.props;
+---
+{motif === 'star' && (
+  <svg aria-hidden="true" viewBox="0 0 100 100" class={className} style={style}><polygon points="50,2 61,38 98,38 68,60 79,96 50,74 21,96 32,60 2,38 39,38" fill="currentColor" /></svg>
+)}
+{motif === 'circle' && (
+  <svg aria-hidden="true" viewBox="0 0 100 100" class={className} style={style}><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="8" /><circle cx="50" cy="50" r="22" fill="currentColor" /></svg>
+)}
+{motif === 'bolt' && (
+  <svg aria-hidden="true" viewBox="0 0 100 100" class={className} style={style}><polygon points="58,2 14,58 46,58 38,98 86,38 54,38" fill="currentColor" /></svg>
+)}

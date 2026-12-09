@@ -1,0 +1,62 @@
+---
+// Home hero: the featured upcoming show as a big poster on Junks red.
+import { Image } from 'astro:assets';
+import Motif from './Motif.astro';
+import ShowCard from './ShowCard.astro';
+import { themeStyle } from '../lib/themes';
+import { formatDates, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
+interface Props { show?: Show; others: Show[] }
+const { show, others } = Astro.props;
+const t = show ? showTheme(show) : undefined;
+const venue = show ? await showVenue(show) : undefined;
+---
+<section id="next" aria-labelledby="next-h" class="relative overflow-clip bg-junks px-4 pb-24 pt-14 text-white sm:px-10">
+  <div class="mx-auto flex max-w-[1440px] flex-col items-center gap-7">
+    <p class="font-poster text-xl uppercase tracking-[.08em]">Next up from Junks</p>
+    {show && t ? (
+      <article
+        class="themed paste-in relative w-full max-w-[780px] -rotate-2 border-4 border-ink p-6 shadow-[14px_14px_0_#141414] sm:p-10"
+        style={themeStyle(t)}
+      >
+        {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-16 -top-16 size-80 rounded-full opacity-50`}></div>}
+        <Motif motif={t.motif} class="pointer-events-none absolute -bottom-10 -right-10 size-32 opacity-20 sm:size-52 sm:opacity-90" style="color:var(--ink)" />
+        <div class="relative flex flex-col gap-5 sm:pr-24">
+          <h1 id="next-h" class="headline text-[clamp(3.5rem,11vw,9.25rem)] uppercase">{show.data.title}</h1>
+          {show.data.subtitle && <p class="font-poster text-3xl uppercase">{show.data.subtitle}</p>}
+          <ul class="flex flex-wrap gap-3 text-lg font-extrabold">
+            <li class="border-[3px] border-current px-3.5 py-2.5">{formatDates(show)}</li>
+            {venue && <li class="border-[3px] border-current px-3.5 py-2.5">{venue.data.name}, {show.data.city}</li>}
+            {show.data.doorsOpen && <li class="border-[3px] border-current px-3.5 py-2.5">Doors {show.data.doorsOpen}</li>}
+          </ul>
+          {show.data.heroImage && (
+            <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[640, 960, 1400]} sizes="(min-width: 860px) 700px, 90vw" loading="eager" fetchpriority="high" class="aspect-video w-full border-[3px] border-current object-cover" />
+          )}
+          <div class="flex flex-wrap items-center gap-4">
+            {show.data.soldOut ? (
+              <p class="paper border-[3px] border-ink px-5 py-3 font-poster text-2xl uppercase">Sold out</p>
+            ) : show.data.ticketUrl ? (
+              <a href={show.data.ticketUrl} rel="noopener" class="paper border-[3px] border-ink px-6 py-3 font-poster text-2xl uppercase no-underline shadow-[5px_5px_0_#141414] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#141414] active:shadow-none">Buy tickets</a>
+            ) : (
+              <p class="text-lg font-extrabold">Tickets: link goes live when sales open</p>
+            )}
+            <a href={showUrl(show)} class="py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Show details</a>
+          </div>
+        </div>
+      </article>
+    ) : (
+      <div class="w-full max-w-[780px] border-4 border-ink bg-cream p-8 text-ink shadow-[14px_14px_0_#141414]">
+        <h1 id="next-h" class="font-poster text-6xl uppercase">No show announced yet</h1>
+        <p class="mt-4 text-lg">The next one is in the works. Follow us on Instagram to hear first, or look back at what we have done.</p>
+        <a href="/past/" class="mt-4 inline-block py-3 text-lg font-extrabold underline decoration-[3px]">Past shows</a>
+      </div>
+    )}
+    {others.length > 0 && (
+      <div class="mt-10 w-full">
+        <h2 class="font-poster text-3xl uppercase">Also coming up</h2>
+        <ul class="mt-5 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {others.slice(0, 3).map((s, i) => <li><ShowCard show={s} tilt={i % 2 ? 1.5 : -1.5} /></li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>

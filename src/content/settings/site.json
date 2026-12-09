@@ -1,0 +1,16 @@
+{
+  "siteName": "Junks",
+  "tagline": "What they throw away, we keep it",
+  "contactEmails": {
+    "info": "",
+    "booking": ""
+  },
+  "socials": [
+    { "label": "Instagram", "url": "https://www.instagram.com/junksinyourtown/" }
+  ],
+  "seo": {
+    "defaultTitle": "Junks",
+    "defaultDescription": "Junks brings bands to Indonesia. Upcoming shows, past shows, merch and booking."
+  },
+  "gaId": ""
+}

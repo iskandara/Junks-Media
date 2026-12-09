@@ -1,0 +1,29 @@
+---
+// A small themed poster: used in the upcoming strip, /shows/ and /past/.
+import { Image } from 'astro:assets';
+import Motif from './Motif.astro';
+import { themeStyle } from '../lib/themes';
+import { formatDates, showUrl, isPast, showTheme, type Show } from '../lib/shows';
+interface Props { show: Show; headingLevel?: 'h2' | 'h3'; tilt?: number }
+const { show, headingLevel = 'h3', tilt = 0 } = Astro.props;
+const t = showTheme(show);
+const H = headingLevel;
+const past = isPast(show);
+---
+<a
+  href={showUrl(show)}
+  class="themed group relative flex h-full flex-col gap-3 overflow-hidden border-[3px] border-ink p-5 no-underline shadow-[8px_8px_0_#141414] transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 active:translate-y-0"
+  style={`${themeStyle(t)}transform:rotate(${tilt}deg)`}
+>
+  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-10 -top-10 size-48 rounded-full opacity-60`}></div>}
+  <Motif motif={t.motif} class="pointer-events-none absolute -bottom-6 -right-6 size-32 opacity-90" style="color:var(--ink)" />
+  {show.data.heroImage && (
+    <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[400, 800]} sizes="(min-width: 1024px) 400px, 90vw" class="relative aspect-[3/2] w-full border-[3px] border-current object-cover" />
+  )}
+  <p class="relative text-sm font-extrabold">{formatDates(show)} · {show.data.city}</p>
+  <H class="headline relative text-5xl uppercase">{show.data.title}</H>
+  {show.data.subtitle && <p class="relative font-poster text-xl uppercase">{show.data.subtitle}</p>}
+  <span class="relative mt-auto pt-2 text-sm font-extrabold underline decoration-2 underline-offset-4 group-hover:no-underline">
+    {past ? 'See the show' : show.data.soldOut ? 'Sold out, see details' : 'Dates and tickets'}
+  </span>
+</a>

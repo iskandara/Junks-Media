@@ -1,0 +1,27 @@
+---
+import { marked } from 'marked';
+import { showUrl, formatDates, type Show } from '../lib/shows';
+interface Props { show: Show; past: boolean; next?: Show }
+const { show, past, next } = Astro.props;
+const notes = show.data.entryNotes ? await marked.parse(show.data.entryNotes) : '';
+---
+<section id="tickets" aria-labelledby="tickets-h" class="paper flex flex-col gap-4 border-4 border-ink p-6 shadow-[10px_10px_0_#141414] sm:p-10">
+  <h2 id="tickets-h" class="headline text-5xl uppercase">Tickets</h2>
+  {past ? (
+    <>
+      <p class="text-xl font-extrabold">This show has ended. Thanks to everyone who came.</p>
+      {next ? (
+        <a href={showUrl(next)} class="self-start py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Next up: {next.data.title}, {formatDates(next)}</a>
+      ) : (
+        <a href="/shows/" class="self-start py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">See upcoming shows</a>
+      )}
+    </>
+  ) : show.data.soldOut ? (
+    <p class="font-poster text-4xl uppercase">Sold out</p>
+  ) : show.data.ticketUrl ? (
+    <a href={show.data.ticketUrl} rel="noopener" class="self-start border-[3px] border-ink bg-junks px-6 py-3 font-poster text-2xl uppercase text-white no-underline shadow-[5px_5px_0_#141414] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_#141414] active:shadow-none">Buy tickets</a>
+  ) : (
+    <p class="text-xl font-extrabold">Ticket link goes live when sales open.</p>
+  )}
+  {!past && notes && <div class="prose-notes text-lg [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-2" set:html={notes} />}
+</section>

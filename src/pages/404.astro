@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" noindex>
+  <section class="mx-auto max-w-[1440px] px-4 py-24 sm:px-10" aria-labelledby="h">
+    <h1 id="h" class="font-poster text-[clamp(4rem,12vw,9rem)] uppercase leading-none">Wrong door</h1>
+    <p class="mt-4 max-w-xl text-xl">This page is not here, or it moved. Shows keep their address even after they end, so the link may have a typo.</p>
+    <ul class="mt-6 flex flex-wrap gap-6 text-lg font-extrabold">
+      <li><a href="/" class="underline decoration-[3px]">Home</a></li>
+      <li><a href="/shows/" class="underline decoration-[3px]">Upcoming shows</a></li>
+      <li><a href="/past/" class="underline decoration-[3px]">Past shows</a></li>
+    </ul>
+  </section>
+</Base>

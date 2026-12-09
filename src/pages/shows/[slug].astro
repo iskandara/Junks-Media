@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Motif from '../../components/Motif.astro';
+import DateBlock from '../../components/DateBlock.astro';
+import VenueBlock from '../../components/VenueBlock.astro';
+import DiscoverAreas from '../../components/DiscoverAreas.astro';
+import Gallery from '../../components/Gallery.astro';
+import TicketsBlock from '../../components/TicketsBlock.astro';
+import { themeStyle } from '../../lib/themes';
+import { getShows, isPast, isoDay, formatDates, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
+
+export async function getStaticPaths() {
+  const shows = await getCollection('shows');
+  return shows.map((show) => ({ params: { slug: show.id }, props: { show } }));
+}
+
+interface Props { show: Show }
+const { show } = Astro.props;
+const { upcoming } = await getShows();
+const past = isPast(show);
+const next = upcoming.find((s) => s.id !== show.id);
+const t = showTheme(show);
+const venue = await showVenue(show);
+const { Content } = await render(show);
+const og = show.data.heroImage ? (await getImage({ src: show.data.heroImage.src, width: 1200 })).src : undefined;
+const description = `${show.data.title}${show.data.subtitle ? `, ${show.data.subtitle}` : ''}. ${formatDates(show)}, ${venue?.data.name ?? show.data.city}.`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicEvent',
+  name: [show.data.title, show.data.subtitle].filter(Boolean).join(': '),
+  startDate: isoDay(show.data.startDate),
+  endDate: isoDay(show.data.endDate),
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  url: new URL(showUrl(show), Astro.site).href,
+  location: {
+    '@type': 'Place',
+    name: venue?.data.name ?? show.data.city,
+    address: venue?.data.address ?? show.data.city,
+  },
+  organizer: { '@type': 'Organization', name: 'Junks', url: Astro.site?.href },
+  ...(og ? { image: [new URL(og, Astro.site).href] } : {}),
+  ...(show.data.ticketUrl && !past
+    ? { offers: { '@type': 'Offer', url: show.data.ticketUrl, availability: show.data.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } }
+    : {}),
+};
+const sections = [
+  ['date', 'Date'],
+  ['venue', 'Venue'],
+  ['discover', 'Discover'],
+  ['gallery', 'Gallery'],
+  ['tickets', 'Tickets'],
+];
+---
+<Base title={show.data.title} description={description} image={og} fonts={[t.fontId]} jsonLd={jsonLd}>
+  <div class="themed" style={themeStyle(t)}>
+    <section class="relative overflow-clip px-4 pb-16 pt-12 sm:px-10" aria-labelledby="show-h">
+      {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
+      <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
+      <div class="relative mx-auto flex max-w-[1440px] flex-col gap-5">
+        <p class="text-base font-extrabold">
+          <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
+          <span aria-hidden="true"> / </span>{show.data.city} · {show.data.genre}
+        </p>
+        <h1 id="show-h" class="headline max-w-[14ch] md:max-w-[62%] text-[clamp(3.75rem,10vw,9rem)] uppercase">{show.data.title}</h1>
+        {show.data.subtitle && <p class="paper self-start px-3.5 py-1 font-poster text-3xl uppercase">{show.data.subtitle}</p>}
+        <p class="text-xl font-extrabold">{formatDates(show)}{venue && `, ${venue.data.name}`}</p>
+        {show.data.heroImage && (
+          <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 1000px, 92vw" loading="eager" fetchpriority="high" class="mt-4 aspect-video w-full max-w-[1000px] border-4 border-current object-cover" />
+        )}
+      </div>
+    </section>
+
+    <nav aria-label="On this page" class="border-y-[3px] border-current px-4 sm:px-10">
+      <ul class="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto py-1 font-extrabold">
+        {sections.map(([id, label]) => <li class="shrink-0"><a href={`#${id}`} class="inline-block py-3 underline-offset-4 hover:underline">{label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-16 px-4 py-16 sm:px-10">
+      <div class="grid gap-12 md:grid-cols-2">
+        <DateBlock show={show} />
+        <VenueBlock venue={venue} city={show.data.city} />
+      </div>
+      {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed"><Content /></div>}
+      <DiscoverAreas show={show} />
+      <Gallery show={show} past={past} />
+      {show.data.videoUrl && (
+        <p><a href={show.data.videoUrl} rel="noopener" class="py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Watch the aftermovie</a></p>
+      )}
+      <TicketsBlock show={show} past={past} next={next} />
+    </div>
+  </div>
+</Base>

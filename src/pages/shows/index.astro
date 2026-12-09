@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import ShowCard from '../../components/ShowCard.astro';
+import { getShows, monthKey, monthLabel, showTheme } from '../../lib/shows';
+const { upcoming } = await getShows();
+const uniq = <T,>(xs: T[]) => [...new Set(xs)].sort();
+const cities = uniq(upcoming.map((s) => s.data.city));
+const genres = uniq(upcoming.map((s) => s.data.genre));
+const months = uniq(upcoming.map((s) => monthKey(s.data.startDate)));
+const select = 'border-[3px] border-ink bg-white px-3 py-2.5 font-semibold';
+---
+<Base title="Upcoming shows" description="Every show Junks has coming up, with dates, venues and tickets." fonts={upcoming.map((s) => showTheme(s).fontId)}>
+  <section class="mx-auto max-w-[1440px] px-4 py-14 sm:px-10" aria-labelledby="h">
+    <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Upcoming shows</h1>
+
+    {upcoming.length === 0 ? (
+      <div class="mt-8 max-w-xl">
+        <p class="text-xl">Nothing announced right now. The next one is in the works.</p>
+        <a href="/past/" class="mt-3 inline-block py-2 text-lg font-extrabold underline decoration-[3px]">Look back at past shows</a>
+      </div>
+    ) : (
+      <>
+        <form data-filters class="mt-8 flex flex-wrap items-end gap-4" aria-label="Filter shows" onsubmit="return false">
+          <label class="flex flex-col gap-1 font-extrabold">City
+            <select name="city" class={select}><option value="">All cities</option>{cities.map((c) => <option>{c}</option>)}</select>
+          </label>
+          <label class="flex flex-col gap-1 font-extrabold">Month
+            <select name="month" class={select}><option value="">All months</option>{months.map((m) => <option value={m}>{monthLabel(m)}</option>)}</select>
+          </label>
+          <label class="flex flex-col gap-1 font-extrabold">Genre
+            <select name="genre" class={select}><option value="">All genres</option>{genres.map((g) => <option>{g}</option>)}</select>
+          </label>
+          <button type="reset" class="border-[3px] border-ink px-4 py-2.5 font-extrabold hover:bg-ink hover:text-cream">Clear filters</button>
+        </form>
+        <p data-count role="status" aria-live="polite" class="mt-4 font-semibold">{upcoming.length} {upcoming.length === 1 ? 'show' : 'shows'}</p>
+        <ul class="mt-6 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {upcoming.map((s, i) => (
+            <li data-city={s.data.city} data-genre={s.data.genre} data-month={monthKey(s.data.startDate)}>
+              <ShowCard show={s} headingLevel="h2" tilt={i % 2 ? 1 : -1} />
+            </li>
+          ))}
+        </ul>
+        <p data-empty hidden class="mt-6 text-xl">No shows match these filters. <button type="button" data-clear class="font-extrabold underline decoration-[3px]">Clear filters</button></p>
+      </>
+    )}
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    const items = [...document.querySelectorAll<HTMLElement>('li[data-city]')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const apply = () => {
+      const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      let shown = 0;
+      for (const li of items) {
+        const ok = (['city', 'month', 'genre'] as const).every((k) => !f[k] || li.dataset[k] === f[k]);
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? 'show' : 'shows'}`;
+      empty.hidden = shown > 0;
+    };
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => setTimeout(apply));
+    document.querySelector('[data-clear]')?.addEventListener('click', () => form.reset());
+  }
+</script>
