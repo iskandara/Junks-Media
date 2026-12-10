@@ -89,7 +89,7 @@ Versions followed: Astro 7.4, Tailwind 4.3, Sveltia CMS 5.x, sveltia-cms-auth as
 4. Put the Worker URL in `public/admin/config.yml` under `backend.base_url`, and check `backend.repo`.
 
 ### 3. Contact
-There is no contact form (owner's call, 9 Dec 2026): "Send email" shows the address from Site settings on hover and copies it on press (11 Dec 2026: copy instead of mailto, owner's call). No Resend account or email secrets are needed. The old `RATE_LIMIT` KV namespace in Cloudflare is unused and can be deleted.
+There is no contact form (owner's call, 9 Dec 2026): "Send email" shows the address from Site settings on hover and copies it on press (10 Dec 2026: copy instead of mailto, owner's call). No Resend account or email secrets are needed. The old `RATE_LIMIT` KV namespace in Cloudflare is unused and can be deleted.
 
 ### 4. Email routing
 In Cloudflare, **Email > Email Routing**: add `info@` and `booking@` and forward them to the owners' inboxes.
