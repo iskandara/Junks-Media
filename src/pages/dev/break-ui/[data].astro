@@ -7,9 +7,8 @@ import Base from '../../../layouts/Base.astro';
 import HeroShow from '../../../components/HeroShow.astro';
 import PastStage from '../../../components/PastStage.astro';
 import ShowCard from '../../../components/ShowCard.astro';
-import DateBlock from '../../../components/DateBlock.astro';
-import VenueBlock from '../../../components/VenueBlock.astro';
-import TicketsBlock from '../../../components/TicketsBlock.astro';
+import NewsFront from '../../../components/news/NewsFront.astro';
+import NewsCoupon from '../../../components/news/NewsCoupon.astro';
 import { getShows, showFonts, showVenue, type Show } from '../../../lib/shows';
 import { worstUpcoming, worstPast, worstVenue } from '../../../dev/break-ui-fixtures';
 
@@ -54,14 +53,12 @@ const fonts = showFonts([...upcoming, ...past]);
   </section>
 
   {detail && (
-    <section class="themed px-4 py-14 sm:px-10" style={`--bg:#FFFFFF;--ink:#141414;--accent:#E8508C;--paper:#FFE27A;--paper-ink:#141414;--headline:'Anton',sans-serif;--glyph:0.47;`}>
-      <h2 class="font-poster text-5xl uppercase">Show page blocks</h2>
-      <div class="mt-8 grid gap-12 md:grid-cols-2">
-        <DateBlock show={detail} />
-        <VenueBlock venue={venue} city={detail.data.city} />
+    <article class="np" aria-label="Show page blocks">
+      <NewsFront show={detail} venue={venue} number={1} past={!upcoming.includes(detail)} next={others[0]} hasStory={false} pages={[['lineup', 'Lineup'], ['photos', 'Photos'], ['tickets', 'Tickets']]} />
+      <div class="np-sheets">
+        <NewsCoupon show={detail} venue={venue} past={!upcoming.includes(detail)} next={others[0]} number={1} page={4} />
       </div>
-      <div class="mt-12"><TicketsBlock show={detail} past={!upcoming.includes(detail)} next={others[0]} /></div>
-    </section>
+    </article>
   )}
 
   <nav aria-label="Dataset" class="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 gap-1 rounded-full bg-neutral-200 p-1 font-[system-ui] text-sm shadow">

@@ -36,6 +36,23 @@ export async function getShows() {
   return { all, upcoming, past, featured };
 }
 
+/** Issue number per show, counted from the oldest: No. 1 is the first show Junks ever did.
+ *  The receipt on /past/ and the newspaper on the show page print the same number. */
+export function issueNumbers(all: Show[]): Map<string, number> {
+  const sorted = [...all].sort((a, b) => a.data.startDate.getTime() - b.data.startDate.getTime() || a.id.localeCompare(b.id));
+  return new Map(sorted.map((s, i) => [s.id, i + 1]));
+}
+
+export const issueLabel = (n: number) => `No. ${String(n).padStart(4, '0')}`;
+
+const weekdayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+
+/** Newspaper dateline date: "Saturday 7 Dec 2025" for one day, else the plain range. */
+export function datelineDate(show: Show): string {
+  const { startDate: s, endDate: e } = show.data;
+  return isoDay(s) === isoDay(e) ? `${weekdayFmt.format(s)} ${formatDates(show)}` : formatDates(show);
+}
+
 export function groupByYear(shows: Show[]): [number, Show[]][] {
   const map = new Map<number, Show[]>();
   for (const s of shows) {

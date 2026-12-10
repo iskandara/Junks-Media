@@ -1,0 +1,40 @@
+---
+// Inside page: the lineup, one column per stage or area, artists with a small halftone portrait.
+import { Image } from 'astro:assets';
+import { getEntries } from 'astro:content';
+import NewsFolio from './NewsFolio.astro';
+import { formatDates, type Show } from '../../lib/shows';
+interface Props { show: Show; past: boolean; page: number }
+const { show, past, page } = Astro.props;
+const areas = await Promise.all(show.data.areas.map(async (a) => ({ ...a, artistEntries: await getEntries(a.artists) })));
+---
+<section id="lineup" aria-labelledby="lineup-h" class="np-sheet">
+  <NewsFolio page={page} title={show.data.title} date={formatDates(show)} />
+  <h2 id="lineup-h" class="np-section-h">{past ? 'Who played' : 'Who is playing'}</h2>
+  {areas.length === 0 ? (
+    <p class="text-lg">Line-up and stages will be announced soon.</p>
+  ) : (
+    <div class="np-areas">
+      {areas.map((a) => (
+        <article class="np-area">
+          <h3 class="headline text-4xl uppercase">{a.name}</h3>
+          {a.description && <p class="mt-2">{a.description}</p>}
+          {a.artistEntries.length > 0 && (
+            <ul class="mt-4 flex flex-col">
+              {a.artistEntries.map((ar) => (
+                <li class="np-artist">
+                  {ar.data.photo ? (
+                    <span class="np-photo np-face-photo"><Image src={ar.data.photo.src} alt="" widths={[120]} sizes="56px" class="size-14 object-cover" /></span>
+                  ) : (
+                    <span class="np-face-photo np-face-none" aria-hidden="true">{[...ar.data.name][0]}</span>
+                  )}
+                  {ar.data.link ? <a href={ar.data.link} rel="noopener" class="np-link">{ar.data.name}</a> : <span class="font-bold">{ar.data.name}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  )}
+</section>

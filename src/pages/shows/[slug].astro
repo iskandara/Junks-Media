@@ -1,15 +1,15 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { Image, getImage } from 'astro:assets';
+// A show page is a newspaper (owner's request, 10 Dec 2026): front page, then inside pages for the
+// lineup, the photo spread and the ticket coupon. It unfolds on arrival from a show link
+// (scripts/newspaper.ts, .np-cover in global.css).
+import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Motif from '../../components/Motif.astro';
-import DateBlock from '../../components/DateBlock.astro';
-import VenueBlock from '../../components/VenueBlock.astro';
-import DiscoverAreas from '../../components/DiscoverAreas.astro';
-import Gallery from '../../components/Gallery.astro';
-import TicketsBlock from '../../components/TicketsBlock.astro';
-import { fitStyle, themeStyle } from '../../lib/themes';
-import { getShows, isPast, isoDay, formatDates, showFonts, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
+import NewsFront from '../../components/news/NewsFront.astro';
+import NewsLineup from '../../components/news/NewsLineup.astro';
+import NewsPhotos from '../../components/news/NewsPhotos.astro';
+import NewsCoupon from '../../components/news/NewsCoupon.astro';
+import { getShows, isPast, isoDay, issueNumbers, formatDates, showFonts, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
 
 export async function getStaticPaths() {
   const shows = await getCollection('shows');
@@ -18,10 +18,10 @@ export async function getStaticPaths() {
 
 interface Props { show: Show }
 const { show } = Astro.props;
-const { upcoming } = await getShows();
+const { all, upcoming } = await getShows();
+const number = issueNumbers(all).get(show.id)!;
 const past = isPast(show);
 const next = upcoming.find((s) => s.id !== show.id);
-const t = showTheme(show);
 const venue = await showVenue(show);
 const { Content } = await render(show);
 const og = show.data.heroImage ? (await getImage({ src: show.data.heroImage.src, width: 1200 })).src : undefined;
@@ -47,51 +47,28 @@ const jsonLd = {
     ? { offers: { '@type': 'Offer', url: show.data.ticketUrl, availability: show.data.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } }
     : {}),
 };
-const sections = [
-  ['date', 'Date'],
-  ['venue', 'Venue'],
-  ['discover', 'Discover'],
-  ['gallery', 'Gallery'],
+const pages: [string, string][] = [
+  ['lineup', 'Lineup'],
+  ['photos', 'Photos'],
   ['tickets', 'Tickets'],
 ];
+const story = show.body?.trim() ?? '';
+const hasStory = story.length > 0;
+// Two columns only when there is enough to fill them; a drop cap only when the text starts with a letter.
+const storyClass = [story.length > 600 && 'np-story-cols', /^[\p{L}\p{N}]/u.test(story) && 'np-dropcap'].filter(Boolean).join(' ');
+const t = showTheme(show);
 ---
-<Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
-  <div class="themed" style={themeStyle(t)}>
-    <section class="relative overflow-clip px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="show-h">
-      {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
-      <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
-      <div class="fit-box relative mx-auto flex max-w-[1440px] flex-col gap-5">
-        <p class="text-base font-extrabold">
-          <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
-          <span aria-hidden="true"> / </span>{show.data.city} · {show.data.genre}
-        </p>
-        <h1 id="show-h" class="headline fit-title uppercase [--measure:14ch] [--min:2.25rem] [--size:clamp(3.75rem,10vw,9rem)] md:[--measure:62%]" style={fitStyle(show.data.title)}>{show.data.title}</h1>
-        {show.data.subtitle && <p class="paper max-w-full self-start px-3.5 py-1 font-poster text-3xl uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
-        <p class="text-xl font-extrabold">{formatDates(show)}{venue && `, ${venue.data.name}`}</p>
-        {show.data.heroImage && (
-          <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 1000px, 92vw" loading="eager" fetchpriority="high" class="mt-4 aspect-video w-full max-w-[1000px] border-4 border-current object-cover" />
-        )}
-      </div>
-    </section>
-
-    <nav aria-label="On this page" class="border-y-[3px] border-current px-4 sm:px-10">
-      <ul class="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto py-1 font-extrabold">
-        {sections.map(([id, label]) => <li class="shrink-0"><a href={`#${id}`} class="inline-block min-w-11 py-3 text-center underline-offset-4 decoration-[3px] hover:underline active:opacity-70">{label}</a></li>)}
-      </ul>
-    </nav>
-
-    <div class="mx-auto flex max-w-[1440px] flex-col gap-16 px-4 py-16 sm:px-10">
-      <div class="grid gap-12 md:grid-cols-2">
-        <DateBlock show={show} />
-        <VenueBlock venue={venue} city={show.data.city} />
-      </div>
-      {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere]"><Content /></div>}
-      <DiscoverAreas show={show} />
-      <Gallery show={show} past={past} />
-      {show.data.videoUrl && (
-        <p><a href={show.data.videoUrl} rel="noopener" class="py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Watch the aftermovie</a></p>
-      )}
-      <TicketsBlock show={show} past={past} next={next} />
+<Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd} newspaper>
+  <article class="np" aria-labelledby="np-title" style={`--headline:${t.font};--glyph:${t.glyph};`}>
+    <div class="np-front">
+      <NewsFront show={show} venue={venue} number={number} past={past} next={next} hasStory={hasStory} storyClass={storyClass} pages={pages}>
+        <Content />
+      </NewsFront>
     </div>
-  </div>
+    <div class="np-sheets">
+      <NewsLineup show={show} past={past} page={2} />
+      <NewsPhotos show={show} past={past} page={3} />
+      <NewsCoupon show={show} venue={venue} past={past} next={next} number={number} page={4} />
+    </div>
+  </article>
 </Base>

@@ -20,7 +20,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
    - **End date**: same as the start date for a one-day show. The day after the end date, the show moves from Upcoming to Past by itself (a rebuild runs every night just after midnight WIB).
    - **Look and feel**: pick a **preset**. This sets the show's colours, headline font, texture and big shape on the home page and on its own page. The other fields there are optional tweaks. If your colours are hard to read, the site switches the text to black or white.
    - **Discover**: one item per stage or area, with its artists.
-   - **Gallery**: add photos after the show. Every photo needs alt text (a short description for people who cannot see it).
+   - **Gallery**: add photos after the show (they appear on the show page's photo spread, in halftone until hovered). Every photo needs alt text (a short description for people who cannot see it).
    - **Ticket link**: leave empty until sales open; the page then says the link is coming.
    - **Feature on the home page**: tick it on the one show that should be the big poster at the top. If no show is ticked, the next upcoming show is used.
 4. **Save**, then **Submit for review** and **Publish**. The site rebuilds in about a minute.
@@ -53,7 +53,8 @@ Node 22.12+.
 | `src/content/` | Content files written by the CMS |
 | `src/lib/shows.ts` | Upcoming vs past (end date before today in Asia/Jakarta), sorting, grouping |
 | `src/lib/themes.ts` | Show theme presets, fonts, contrast fallback |
-| `src/components/` | Header, ShowCard, PastReceipt (/past/ folded receipts), HeroShow, PastChapter, the five show sections, ConnectSection, Montage, AboutHero |
+| `src/scripts/` | `newspaper.ts` (fold and unfold between pages), `paper-sound.ts` (paper rustle, sound switch) |
+| `src/components/` | Header, ShowCard, PastReceipt (/past/ folded receipts), HeroShow, PastChapter, `news/` (the show page newspaper: NewsFront, NewsLineup, NewsPhotos, NewsCoupon), ConnectSection, Montage, AboutHero |
 | `src/pages/` | `/`, `/shows/`, `/shows/[slug]/`, `/past/`, `/merch/`, `/about/`, `404` |
 | `public/admin/` | Sveltia CMS loader and config |
 | `wrangler.jsonc` | Cloudflare Worker config: static assets from `dist`, 404 page, `/api/*` routing, nightly timer, KV binding |

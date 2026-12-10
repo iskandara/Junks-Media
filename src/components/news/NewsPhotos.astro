@@ -1,0 +1,28 @@
+---
+// Inside page: photo spread. Halftone in black and white; colour comes back on hover.
+import { Image } from 'astro:assets';
+import NewsFolio from './NewsFolio.astro';
+import { formatDates, type Show } from '../../lib/shows';
+interface Props { show: Show; past: boolean; page: number }
+const { show, past, page } = Astro.props;
+const photos = show.data.gallery;
+---
+<section id="photos" aria-labelledby="photos-h" class="np-sheet">
+  <NewsFolio page={page} title={show.data.title} date={formatDates(show)} />
+  <h2 id="photos-h" class="np-section-h">Photo spread</h2>
+  {photos.length === 0 ? (
+    <p class="text-lg">{past ? 'Photos from this show are coming soon.' : 'Photos go up here after the show.'}</p>
+  ) : (
+    <ul class="np-spread">
+      {photos.map((p) => (
+        <li>
+          <figure class="np-photo">
+            <Image src={p.image} alt={p.alt} widths={[480, 960, 1400]} sizes="(min-width: 1024px) 45vw, 92vw" class="aspect-[3/2] w-full object-cover" />
+            {p.caption && <figcaption class="np-caption">{p.caption}</figcaption>}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  )}
+  {show.data.videoUrl && <p class="mt-6"><a href={show.data.videoUrl} rel="noopener" class="np-link text-lg">Watch the aftermovie</a></p>}
+</section>

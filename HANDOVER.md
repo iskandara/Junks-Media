@@ -37,13 +37,13 @@ Shared header and footer on every page.
 
 ## 4. Show page template (upcoming and past)
 
-Every show page, upcoming or past, uses one template with five sections:
+Every show page, upcoming or past, uses one template, laid out as a newspaper (owner's request, 10 Dec 2026). It holds the same five parts:
 
-1. **Date:** festival dates and doors-open time.
-2. **Venue:** name, address, map link.
-3. **Discover:** stages and areas, each with a short description and an artist list.
-4. **Gallery:** captioned photos with prev/next.
-5. **Tickets:** external ticket button and entry notes. On past shows, show an "event ended" note with a link to the next show.
+1. **Front page, When:** festival dates and doors-open time.
+2. **Front page, Where:** name, address, map link.
+3. **Page 2, Lineup:** stages and areas, each with a short description and an artist list.
+4. **Page 3, Photo spread:** captioned photos, halftone until hovered.
+5. **Page 4, Tickets:** a cut-out coupon with the external ticket button and entry notes. Past shows get an "Ended" stamp, the "event ended" note and a link to the next show.
 
 Reference for the structure: a festival page on joylandfest.com (hero with artist slider, sub-navigation anchors, Areas, Information, Gallery, Partners, Tickets). Copy the structure, not the content or branding.
 
