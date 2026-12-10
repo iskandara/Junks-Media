@@ -1,6 +1,0 @@
----
-// Running head on each inside page: page number, paper name, date.
-interface Props { page: number; title: string; date: string }
-const { page, title, date } = Astro.props;
----
-<p class="np-folio" aria-hidden="true"><span>Page {page}</span><span class="truncate">{title}</span><span>{date}</span></p>

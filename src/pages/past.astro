@@ -1,14 +1,15 @@
 ---
 // Past shows as a junk drawer full of folded till receipts, one pile per year (newest on top).
 // Press a receipt to unfold it (one open at a time), press it again to open the show.
-// The rustle (scripts/paper-sound.ts) plays on each unfold, only after a press, and can be switched off.
+// The rustle is synthesised with Web Audio on each unfold, only after a press, and can be switched off
+// (remembered in localStorage).
 import Base from '../layouts/Base.astro';
 import PastReceipt from '../components/PastReceipt.astro';
-import { getShows, groupByYear, issueNumbers, showFonts } from '../lib/shows';
-const { all, past } = await getShows();
+import { getShows, groupByYear, showFonts } from '../lib/shows';
+const { past } = await getShows();
 const years = groupByYear(past);
-// Receipt numbers count up from the oldest show (the show page's newspaper prints the same number).
-const numberOf = issueNumbers(all);
+// Receipt numbers count up from the oldest show: No. 0001 is the first show Junks ever did.
+const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
 ---
 <Base title="Past shows" description="Every show Junks Media has put on, newest first." fonts={showFonts(past)}>
   <section class="drawer pb-24 pt-(--clear) text-white" aria-labelledby="h">
@@ -47,16 +48,47 @@ const numberOf = issueNumbers(all);
 </Base>
 
 <script>
-  import { rustle, setSound, soundOn } from '../scripts/paper-sound';
   const cards = [...document.querySelectorAll<HTMLElement>('[data-receipt-card]')];
   const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
+  const KEY = 'junks-sound';
+  let soundOn = localStorage.getItem(KEY) !== 'off';
   const showSound = () => {
     if (!soundBtn) return;
-    soundBtn.setAttribute('aria-pressed', String(soundOn()));
-    soundBtn.querySelector('[data-sound-label]')!.textContent = soundOn() ? 'on' : 'off';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.querySelector('[data-sound-label]')!.textContent = soundOn ? 'on' : 'off';
   };
   showSound();
-  soundBtn?.addEventListener('click', () => { setSound(!soundOn()); showSound(); });
+  soundBtn?.addEventListener('click', () => { soundOn = !soundOn; localStorage.setItem(KEY, soundOn ? 'on' : 'off'); showSound(); });
+
+  // Paper rustle: a few short bursts of filtered noise, made on the fly (no audio file).
+  let ctx: AudioContext | undefined;
+  const rustle = () => {
+    if (!soundOn) return;
+    try {
+      ctx ??= new AudioContext();
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.08 ? 1 : 0.25);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const band = Object.assign(ctx.createBiquadFilter(), { type: 'bandpass' });
+      band.frequency.value = 3200;
+      band.Q.value = 0.8;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, now);
+      // Three crinkles as the folds open.
+      for (const [t, v] of [[0, 0.5], [0.14, 0.35], [0.3, 0.45]]) {
+        gain.gain.linearRampToValueAtTime(v, now + t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.02, now + t + 0.12);
+      }
+      gain.gain.linearRampToValueAtTime(0, now + 0.48);
+      src.connect(band).connect(gain).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.5);
+    } catch { /* no audio: stay silent */ }
+  };
 
   const setOpen = (card: HTMLElement, open: boolean) => {
     card.toggleAttribute('data-open', open);

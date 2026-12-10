@@ -1,0 +1,17 @@
+---
+import type { Venue } from '../lib/shows';
+interface Props { venue?: Venue; city: string }
+const { venue, city } = Astro.props;
+---
+<section id="venue" aria-labelledby="venue-h" class="flex flex-col gap-3">
+  <h2 id="venue-h" class="headline text-5xl uppercase">Venue</h2>
+  {venue ? (
+    <>
+      <p class="text-2xl font-extrabold">{venue.data.name}</p>
+      <p class="text-lg">{venue.data.address}</p>
+      {venue.data.mapUrl && <a href={venue.data.mapUrl} rel="noopener" class="self-start py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Open in maps</a>}
+    </>
+  ) : (
+    <p class="text-lg">{city}. Venue to be announced.</p>
+  )}
+</section>
