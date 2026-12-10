@@ -12,10 +12,8 @@ interface Props {
   fonts?: FontRequest[];
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
-  /** Show pages: the newspaper that unfolds on arrival (scripts/newspaper.ts). */
-  newspaper?: boolean;
 }
-const { title, description, image, fonts = [], jsonLd, noindex = false, newspaper = false } = Astro.props;
+const { title, description, image, fonts = [], jsonLd, noindex = false } = Astro.props;
 const site = await getSite();
 const pageTitle = title ? `${title} | ${site.name}` : site.seo.defaultTitle;
 const pageDescription = description || site.seo.defaultDescription;
@@ -45,15 +43,6 @@ const fontsHref = googleFontsUrl(fonts);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={fontsHref} />
-    {newspaper && (
-      <script is:inline>
-        // Before first paint: arriving from a show link starts the page folded (see scripts/newspaper.ts).
-        try {
-          if (sessionStorage.getItem('junks-unfold') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-            document.documentElement.setAttribute('data-unfold', '');
-        } catch (e) {}
-      </script>
-    )}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {site.gaId && (
       <>
@@ -68,21 +57,11 @@ const fontsHref = googleFontsUrl(fonts);
     )}
   </head>
   <body class="min-h-screen">
-    {newspaper && (
-      <div class="np-cover" aria-hidden="true">
-        <i class="np-m np-m-t"></i><i class="np-m np-m-b"></i><i class="np-m np-m-l"></i><i class="np-m np-m-r"></i>
-        <i class="np-face np-blank"></i>
-        <i class="np-f np-f-l"></i><i class="np-f np-f-r"></i><i class="np-f np-f-t"></i><i class="np-f np-f-b"></i>
-      </div>
-    )}
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-highlight focus:px-4 focus:py-3 focus:font-bold">Skip to content</a>
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
-    <script>
-      import '../scripts/newspaper';
-    </script>
   </body>
 </html>

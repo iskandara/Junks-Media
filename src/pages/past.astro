@@ -2,7 +2,6 @@
 // Past shows as a junk drawer full of folded till receipts, one pile per year (newest on top).
 // Press a receipt to unfold it (one open at a time), press it again to open the show.
 // The rustle (scripts/paper-sound.ts) plays on each unfold, only after a press, and can be switched off.
-// Opening a show hands over to the newspaper unfold (scripts/newspaper.ts).
 import Base from '../layouts/Base.astro';
 import PastReceipt from '../components/PastReceipt.astro';
 import { getShows, groupByYear, issueNumbers, showFonts } from '../lib/shows';
@@ -49,7 +48,6 @@ const numberOf = issueNumbers(all);
 
 <script>
   import { rustle, setSound, soundOn } from '../scripts/paper-sound';
-  import { openShow } from '../scripts/newspaper';
   const cards = [...document.querySelectorAll<HTMLElement>('[data-receipt-card]')];
   const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
   const showSound = () => {
@@ -70,7 +68,7 @@ const numberOf = issueNumbers(all);
   };
   for (const card of cards) {
     card.querySelector('[data-pr-toggle]')!.addEventListener('click', () => {
-      if (card.hasAttribute('data-open')) { openShow(card.dataset.href!, card); return; }
+      if (card.hasAttribute('data-open')) { location.href = card.dataset.href!; return; }
       for (const other of cards) if (other !== card && other.hasAttribute('data-open')) setOpen(other, false);
       setOpen(card, true);
       rustle();

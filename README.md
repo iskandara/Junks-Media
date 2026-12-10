@@ -53,7 +53,7 @@ Node 22.12+.
 | `src/content/` | Content files written by the CMS |
 | `src/lib/shows.ts` | Upcoming vs past (end date before today in Asia/Jakarta), sorting, grouping |
 | `src/lib/themes.ts` | Show theme presets, fonts, contrast fallback |
-| `src/scripts/` | `newspaper.ts` (fold and unfold between pages), `paper-sound.ts` (paper rustle, sound switch) |
+| `src/scripts/` | `paper-sound.ts` (receipt paper rustle, sound switch) |
 | `src/components/` | Header, ShowCard, PastReceipt (/past/ folded receipts), HeroShow, PastChapter, `news/` (the show page newspaper: NewsFront, NewsLineup, NewsPhotos, NewsCoupon), ConnectSection, Montage, AboutHero |
 | `src/pages/` | `/`, `/shows/`, `/shows/[slug]/`, `/past/`, `/merch/`, `/about/`, `404` |
 | `public/admin/` | Sveltia CMS loader and config |

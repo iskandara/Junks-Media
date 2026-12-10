@@ -1,8 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 // A show page is a newspaper (owner's request, 10 Dec 2026): front page, then inside pages for the
-// lineup, the photo spread and the ticket coupon. It unfolds on arrival from a show link
-// (scripts/newspaper.ts, .np-cover in global.css).
+// lineup, the photo spread and the ticket coupon.
 import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import NewsFront from '../../components/news/NewsFront.astro';
@@ -58,7 +57,7 @@ const hasStory = story.length > 0;
 const storyClass = [story.length > 600 && 'np-story-cols', /^[\p{L}\p{N}]/u.test(story) && 'np-dropcap'].filter(Boolean).join(' ');
 const t = showTheme(show);
 ---
-<Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd} newspaper>
+<Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
   <article class="np" aria-labelledby="np-title" style={`--headline:${t.font};--glyph:${t.glyph};`}>
     <div class="np-front">
       <NewsFront show={show} venue={venue} number={number} past={past} next={next} hasStory={hasStory} storyClass={storyClass} pages={pages}>

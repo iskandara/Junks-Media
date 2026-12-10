@@ -1,5 +1,5 @@
 // Paper rustle made on the fly with Web Audio (no audio file): short bursts of band-passed noise.
-// Shared by the receipts on /past/ and the newspaper unfold. Off switch lives in localStorage.
+// Used by the receipts on /past/. Off switch lives in localStorage.
 const KEY = 'junks-sound';
 export const soundOn = () => localStorage.getItem(KEY) !== 'off';
 export const setSound = (on: boolean) => localStorage.setItem(KEY, on ? 'on' : 'off');
@@ -38,6 +38,3 @@ export function rustle(crinkles: [number, number][] = [[0, 0.5], [0.14, 0.35], [
   }
 }
 
-/** Bigger, lower paper for the newspaper: crinkles timed to its two folds. */
-export const newspaperRustle = (folds: number[]) =>
-  rustle(folds.flatMap((t) => [[t, 0.55], [t + 0.09, 0.3]] as [number, number][]), 2200);

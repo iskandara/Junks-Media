@@ -1043,7 +1043,7 @@ html:has(.stage) {
 }
 @media (min-width: 640px) { .np-wrap { padding-inline: 2.5rem; } }
 .np-front { position: relative; padding-bottom: 3.5rem; }
-/* Fold creases left in the first screen after it opens: two across, two down. */
+/* Faint fold creases on the first screen, like a paper that was folded in four. */
 .np-front::after {
   content: '';
   position: absolute;
@@ -1302,115 +1302,6 @@ html:has(.stage) {
 .np-buy:hover { translate: 2px 2px; box-shadow: 3px 3px 0 var(--np-ink); }
 .np-buy:active { translate: 5px 5px; box-shadow: none; }
 .np a:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
-
-/* ---------- The unfold (scripts/newspaper.ts) ----------
-   Folded state: a newspaper in the middle of a dark table (the hole is the middle quarter of the
-   screen). It opens left and right first, then up and down. Leaving runs the same thing backwards. */
-.np-blank {
-  background:
-    linear-gradient(#171717, #171717) 50% 9% / 80% 12% no-repeat,
-    linear-gradient(#171717, #171717) 50% 25% / 80% 2px no-repeat,
-    repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.22) 9px 12px) 10% 88% / 38% 52% no-repeat,
-    repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.22) 9px 12px) 90% 88% / 38% 52% no-repeat,
-    url('/textures/paper-grain.svg') 0 0 / 320px 320px,
-    linear-gradient(135deg, #f6f2e8, #e3ddcf);
-  box-shadow: 0 24px 50px rgb(0 0 0 / 0.55);
-}
-.np-scrim,
-.np-m {
-  background: url('/textures/drawer-grid.svg') -1px -1px / 288px 288px fixed, #121110;
-}
-.np-scrim { position: fixed; inset: 0; z-index: 94; }
-.np-fly {
-  position: fixed;
-  left: 25%;
-  top: 25%;
-  width: 50%;
-  height: 50%;
-  z-index: 95;
-  transform-origin: 0 0;
-}
-.np-cover { display: none; }
-html[data-unfold] .np-cover,
-html[data-fold] .np-cover {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-}
-html[data-fold] .np-cover { pointer-events: auto; }
-.np-cover > i { position: absolute; display: block; }
-.np-m-t { inset: 0 0 75% 0; }
-.np-m-b { inset: 75% 0 0 0; }
-.np-m-l { inset: 0 75% 0 0; }
-.np-m-r { inset: 0 0 0 75%; }
-.np-face { inset: 25%; }
-.np-f {
-  background:
-    repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.16) 9px 12px) 50% 50% / 80% 70% no-repeat,
-    var(--shade),
-    url('/textures/paper-grain.svg') 0 0 / 320px 320px,
-    #f1ede2;
-  backface-visibility: hidden;
-}
-.np-f-l { inset: 25% 75% 25% 0; transform-origin: 100% 50%; --shade: linear-gradient(90deg, #0000 55%, rgb(0 0 0 / 0.18)); }
-.np-f-r { inset: 25% 0 25% 75%; transform-origin: 0 50%; --shade: linear-gradient(270deg, #0000 55%, rgb(0 0 0 / 0.18)); }
-.np-f-t { inset: 0 0 75% 0; transform-origin: 50% 100%; --shade: linear-gradient(#0000 55%, rgb(0 0 0 / 0.18)); }
-.np-f-b { inset: 75% 0 0 0; transform-origin: 50% 0; --shade: linear-gradient(0deg, #0000 55%, rgb(0 0 0 / 0.18)); }
-html[data-unfold] .np-cover > i,
-html[data-fold] .np-cover > i {
-  animation-duration: 1050ms;
-  animation-timing-function: linear;
-  animation-fill-mode: both;
-}
-html[data-fold] .np-cover > i {
-  animation-duration: 650ms;
-  animation-direction: reverse;
-}
-.np-cover .np-face { animation-name: np-face; }
-.np-cover .np-m-l,
-.np-cover .np-m-r { animation-name: np-mask-lr; }
-.np-cover .np-m-t,
-.np-cover .np-m-b { animation-name: np-mask-tb; }
-.np-cover .np-f-l { animation-name: np-flap-l; }
-.np-cover .np-f-r { animation-name: np-flap-r; }
-.np-cover .np-f-t { animation-name: np-flap-t; }
-.np-cover .np-f-b { animation-name: np-flap-b; }
-@keyframes np-face {
-  0%, 6% { opacity: 1; }
-  21%, 100% { opacity: 0; }
-}
-@keyframes np-mask-lr {
-  0%, 49.9% { visibility: visible; }
-  50%, 100% { visibility: hidden; }
-}
-@keyframes np-mask-tb {
-  0%, 87.9% { visibility: visible; }
-  88%, 100% { visibility: hidden; }
-}
-@keyframes np-flap-l {
-  0%, 11% { transform: perspective(1400px) rotateY(88deg); animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
-  50% { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
-  62%, 100% { transform: perspective(1400px) rotateY(0deg); opacity: 0; }
-}
-@keyframes np-flap-r {
-  0%, 11% { transform: perspective(1400px) rotateY(-88deg); animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
-  50% { transform: perspective(1400px) rotateY(0deg); opacity: 1; }
-  62%, 100% { transform: perspective(1400px) rotateY(0deg); opacity: 0; }
-}
-@keyframes np-flap-t {
-  0%, 49.9% { transform: perspective(1400px) rotateX(-88deg); opacity: 0; }
-  50% { transform: perspective(1400px) rotateX(-88deg); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
-  88% { transform: perspective(1400px) rotateX(0deg); opacity: 1; }
-  99%, 100% { transform: perspective(1400px) rotateX(0deg); opacity: 0; }
-}
-@keyframes np-flap-b {
-  0%, 49.9% { transform: perspective(1400px) rotateX(88deg); opacity: 0; }
-  50% { transform: perspective(1400px) rotateX(88deg); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
-  88% { transform: perspective(1400px) rotateX(0deg); opacity: 1; }
-  99%, 100% { transform: perspective(1400px) rotateX(0deg); opacity: 0; }
-}
 
 /* ---------- Connect with us (ConnectSection.astro) ---------- */
 .connect-word {
