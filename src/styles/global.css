@@ -861,26 +861,17 @@ html:has(.stage) {
 }
 .pile {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  column-gap: 1.75rem;
-  align-items: start;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.25rem;
 }
+/* One receipt per row at every width, stretched across, with a small tilt so it still looks dropped. */
 .pile > li {
   position: relative;
-  width: min(100%, 290px);
-  margin-bottom: -0.75rem; /* receipts overlap a little, like a pile */
+  width: 100%;
 }
 .pile > li.is-open { z-index: 60 !important; }
-/* Phones: one column anyway, so the receipts take the width (a gentler tilt keeps them on screen). */
-@media (max-width: 639px) {
-  .pile > li { width: calc(100% - 1rem); }
-  .pile .pr { --tilt-k: 0.45; --dx-k: 0.5; }
-}
-/* Desktop: one receipt per row, stretched across, with a much smaller tilt so it still looks dropped. */
+.pile .pr { --tilt-k: 0.3; --dx-k: 0.4; }
 @media (min-width: 1024px) {
-  .pile { grid-template-columns: 1fr; row-gap: 1.25rem; }
-  .pile > li { width: 100%; margin-bottom: 0; }
   .pile .pr { --tilt-k: 0.12; }
 }
 .pile .receipt-wrap {
@@ -1026,7 +1017,7 @@ html:has(.stage) {
   text-align: center;
   text-transform: uppercase;
 }
-/* Gallery strip: slides left in a loop while the receipt is open. Hover, focus or Pause stops it.
+/* Gallery strip: slides left in a loop while the receipt is open. Hovering, tapping or tabbing to it stops it.
    With reduced motion it stands still and scrolls by hand. */
 .pr-reel {
   overflow: hidden;
@@ -1039,8 +1030,7 @@ html:has(.stage) {
   animation: pr-reel 28s linear infinite paused;
 }
 [data-open] .pr-reel-track { animation-play-state: running; }
-.pr-reel:is(:hover, :focus-visible) .pr-reel-track,
-[data-reel-paused] .pr-reel-track { animation-play-state: paused; }
+.pr-reel:is(:hover, :focus) .pr-reel-track { animation-play-state: paused; }
 .pr-reel-set {
   display: flex;
   gap: 8px;
@@ -1060,20 +1050,8 @@ img.pr-reel-img {
 @keyframes pr-reel { to { translate: -50% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .pr-reel { overflow-x: auto; }
-  .pr-reel-pause { display: none; }
 }
 .pr-reel:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
-.pr-reel-pause {
-  min-height: 44px;
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.pr-reel-pause:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 2px; }
 /* See the show: an oval stamp button. Red on the paper (4.8:1), filled red on hover. */
 .pr-go {
   display: inline-flex;
