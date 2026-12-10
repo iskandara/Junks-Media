@@ -53,7 +53,7 @@ const grille = Array.from({ length: 49 }, (_, i) => [i % 7, Math.floor(i / 7)])
 const dialText = `${site.tagline || site.name} · `.toUpperCase();
 ---
 <footer class="bg-white">
-  <div class="px-2 pb-3 pt-8 sm:px-3">
+  <div class="device-frame px-2 pb-3 pt-8 sm:px-3">
     <div class="device" data-device style={`--scr-bg:${palettes[0].bg};--scr-fg:${palettes[0].fg}`}>
       <div class="device-grid">
         <span class="tile d-pin" aria-hidden="true">
@@ -145,8 +145,9 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
         </div>
       </div>
     </div>
-    <p class="mt-3 flex flex-wrap justify-between gap-2 px-2 font-mono text-[11px] uppercase tracking-[.2em]">
-      <span>© {year} {site.name}</span>
+    <p class="device-side font-mono text-[11px] uppercase tracking-[.2em]">All rights reserved</p>
+    <p class="device-foot mt-3 flex flex-wrap justify-between gap-2 px-2 font-mono text-[11px] uppercase tracking-[.2em]">
+      <span>© {year} {site.name}<span class="device-foot-rights">. All rights reserved</span></span>
       {email && <a href={`mailto:${email}`} class="underline-offset-4 hover:underline">{email}</a>}
     </p>
   </div>
@@ -174,17 +175,19 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
     const thumb = fader.querySelector<HTMLElement>('[data-thumb]')!;
     const palettes: { name: string; bg: string; fg: string }[] = JSON.parse(fader.dataset.palettes!);
     const last = palettes.length - 1;
-    let stop = 0, glitchTimer: number | undefined;
+    let stop = 0, icon = false, glitchTimer: number | undefined;
     const place = (t: number) => fader.style.setProperty('--pos', String(Math.min(1, Math.max(0, t))));
-    const setStop = (i: number, snap = true) => {
+    // showIcon: show the dithered mic in this palette instead of the logo (idle mode only).
+    const setStop = (i: number, snap = true, showIcon = false) => {
       i = Math.min(last, Math.max(0, i));
       if (snap) place(i / last);
-      if (i === stop) return;
+      if (i === stop && showIcon === icon) return;
       stop = i;
+      icon = showIcon;
       const p = palettes[i];
       device.style.setProperty('--scr-bg', p.bg);
       device.style.setProperty('--scr-fg', p.fg);
-      screen.toggleAttribute('data-off', i === last);
+      screen.toggleAttribute('data-off', i === last || showIcon);
       fader.setAttribute('aria-valuenow', String(i));
       fader.setAttribute('aria-valuetext', p.name);
       screen.removeAttribute('data-glitch');
@@ -214,6 +217,23 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
       if (e.key in map) { e.preventDefault(); setStop(map[e.key]); }
     });
     place(0);
+
+    // Idle mode, like a demo unit in a shop: after 4 seconds with nobody using the panel (and while
+    // it is on screen), the fader walks down by itself, a stop every 1.4 seconds, recolouring the
+    // screen; every third stop shows the dithered mic instead of the logo. Any press, key or focus
+    // inside the panel stops it at once. Off with reduced motion.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = false, lastUser = -Infinity, step = 0;
+    const touched = () => { lastUser = performance.now(); };
+    for (const ev of ['pointerdown', 'keydown', 'focusin']) device.addEventListener(ev, touched);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) lastUser = Math.max(lastUser, performance.now() - 2600); }, { threshold: 0.4 }).observe(device);
+    window.setInterval(() => {
+      if (!inView || reduce.matches || document.hidden || fader.dataset.drag !== undefined) return;
+      if (performance.now() - lastUser < 4000 || device.contains(document.activeElement)) return;
+      step++;
+      const next = stop >= last ? 0 : stop + 1;
+      setStop(next, true, next !== last && step % 3 === 0);
+    }, 1400);
 
     // Audio: PLAY toggles, the knob sets the volume, REC and the speaker light up while it plays.
     const audio = document.querySelector<HTMLAudioElement>('[data-audio]');

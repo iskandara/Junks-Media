@@ -6,7 +6,7 @@
 //
 // Secret DEPLOY_HOOK_URL: Workers & Pages > junks-media > Settings > Build > Deploy hooks (create one
 // for main), then add its URL under Settings > Variables and secrets as a Secret.
-// (There is no contact form: "Send email" on the site opens the visitor's own mail app.)
+// (There is no contact form: "Send email" on the site copies the address.)
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };

@@ -2,7 +2,7 @@
 
 Static site for Junks Media, a music promoter. Astro + Tailwind, content edited in Sveltia CMS at `/admin`, hosted on Cloudflare Workers (static assets plus a small Worker for the nightly rebuild). Goal and scope: `HANDOVER.md`. Technical blueprint: `ARCHITECTURE.md`.
 
-**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. Then About, and "Connect with us": a huge heading, the Junks Radio mic with blinking bolts and one "Send email" button. The Junks logo stays on a small torn receipt in the top-left corner throughout; tapping it unrolls the menu. The page ends with a footer built like a piece of music gear (a fader that recolours the Junks screen, Play and volume for a footer track, a mic pad that adds thunder bolts, keys for Upcoming, Past, Email, About and Merch, and the socials), then a strip of show photos that keep swapping.
+**Design direction:** "Poster wall". The home page opens on the next show as a big gig poster on Junks red. Scrolling down, every past show is a full-screen poster in its own colours, pasted over the previous one. Then About, and "Connect with us": a huge heading, the Junks Radio mic with blinking bolts and one "Send email" button. The Junks logo stays on a small torn receipt in the top-left corner throughout; tapping it unrolls the menu. The page ends with a footer built like a piece of music gear (a fader that recolours the Junks screen and walks through the colours by itself when nobody is using the panel, Play and volume for a footer track, a mic pad that adds thunder bolts, keys for Upcoming, Past, Email, About and Merch, and the socials), then a strip of show photos that keep swapping.
 
 > All shows, artists, venues and products in `src/content/` are **placeholders** ("Sample Artist A", "[Placeholder address]"). Replace them in the CMS before launch.
 
@@ -28,7 +28,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
 ### Other content
 - **Merch**: name, photo, price as it should read, link to the product on the external store, collection.
 - **Team** and **Partners**: show up on the About page once at least one is added.
-- **Settings > Site settings**: footer audio (an MP3 for the footer's Play button; until one is set, Play shows as coming soon), social links (Instagram, LinkedIn, TikTok, Threads: each lights up its footer icon, missing ones show greyed out), tagline, contact emails (the "Send email" button opens the info address, else booking, else Instagram), social links, search defaults, Google Analytics ID (empty = off).
+- **Settings > Site settings**: footer audio (an MP3 for the footer's Play button; until one is set, Play shows as coming soon), social links (Instagram, LinkedIn, TikTok, Threads: each lights up its footer icon, missing ones show greyed out), tagline, contact emails (the "Send email" button shows the info address on hover and copies it on press; else booking; with neither it links to Instagram), social links, search defaults, Google Analytics ID (empty = off).
 - **Settings > About page**: the story, the line under the logo, and the hero video link (see below).
 
 Images: upload JPG or PNG up to a few MB. The site resizes them itself.
@@ -89,7 +89,7 @@ Versions followed: Astro 7.4, Tailwind 4.3, Sveltia CMS 5.x, sveltia-cms-auth as
 4. Put the Worker URL in `public/admin/config.yml` under `backend.base_url`, and check `backend.repo`.
 
 ### 3. Contact
-There is no contact form (owner's call, 9 Dec 2026): "Send email" opens the visitor's mail app to the address in Site settings. No Resend account or email secrets are needed. The old `RATE_LIMIT` KV namespace in Cloudflare is unused and can be deleted.
+There is no contact form (owner's call, 9 Dec 2026): "Send email" shows the address from Site settings on hover and copies it on press (11 Dec 2026: copy instead of mailto, owner's call). No Resend account or email secrets are needed. The old `RATE_LIMIT` KV namespace in Cloudflare is unused and can be deleted.
 
 ### 4. Email routing
 In Cloudflare, **Email > Email Routing**: add `info@` and `booking@` and forward them to the owners' inboxes.
@@ -118,10 +118,10 @@ Put the GA4 ID in **Settings > Site settings**. Empty means no analytics script 
 - [ ] Placeholder content replaced; no "Sample" or "[Placeholder" left (`grep -ri "sample\|placeholder" src/content`)
 - [ ] Domain set in `astro.config.mjs`, `robots.txt`, CMS config
 - [ ] CMS sign-in works for an editor account; a test show publishes and appears
-- [ ] "Send email" opens a mail to the right address
+- [ ] "Send email" shows and copies the right address
 - [ ] Changing a show's end date to yesterday moves it to Past after the next build
 - [ ] Lighthouse on mobile for Home and a show page (record the measured scores)
-- [ ] Keyboard-only pass: receipt menu, filters, gallery, Send email, montage Pause; visible focus everywhere
+- [ ] Keyboard-only pass: receipt menu, filters, gallery, Send email, footer fader and knob, montage Pause; visible focus everywhere
 - [ ] Checked at 360, 768 and 1280 px; Chrome, Safari, Firefox
 - [ ] Broken-link check; 404 page; sitemap at `/sitemap-index.xml`
 - [ ] Owner sign-off

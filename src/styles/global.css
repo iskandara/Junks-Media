@@ -440,8 +440,35 @@ html:has(.stage) {
 /* ---------- Footer control panel (Footer.astro) ----------
    A strict grid: six columns (2 narrow, 2 wide, 2 narrow) on wider screens, four on phones.
    Sizes scale with the panel's own width (container query units). */
+/* Frame: on wide screens the panel sits between an empty gutter and a vertical
+   "All rights reserved", like the reference board. */
+.device-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.device-side { display: none; }
+@media (min-width: 900px) {
+  .device-frame {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+  }
+  .device-frame > .device, .device-frame > .device-foot { grid-column: 2; }
+  .device-side {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    white-space: nowrap;
+  }
+  .device-foot-rights { display: none; }
+}
 .device {
   container-type: inline-size;
+  width: 100%;
   max-width: 1440px;
   margin-inline: auto;
   border: 2px solid var(--color-ink);
@@ -750,15 +777,12 @@ html:has(.stage) {
   letter-spacing: 0.12em;
   fill: currentColor;
 }
-@supports (animation-timeline: view()) {
-  .dial-ring {
-    animation: dial-turn linear both;
-    animation-timeline: view();
-  }
+/* The tagline turns slowly round the dial: one turn a minute. Still with reduced motion. */
+.dial-ring {
+  animation: dial-turn 60s linear infinite;
 }
 @keyframes dial-turn {
-  from { rotate: -40deg; }
-  to { rotate: 220deg; }
+  to { rotate: 360deg; }
 }
 .device .dial-btn {
   width: 52%;
@@ -768,45 +792,71 @@ html:has(.stage) {
 /* ---------- Connect with us (ConnectSection.astro) ---------- */
 .connect-word {
   display: block;
-  font-size: clamp(3.6rem, 13.5vw, 12.5rem);
+  font-size: clamp(1.9rem, 6.75vw, 6.25rem);
   line-height: 0.86;
   letter-spacing: -0.035em;
 }
-/* Big pill with an extruded black side, pressed in on hover and tap. */
+/* Pill with an extruded black side, pressed in on hover and tap. Hover or focus swaps
+   "Send email" for the address; all three labels share one grid cell so the width never jumps. */
 .connect-btn {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  border: 3px solid var(--color-ink);
-  border-radius: 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: 10px;
   background: #fff;
-  padding: 0.55em 1.6em;
-  font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+  padding: 0.5em 1.2em;
+  font-size: clamp(0.95rem, 1.35vw, 1.2rem);
   text-transform: uppercase;
   text-decoration: none;
   letter-spacing: -0.01em;
+  cursor: pointer;
   box-shadow:
-    2px 2px 0 var(--color-ink), 4px 4px 0 var(--color-ink), 6px 6px 0 var(--color-ink),
-    8px 8px 0 var(--color-ink), 10px 10px 0 var(--color-ink), 12px 12px 0 var(--color-ink),
-    14px 14px 0 var(--color-ink), 16px 16px 0 var(--color-ink);
+    1px 1px 0 var(--color-ink), 2px 2px 0 var(--color-ink), 3px 3px 0 var(--color-ink),
+    4px 4px 0 var(--color-ink), 5px 5px 0 var(--color-ink), 6px 6px 0 var(--color-ink),
+    7px 7px 0 var(--color-ink), 8px 8px 0 var(--color-ink);
   transition:
     translate 160ms var(--ease-snap),
     box-shadow 160ms var(--ease-snap);
 }
 .connect-btn:hover {
-  translate: 6px 6px;
+  translate: 3px 3px;
   box-shadow:
-    2px 2px 0 var(--color-ink), 4px 4px 0 var(--color-ink), 6px 6px 0 var(--color-ink),
-    8px 8px 0 var(--color-ink), 10px 10px 0 var(--color-ink);
+    1px 1px 0 var(--color-ink), 2px 2px 0 var(--color-ink), 3px 3px 0 var(--color-ink),
+    4px 4px 0 var(--color-ink), 5px 5px 0 var(--color-ink);
 }
 .connect-btn:active {
-  translate: 14px 14px;
-  box-shadow: 2px 2px 0 var(--color-ink);
+  translate: 7px 7px;
+  box-shadow: 1px 1px 0 var(--color-ink);
 }
 .connect-btn:focus-visible,
-.connect-pause:focus-visible {
+.connect-mic-btn:focus-visible {
   outline: 3px solid var(--color-junks);
-  outline-offset: 6px;
+  outline-offset: 5px;
+}
+.copy-labels {
+  display: grid;
+  justify-items: center;
+}
+.copy-labels > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  visibility: hidden;
+}
+.copy-send { visibility: visible !important; }
+.connect-btn:is(:hover, :focus-visible) .copy-send,
+.connect-btn[data-copied] .copy-send { visibility: hidden !important; }
+.connect-btn:is(:hover, :focus-visible):not([data-copied]) .copy-address,
+.connect-btn[data-copied] .copy-done { visibility: visible; }
+.copy-address { text-transform: none; }
+/* The mic leans left; pressing it pauses the bolts. */
+.connect-mic-btn {
+  display: block;
+  border-radius: 12px;
+  cursor: pointer;
+  rotate: -10deg;
 }
 /* Bolts: 1, 2, 3 light up, all blink three times, dark, again. 4s loop, under 2 flashes a second. */
 .connect-mic [data-bolt='1'] { animation: bolt-1 4s infinite; }
@@ -848,12 +898,6 @@ html:has(.stage) {
   77%, 91.99% { opacity: 1; }
   92%, 100% { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .connect-pause {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

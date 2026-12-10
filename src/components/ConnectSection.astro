@@ -1,8 +1,8 @@
 ---
-// "Connect with us": the contact block on Home and About. A huge two-line heading, the Junks Radio
-// mic whose three bolts light up one by one, blink three times and start again, and one button
-// that opens an email to the address in Site settings (Instagram if none is set).
-// The bolts stand still with reduced motion, and the Pause button stops them (WCAG 2.2.2).
+// "Connect with us": the contact block on Home and About. A two-line heading, the Junks Radio mic
+// (tilted a little) whose three bolts light up one by one, blink three times and start again, and
+// one button: hovering or focusing it shows the email address, pressing it copies the address.
+// Pressing the mic pauses or resumes the bolts (WCAG 2.2.2); with reduced motion they stand still.
 import MicThunder from './MicThunder.astro';
 import { getSite } from '../lib/site';
 
@@ -10,36 +10,74 @@ interface Props { headingId?: string; }
 const { headingId = 'contact-h' } = Astro.props;
 const site = await getSite();
 const email = site.emails.info || site.emails.booking;
-const href = email ? `mailto:${email}` : site.socials[0]?.url;
-const label = email ? 'Send email' : `Message us on ${site.socials[0]?.label ?? 'social media'}`;
+const social = site.socials[0];
 ---
-<section id="contact" aria-labelledby={headingId} class="connect relative z-10 overflow-clip bg-white px-5 pb-24 pt-(--clear) text-ink sm:px-10" data-connect>
-  <div class="mx-auto grid max-w-[1440px] grid-cols-1 items-start sm:grid-cols-[38%_minmax(0,1fr)]">
+<section id="contact" aria-labelledby={headingId} class="connect relative z-10 overflow-clip bg-white px-5 py-16 text-ink sm:px-10 sm:py-20" data-connect>
+  <div class="mx-auto grid max-w-[1100px] grid-cols-1 items-start sm:grid-cols-[38%_minmax(0,1fr)]">
     <h2 id={headingId} class="font-sans font-normal uppercase sm:col-span-2">
       <span class="connect-word">Connect</span>
       <span class="connect-word sm:pl-[38%]">with us</span>
     </h2>
-    <div class="mt-8 flex flex-col items-center gap-2 sm:-mt-[clamp(3rem,8vw,8.5rem)] sm:pr-8">
-      <MicThunder class="connect-mic h-auto w-[min(42vw,260px)] text-[#2b2e83]"/>
-      <button type="button" class="connect-pause min-h-11 px-3 font-mono text-[11px] font-bold uppercase tracking-[.2em]" aria-pressed="false" aria-label="Pause the animation" data-connect-pause>Pause</button>
+    <div class="mt-6 flex justify-center sm:-mt-[clamp(1.5rem,4vw,4.25rem)] sm:pr-6">
+      <button type="button" class="connect-mic-btn" aria-pressed="false" aria-label="Pause the thunder animation" data-connect-pause>
+        <MicThunder class="connect-mic h-auto w-[min(24vw,130px)] text-[#2b2e83]" />
+      </button>
     </div>
-    {href && (
-      <div class="mt-8 flex flex-col items-start gap-6 sm:mt-10">
-        <a href={href} rel={email ? undefined : 'noopener'} class="connect-btn">{label}</a>
-        <p class="text-lg sm:text-xl">Hit us up about anything.</p>
-      </div>
-    )}
+    <div class="mt-6 flex flex-col items-start gap-3 sm:mt-5">
+      {email ? (
+        <>
+          <button type="button" class="connect-btn" data-copy={email} aria-label={`Send email: copy ${email}`}>
+            <span class="copy-labels">
+              <span class="copy-send">Send email</span>
+              <span class="copy-address">
+                <span class="[overflow-wrap:anywhere]">{email}</span>
+                <svg viewBox="0 0 24 24" class="size-[1em] shrink-0" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+              </span>
+              <span class="copy-done">Copied!</span>
+            </span>
+          </button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </>
+      ) : social && (
+        <a href={social.url} rel="noopener" class="connect-btn">Message us on {social.label}</a>
+      )}
+      <p class="text-sm sm:text-base">Hit us up about anything.</p>
+    </div>
   </div>
 </section>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-connect]');
-  const btn = root?.querySelector<HTMLButtonElement>('[data-connect-pause]');
-  btn?.addEventListener('click', () => {
-    const paused = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(paused));
-    btn.textContent = paused ? 'Play' : 'Pause';
-    btn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
+  const pause = root?.querySelector<HTMLButtonElement>('[data-connect-pause]');
+  pause?.addEventListener('click', () => {
+    const paused = pause.getAttribute('aria-pressed') !== 'true';
+    pause.setAttribute('aria-pressed', String(paused));
+    pause.setAttribute('aria-label', paused ? 'Play the thunder animation' : 'Pause the thunder animation');
     root!.toggleAttribute('data-paused', paused);
+  });
+
+  const copy = root?.querySelector<HTMLButtonElement>('[data-copy]');
+  const status = root?.querySelector<HTMLElement>('[data-copy-status]');
+  let timer: number | undefined;
+  copy?.addEventListener('click', async () => {
+    const text = copy.dataset.copy!;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      // Older browsers or no permission: copy through a hidden text field.
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(field);
+      field.select();
+      ok = document.execCommand('copy');
+      field.remove();
+    }
+    if (!ok) { status!.textContent = `Could not copy. The address is ${text}`; return; }
+    copy.setAttribute('data-copied', '');
+    status!.textContent = 'Email address copied';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => { copy.removeAttribute('data-copied'); status!.textContent = ''; }, 1800);
   });
 </script>
