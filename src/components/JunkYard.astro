@@ -105,6 +105,49 @@ const iconPath = (k: Kind) =>
     const left = () => items.filter((i) => !i.closest('li')!.hidden);
     let held: HTMLButtonElement | null = null;
 
+    // Sounds, made on the fly (no audio files): a bin thud with a little 8-bit blip for a right bin,
+    // a low double buzz for a wrong one. Silent if sound was switched off on Past shows.
+    let ctx: AudioContext | undefined;
+    const sound = (ok: boolean) => {
+      if (localStorage.getItem('junks-sound') === 'off') return;
+      try {
+        ctx ??= new AudioContext();
+        if (ctx.state === 'suspended') void ctx.resume();
+        const t = ctx.currentTime;
+        const tone = (type: OscillatorType, f0: number, f1: number, at: number, len: number, vol: number) => {
+          const o = Object.assign(ctx!.createOscillator(), { type });
+          const g = ctx!.createGain();
+          o.frequency.setValueAtTime(f0, t + at);
+          o.frequency.exponentialRampToValueAtTime(f1, t + at + len);
+          g.gain.setValueAtTime(0.0001, t + at);
+          g.gain.exponentialRampToValueAtTime(vol, t + at + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
+          o.connect(g).connect(ctx!.destination);
+          o.start(t + at);
+          o.stop(t + at + len + 0.02);
+        };
+        if (ok) {
+          // Thud: a falling sine plus a short burst of muffled noise, then the blip.
+          tone('sine', 170, 55, 0, 0.18, 0.6);
+          const len = Math.floor(ctx.sampleRate * 0.09);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          const n = Object.assign(ctx.createBufferSource(), { buffer: buf });
+          const lp = Object.assign(ctx.createBiquadFilter(), { type: 'lowpass' as BiquadFilterType });
+          lp.frequency.value = 900;
+          const ng = ctx.createGain();
+          ng.gain.value = 0.35;
+          n.connect(lp).connect(ng).connect(ctx.destination);
+          n.start(t);
+          tone('square', 880, 1320, 0.1, 0.09, 0.07);
+        } else {
+          tone('square', 150, 140, 0, 0.1, 0.08);
+          tone('square', 120, 110, 0.13, 0.12, 0.08);
+        }
+      } catch { /* no audio: stay silent */ }
+    };
+
     const say = (text: string) => { status.textContent = ''; requestAnimationFrame(() => (status.textContent = text)); };
     const hold = (item: HTMLButtonElement | null) => {
       if (held) { held.setAttribute('aria-pressed', 'false'); held.removeAttribute('data-held'); }
@@ -131,6 +174,7 @@ const iconPath = (k: Kind) =>
         const b = bin.querySelector('svg')!.getBoundingClientRect();
         const dx = b.left + b.width / 2 - (a.left + a.width / 2) + dragOffset.x;
         const dy = b.top + b.height / 3 - (a.top + a.height / 2) + dragOffset.y;
+        sound(true);
         const finish = () => {
           spot.hidden = true;
           item.style.transform = '';
@@ -149,6 +193,7 @@ const iconPath = (k: Kind) =>
         ).finished.then(finish);
       } else {
         kick(bin, 'is-wrong');
+        sound(false);
         say(`The ${item.dataset.name!.toLowerCase()} does not go in ${label(bin.dataset.kind!)}. Try another bin.`);
         if (!reduced() && (dragOffset.x || dragOffset.y)) {
           item.animate([{ transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1.2)' });

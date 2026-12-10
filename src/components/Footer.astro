@@ -4,8 +4,9 @@
 //            The last fader stop turns the screen off: a dithered mic on black.
 //   PLAY     plays the audio file from Site settings (greyed out until one is set); the knob is volume.
 //   Mic pad  each press adds a thunder bolt above the mic, the fourth press clears them.
-//   Links    Upcoming events, Past events, Email, About, Merch (centre of the dial), four socials.
-//   Pin, phone, REC and the speaker grille are decoration (REC lights up while audio plays).
+//   Links    Upcoming events, Past events, About, Merch (centre of the dial), four socials (new tab).
+//   Email    hover or focus shows the address, pressing copies it (scripts/copy-email.ts).
+//   MIC and LINE input jacks, REC and the speaker grille are decoration (REC lights up while audio plays).
 // Everything works by keyboard, and nothing moves on its own: the dial text turns with scrolling only,
 // and not at all with reduced motion.
 import Montage from './Montage.astro';
@@ -56,11 +57,27 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
   <div class="device-frame px-2 pb-3 pt-8 sm:px-3">
     <div class="device" data-device style={`--scr-bg:${palettes[0].bg};--scr-fg:${palettes[0].fg}`}>
       <div class="device-grid">
-        <span class="tile d-pin" aria-hidden="true">
-          <svg viewBox="0 0 48 48" class="dev-icon"><path d="M24 43s13-14.5 13-24a13 13 0 0 0-26 0c0 9.5 13 24 13 24z"/><circle cx="24" cy="19" r="5"/></svg>
+        <span class="tile d-pin jack-tile" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="jack">
+            <circle cx="24" cy="24" r="21" fill="#1c1c1c"/>
+            <circle cx="24" cy="24" r="16.5" fill="#2e2e2e" stroke="#6b6b6b" stroke-width="1.2"/>
+            <rect x="21.5" y="3.5" width="5" height="4" rx="1" fill="#c9c9c9"/>
+            <circle cx="17.5" cy="20" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
+            <circle cx="30.5" cy="20" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
+            <circle cx="24" cy="30.5" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
+            <circle cx="40" cy="40" r="3" fill="#3a3a3a" stroke="#7a7a7a" stroke-width=".8"/><path d="M38.2 40h3.6" stroke="#9a9a9a" stroke-width=".8"/>
+          </svg>
+          <span class="jack-label">Mic</span>
         </span>
-        <span class="tile d-phone" aria-hidden="true">
-          <svg viewBox="0 0 48 48" class="dev-icon"><path d="M17 7l-6 1.5C9.5 9 8.6 10.6 9 12.4 12 26 22 36 35.6 39c1.8.4 3.4-.5 3.9-2L41 31l-8.5-4.5-4 3.5c-4.4-2-8.2-5.8-10.2-10.2l3.5-4z"/></svg>
+        <span class="tile d-phone jack-tile" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="jack">
+            <defs><linearGradient id="jack-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".55" stop-color="#a9a9a9"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs>
+            <polygon points="24,5 40.5,14.5 40.5,33.5 24,43 7.5,33.5 7.5,14.5" fill="url(#jack-chrome)" stroke="#6b6b6b" stroke-width="1.2"/>
+            <circle cx="24" cy="24" r="12.5" fill="#d9d9d9" stroke="#7a7a7a" stroke-width="1.2"/>
+            <circle cx="24" cy="24" r="8" fill="#0b0b0b"/>
+            <path d="M18.6 19.5a7 7 0 0 1 5.4-3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>
+          </svg>
+          <span class="jack-label">Line in</span>
         </span>
 
         <div class="d-screen screen" data-screen role="img" aria-label="Junks logo on a little screen">
@@ -118,7 +135,7 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
           {socials.map((s) => (
             <li>
               {s.url ? (
-                <a href={s.url} rel="noopener" class="tile social" aria-label={s.label}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" class="tile social" aria-label={`${s.label} (opens in a new tab)`}>
                   <svg viewBox="0 0 48 48" class="dev-icon" aria-hidden="true" set:html={icons[s.key]} />
                 </a>
               ) : (
@@ -131,8 +148,21 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
           ))}
         </ul>
 
-        {email ? <a href={`mailto:${email}`} class="tile pad d-email">Email</a> : <span class="tile pad d-email is-off">Email</span>}
-        <a href="/about/" class="tile pad d-about">About</a>
+        <div class="d-pads">
+          {email ? (
+            <button type="button" class="tile pad d-email copy-btn" data-copy={email} aria-label={`Email: copy ${email}`}>
+              <span class="copy-labels">
+                <span class="copy-send">Email</span>
+                <span class="copy-address">
+                  <span class="[overflow-wrap:anywhere]">{email}</span>
+                  <svg viewBox="0 0 24 24" class="size-[1.1em] shrink-0" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                </span>
+                <span class="copy-done">Copied!</span>
+              </span>
+            </button>
+          ) : <span class="tile pad d-email is-off">Email</span>}
+          <a href="/about/" class="tile pad d-about">About</a>
+        </div>
 
         <div class="d-dial">
           <svg viewBox="0 0 200 200" class="dial-ring" aria-hidden="true">
@@ -156,6 +186,7 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
 </footer>
 
 <script>
+  import '../scripts/copy-email';
   const device = document.querySelector<HTMLElement>('[data-device]');
   if (device) {
     const screen = device.querySelector<HTMLElement>('[data-screen]')!;
