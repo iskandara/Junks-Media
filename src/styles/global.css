@@ -794,7 +794,55 @@ html:has(.stage) {
 .drawer {
   background:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgb(255 255 255 / 0.07), transparent 70%),
-    #16130f;
+    url('/textures/drawer-grid.svg') -1px -1px / 288px 288px,
+    #121110;
+}
+/* Year heading as a "cut here" line: scissors, perforation, the year, a small tag. */
+.cutline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff;
+}
+.cutline-scissors {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  rotate: -90deg;
+}
+.cutline-rule {
+  flex: 1;
+  height: 3px;
+  min-width: 2rem;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.75) 0 10px, transparent 10px 18px);
+}
+.cutline-year {
+  font-family: var(--font-poster);
+  font-size: 3rem;
+  line-height: 1;
+}
+.cutline-tag {
+  flex: none;
+  rotate: -4deg;
+  border: 2px solid var(--color-junks);
+  padding: 0.25em 0.6em;
+  background: #121110;
+  color: #ff8a8f;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cutline:hover .cutline-scissors { animation: snip 360ms steps(2) 2; }
+}
+@keyframes snip {
+  50% { scale: 1 0.7; }
 }
 .pile {
   display: grid;
@@ -809,19 +857,30 @@ html:has(.stage) {
   margin-bottom: -0.75rem; /* receipts overlap a little, like a pile */
 }
 .pile > li.is-open { z-index: 60 !important; }
+/* Phones: one column anyway, so the receipts take the width (a gentler tilt keeps them on screen). */
+@media (max-width: 639px) {
+  .pile > li { width: calc(100% - 1rem); }
+  .pile .pr { --tilt-k: 0.45; --dx-k: 0.5; }
+}
+/* Desktop: one receipt per row, stretched across, with a much smaller tilt so it still looks dropped. */
+@media (min-width: 1024px) {
+  .pile { grid-template-columns: 1fr; row-gap: 1.25rem; }
+  .pile > li { width: 100%; margin-bottom: 0; }
+  .pile .pr { --tilt-k: 0.12; }
+}
 .pile .receipt-wrap {
   filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
 }
 .pr {
-  translate: var(--dx) var(--dy);
-  rotate: var(--tilt);
+  translate: calc(var(--dx) * var(--dx-k, 1)) var(--dy);
+  rotate: calc(var(--tilt) * var(--tilt-k, 1));
   transition:
     rotate 280ms var(--ease-snap),
     translate 280ms var(--ease-snap);
 }
 .pr:not([data-open]):hover {
-  translate: var(--dx) calc(var(--dy) - 10px);
-  rotate: calc(var(--tilt) * 0.35);
+  translate: calc(var(--dx) * var(--dx-k, 1)) calc(var(--dy) - 10px);
+  rotate: calc(var(--tilt) * var(--tilt-k, 1) * 0.35);
 }
 .pr[data-open] {
   rotate: 0deg;
@@ -843,9 +902,21 @@ html:has(.stage) {
   margin: -16px -18px 14px;
   background: var(--stripe);
 }
+.pr-headrow {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.6rem;
+}
+.pr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
 .pr-title {
-  font-size: 2rem;
-  line-height: 0.95;
+  font-size: clamp(2.4rem, 11vw, 2.9rem);
+  line-height: 0.92;
+  text-wrap: balance;
   color: var(--title-ink);
   overflow-wrap: anywhere;
 }
@@ -884,6 +955,22 @@ html:has(.stage) {
   transition: transform 600ms var(--ease-snap);
 }
 .pr[data-open] .pr-inner { transform: none; }
+.pr-cols { display: grid; }
+.pr-col + .pr-col {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed #c9c5b8;
+}
+@media (min-width: 1024px) {
+  .pr-paper { padding-inline: 28px; }
+  .pr-stripe { margin-inline: -28px; }
+  .pr-fold { margin-inline: -28px; }
+  .pr-headrow { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .pr-meta { flex-direction: column; align-items: flex-end; flex: none; text-align: right; }
+  .pr-title { font-size: clamp(3rem, 5.2vw, 5.25rem); }
+  .pr-cols { grid-template-columns: 1fr 1.3fr 1fr; align-items: start; }
+  .pr-col + .pr-col { margin-top: 0; padding-top: 0; border-top: 0; border-left: 2px dashed #c9c5b8; padding-left: 24px; margin-left: 24px; }
+}
 .pr-item {
   display: flex;
   align-items: baseline;

@@ -1,12 +1,11 @@
 ---
 // One past show on /past/ as a folded till receipt in the junk drawer.
-// Folded: the header strip (logo, receipt number, title in the show's colour, date and city) and a
-// folded flap. First press unfolds it in place (with a paper rustle, see past.astro) and prints the
+// Folded: the header strip (receipt number, big title in the show's colour, date and city) and a
+// folded flap. On desktop each receipt spans the row and the unfolded part reads in three columns. First press unfolds it in place (with a paper rustle, see past.astro) and prints the
 // rest: venue and date, the lineup as items, a grainy photo, stamps. Pressing the header again, or
 // "See the show", opens the show's page. Nothing on it is invented: every line comes from the CMS.
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import Logo from './Logo.astro';
 import { contrast } from '../lib/themes';
 import { formatDates, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
 
@@ -44,49 +43,48 @@ let line = 0;
   <div class="receipt pr-paper font-mono text-ink">
     <button type="button" class="pr-head" aria-expanded="false" aria-controls={id} data-pr-toggle>
       <span class="pr-stripe" aria-hidden="true"></span>
-      <span class="flex items-center justify-between gap-3">
-        <Logo class="w-[84px]" />
-        <span class="text-[11px] tracking-[.15em]">{no}</span>
+      <span class="pr-headrow">
+        <span class="pr-title headline uppercase">{show.data.title}</span>
+        <span class="pr-meta">
+          <span class="text-[11px] tracking-[.15em]">{no}</span>
+          <span class="text-[12px] font-bold uppercase tracking-[.08em]">{formatDates(show)} · {show.data.city}</span>
+        </span>
       </span>
-      <span class="pr-title headline mt-3 block uppercase">{show.data.title}</span>
-      <span class="mt-2 block text-[12px] font-bold uppercase tracking-[.08em]">{formatDates(show)} · {show.data.city}</span>
       <span class="sr-only" data-pr-hint>Unfold the receipt</span>
     </button>
     <span class="pr-fold" aria-hidden="true"></span>
     <div class="pr-body" id={id} inert>
       <div class="pr-inner">
         <p class="receipt-rule" aria-hidden="true"></p>
-        <div class="receipt-line text-[12px] uppercase leading-relaxed" style={`--i:${line++}`}>
-          {venue && <p class="font-bold">{venue.data.name}</p>}
-          {venue && <p class="[overflow-wrap:anywhere]">{venue.data.address}</p>}
-          <p>{formatDates(show)}{show.data.doorsOpen && ` · Doors ${show.data.doorsOpen}`}</p>
+        <div class="pr-cols">
+          <div class="pr-col receipt-line text-[12px] uppercase leading-relaxed" style={`--i:${line++}`}>
+            {venue && <p class="font-bold">{venue.data.name}</p>}
+            {venue && <p class="[overflow-wrap:anywhere]">{venue.data.address}</p>}
+            <p>{formatDates(show)}{show.data.doorsOpen && ` · Doors ${show.data.doorsOpen}`}</p>
+          </div>
+          {items.length > 0 && (
+            <div class="pr-col">
+              <ul class="text-[12px] uppercase" aria-label="Lineup">
+                {items.map((it) => (
+                  <li class="receipt-line pr-item" style={`--i:${line++}`}>
+                    <span>1x {it.name}</span><span class="pr-dots" aria-hidden="true"></span><span>{it.area}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="receipt-line mt-2 flex justify-between text-[12px] uppercase" style={`--i:${line++}`}>
+                <span>Acts</span><span>{String(items.length).padStart(2, '0')}</span>
+              </p>
+            </div>
+          )}
+          <div class="pr-col">
+            {photo && <Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 1024px) 400px, 290px" class="receipt-line pr-photo mb-3" style={`--i:${line++}`} />}
+            <div class="receipt-line relative flex min-h-24 items-center justify-center gap-3" style={`--i:${line++}`}>
+              {show.data.soldOut && <span class="pr-stamp -rotate-6">Sold out</span>}
+              <span class="pr-stamp rotate-3">Thank you</span>
+            </div>
+          </div>
         </div>
-        {items.length > 0 && (
-          <>
-            <p class="receipt-rule" aria-hidden="true"></p>
-            <ul class="text-[12px] uppercase" aria-label="Lineup">
-              {items.map((it) => (
-                <li class="receipt-line pr-item" style={`--i:${line++}`}>
-                  <span>1x {it.name}</span><span class="pr-dots" aria-hidden="true"></span><span>{it.area}</span>
-                </li>
-              ))}
-            </ul>
-            <p class="receipt-line mt-2 flex justify-between text-[12px] uppercase" style={`--i:${line++}`}>
-              <span>Acts</span><span>{String(items.length).padStart(2, '0')}</span>
-            </p>
-          </>
-        )}
-        {photo && (
-          <>
-            <p class="receipt-rule" aria-hidden="true"></p>
-            <Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="290px" class="receipt-line pr-photo" style={`--i:${line++}`} />
-          </>
-        )}
         <p class="receipt-rule" aria-hidden="true"></p>
-        <div class="receipt-line relative flex min-h-24 items-center justify-center gap-3" style={`--i:${line++}`}>
-          {show.data.soldOut && <span class="pr-stamp -rotate-6">Sold out</span>}
-          <span class="pr-stamp rotate-3">Thank you</span>
-        </div>
         <a href={showUrl(show)} class="receipt-line pr-go" style={`--i:${line++}`}>See the show <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
