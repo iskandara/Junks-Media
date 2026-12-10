@@ -33,7 +33,6 @@ const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
           <svg class="cutline-scissors" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
           <span class="cutline-rule" aria-hidden="true"></span>
           <span class="cutline-year">{year}</span>
-          <span class="cutline-tag" aria-hidden="true">Cut here</span>
         </h2>
         <ul class="pile mt-8">
           {shows.map((s, i) => (
@@ -106,6 +105,16 @@ const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
       rustle();
     });
   }
+  // Gallery strips slide on their own while the receipt is open; Pause stops them (WCAG 2.2.2).
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-reel-pause]')) {
+    btn.addEventListener('click', () => {
+      const paused = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.textContent = paused ? 'Play photos' : 'Pause photos';
+      btn.closest('[data-receipt-card]')!.toggleAttribute('data-reel-paused', paused);
+    });
+  }
+
   // Esc or a press outside folds the open receipt.
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

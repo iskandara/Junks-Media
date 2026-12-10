@@ -342,7 +342,7 @@ html:has(.stage) {
   translate: none;
   transition-delay: calc(120ms + var(--i, 0) * 45ms);
 }
-/* Two dots that turn into a cross. */
+/* Two dots (three on hover) that turn into a cross. The middle dot only shows on hover. */
 .receipt-icon {
   position: relative;
   display: block;
@@ -370,6 +370,13 @@ html:has(.stage) {
 .receipt-icon i:last-child {
   translate: 5px 0;
 }
+.receipt-icon i:nth-child(2) {
+  scale: 0;
+  transition: scale 180ms var(--ease-snap);
+}
+[data-receipt]:not([data-open]) .receipt-toggle:hover .receipt-icon i:first-child { translate: -7px 0; }
+[data-receipt]:not([data-open]) .receipt-toggle:hover .receipt-icon i:last-child { translate: 7px 0; }
+[data-receipt]:not([data-open]) .receipt-toggle:hover .receipt-icon i:nth-child(2) { scale: 1; }
 [data-open] .receipt-icon i {
   width: 18px;
   height: 2.5px;
@@ -382,6 +389,9 @@ html:has(.stage) {
 }
 [data-open] .receipt-icon i:last-child {
   rotate: -45deg;
+}
+[data-open] .receipt-icon i:nth-child(2) {
+  scale: 0;
 }
 .receipt-toggle:focus-visible,
 .receipt a:focus-visible {
@@ -815,7 +825,7 @@ html:has(.stage) {
     url('/textures/drawer-grid.svg') -1px -1px / 288px 288px,
     #121110;
 }
-/* Year heading as a "cut here" line: scissors, perforation, the year, a small tag. */
+/* Year heading as a "cut here" line: scissors, perforation and the year. */
 .cutline {
   display: flex;
   align-items: center;
@@ -842,19 +852,6 @@ html:has(.stage) {
   font-family: var(--font-poster);
   font-size: 3rem;
   line-height: 1;
-}
-.cutline-tag {
-  flex: none;
-  rotate: -4deg;
-  border: 2px solid var(--color-junks);
-  padding: 0.25em 0.6em;
-  background: #121110;
-  color: #ff8a8f;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cutline:hover .cutline-scissors { animation: snip 360ms steps(2) 2; }
@@ -973,11 +970,12 @@ html:has(.stage) {
   transition: transform 600ms var(--ease-snap);
 }
 .pr[data-open] .pr-inner { transform: none; }
-.pr-cols { display: grid; }
+.pr-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+.pr-col { min-width: 0; }
 .pr-col + .pr-col {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 2px dashed #c9c5b8;
+  border-top: 4px dashed #c9c5b8;
 }
 @media (min-width: 1024px) {
   .pr-paper { padding-inline: 28px; }
@@ -986,9 +984,11 @@ html:has(.stage) {
   .pr-headrow { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 2rem; }
   .pr-meta { flex-direction: column; align-items: flex-end; flex: none; text-align: right; }
   .pr-title { font-size: clamp(3rem, 5.2vw, 5.25rem); }
-  .pr-cols { grid-template-columns: 1fr 1.3fr 1fr; align-items: start; }
-  .pr-col + .pr-col { margin-top: 0; padding-top: 0; border-top: 0; border-left: 2px dashed #c9c5b8; padding-left: 24px; margin-left: 24px; }
+  .pr-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  .pr-col + .pr-col { margin-top: 0; padding-top: 0; border-top: 0; border-left: 4px dashed #c9c5b8; padding-left: 24px; margin-left: 24px; }
 }
+/* Past receipts: thicker dashed separators. */
+.pr .receipt-rule { border-top-width: 4px; }
 .pr-item {
   display: flex;
   align-items: baseline;
@@ -1011,30 +1011,93 @@ html:has(.stage) {
   filter: grayscale(1) contrast(1.6) brightness(1.05);
   mask: radial-gradient(circle, #000 55%, transparent 62%) 0 0 / 3px 3px;
 }
-.pr-stamp {
-  border: 3px solid var(--color-junks);
-  border-radius: 4px;
-  padding: 0.15em 0.55em;
-  color: var(--color-junks);
-  font-family: var(--font-poster);
-  font-size: 1.4rem;
-  line-height: 1.1;
+/* Placeholder box, printed grey with a dashed edge. */
+.pr-ph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 0.5rem;
+  border: 2px dashed #8a877d;
+  background: radial-gradient(#c9c5b8 1px, transparent 1.5px) 0 0 / 4px 4px;
+  color: #4a4842;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
   text-transform: uppercase;
-  mix-blend-mode: multiply;
 }
-.pr-go {
+/* Gallery strip: slides left in a loop while the receipt is open. Hover, focus or Pause stops it.
+   With reduced motion it stands still and scrolls by hand. */
+.pr-reel {
+  overflow: hidden;
+  border-block: 2px solid currentColor;
+  padding-block: 6px;
+}
+.pr-reel-track {
   display: flex;
+  width: max-content;
+  animation: pr-reel 28s linear infinite paused;
+}
+[data-open] .pr-reel-track { animation-play-state: running; }
+.pr-reel:is(:hover, :focus-visible) .pr-reel-track,
+[data-reel-paused] .pr-reel-track { animation-play-state: paused; }
+.pr-reel-set {
+  display: flex;
+  gap: 8px;
+  padding-right: 8px;
+}
+.pr-reel-img {
+  display: block;
+  width: 150px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+span.pr-reel-img { display: grid; }
+img.pr-reel-img {
+  filter: grayscale(1) contrast(1.6) brightness(1.05);
+  mask: radial-gradient(circle, #000 55%, transparent 62%) 0 0 / 3px 3px;
+}
+@keyframes pr-reel { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pr-reel { overflow-x: auto; }
+  .pr-reel-pause { display: none; }
+}
+.pr-reel:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
+.pr-reel-pause {
   min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.5rem;
-  font-size: 13px;
+  margin-top: 2px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-underline-offset: 3px;
+}
+.pr-reel-pause:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 2px; }
+/* See the show: an oval stamp button. Red on the paper (4.8:1), filled red on hover. */
+.pr-go {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4em;
+  margin-block: 0.75rem 1rem;
+  padding: 0.35em 1.4em;
+  border: 3px solid var(--color-junks);
+  border-radius: 999px;
+  color: var(--color-junks);
+  font-family: var(--font-poster);
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  rotate: -3deg;
+  transition: background-color 150ms, color 150ms, rotate 200ms var(--ease-snap);
+}
+.pr-go:hover {
+  background: var(--color-junks);
+  color: #fff;
+  rotate: 0deg;
 }
 .pr-head:focus-visible,
 .pr-go:focus-visible,

@@ -1,6 +1,6 @@
 ---
 // Site menu: a torn till receipt with the Junks logo, floating top-left on every page (there is no
-// header bar). The dots button "prints" the receipt longer to show the menu as receipt lines.
+// header bar). The dots button (two dots, three on hover) "prints" the receipt longer to show the menu as receipt lines.
 // Closed menu links are inert, so keyboard and screen-reader users only meet them once it is open.
 // Esc or a click outside closes it. With reduced motion it opens without the printing animation.
 import Logo from './Logo.astro';
@@ -31,7 +31,7 @@ const instagram = site.socials.find((s) => /instagram/i.test(s.label));
         aria-label="Menu"
         data-receipt-toggle
       >
-        <span class="receipt-icon" aria-hidden="true"><i></i><i></i></span>
+        <span class="receipt-icon" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
     </div>
 

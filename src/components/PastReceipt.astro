@@ -2,7 +2,8 @@
 // One past show on /past/ as a folded till receipt in the junk drawer.
 // Folded: the header strip (receipt number, big title in the show's colour, date and city) and a
 // folded flap. On desktop each receipt spans the row and the unfolded part reads in three columns. First press unfolds it in place (with a paper rustle, see past.astro) and prints the
-// rest: venue and date, the lineup as items, a grainy photo, stamps. Pressing the header again, or
+// rest: venue and date, the lineup as items, the main photo and a sliding strip of gallery photos
+// (printed grey through a dot screen; labelled placeholders until the CMS has them). Pressing the header again, or
 // "See the show", opens the show's page. Nothing on it is invented: every line comes from the CMS.
 import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -37,6 +38,8 @@ const dy = Math.round(Math.abs(rnd(3)) * 26);
 const id = `rc-${show.id}`;
 const no = `No. ${String(number).padStart(4, '0')}`;
 const photo = show.data.heroImage;
+const gallery = show.data.gallery;
+const placeholders = [1, 2, 3, 4];
 let line = 0;
 ---
 <article class="pr receipt-wrap" style={`--tilt:${tilt}deg;--dx:${dx}px;--dy:${dy}px;--stripe:${stripe};--title-ink:${titleInk};--headline:${t.font}`} data-receipt-card data-href={showUrl(show)}>
@@ -77,15 +80,34 @@ let line = 0;
             </div>
           )}
           <div class="pr-col">
-            {photo && <Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 1024px) 400px, 290px" class="receipt-line pr-photo mb-3" style={`--i:${line++}`} />}
-            <div class="receipt-line relative flex min-h-24 items-center justify-center gap-3" style={`--i:${line++}`}>
-              {show.data.soldOut && <span class="pr-stamp -rotate-6">Sold out</span>}
-              <span class="pr-stamp rotate-3">Thank you</span>
+            {/* Main photo: the show's hero image, or a labelled placeholder until one is set. */}
+            <div class="receipt-line pr-main mb-3" style={`--i:${line++}`}>
+              {photo
+                ? <Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 1024px) 400px, 290px" class="pr-photo" />
+                : <span class="pr-ph">[Placeholder main photo]</span>}
+            </div>
+            {/* Gallery strip: the show's gallery photos sliding sideways (two copies for a seamless loop;
+                the second is hidden from screen readers). Placeholder tiles until the gallery has photos. */}
+            <div class="receipt-line" style={`--i:${line++}`}>
+              <div class="pr-reel" role="region" aria-label="Photos from the show" tabindex="0">
+                <div class="pr-reel-track">
+                  {[0, 1].map((copy) => (
+                    <ul class="pr-reel-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+                      {gallery.length > 0
+                        ? gallery.map((g) => (
+                            <li><Image src={g.image} alt={copy === 1 ? '' : g.alt} widths={[240, 480]} sizes="180px" class="pr-reel-img" /></li>
+                          ))
+                        : placeholders.map((n) => <li><span class="pr-ph pr-reel-img">[Placeholder photo {n}]</span></li>)}
+                    </ul>
+                  ))}
+                </div>
+              </div>
+              <button type="button" class="pr-reel-pause" aria-pressed="false" data-reel-pause>Pause photos</button>
             </div>
           </div>
         </div>
         <p class="receipt-rule" aria-hidden="true"></p>
-        <a href={showUrl(show)} class="receipt-line pr-go" style={`--i:${line++}`}>See the show <span aria-hidden="true">&rarr;</span></a>
+        <p class="receipt-line text-center" style={`--i:${line++}`}><a href={showUrl(show)} class="pr-go">See the show <span aria-hidden="true">&rarr;</span></a></p>
       </div>
     </div>
   </div>
