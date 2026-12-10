@@ -1,5 +1,5 @@
 ---
-// "Connect with us": the contact block on Home and About. A two-line heading, the Junks Radio mic
+// "Connect with us": the contact block on Home and About, after a dashed "cut here" line with scissors. A two-line heading, the Junks Radio mic
 // (tilted a little) whose three bolts light up one by one, blink three times and start again, and
 // one button: hovering or focusing it shows the email address, pressing it copies the address.
 // Pressing the mic pauses or resumes the bolts (WCAG 2.2.2); with reduced motion they stand still.
@@ -12,6 +12,10 @@ const site = await getSite();
 const email = site.emails.info || site.emails.booking;
 const social = site.socials[0];
 ---
+<div class="cut-sep" aria-hidden="true">
+  <svg class="cut-sep-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>
+  <span class="cut-sep-rule"></span>
+</div>
 <section id="contact" aria-labelledby={headingId} class="connect relative z-10 overflow-clip bg-white px-5 py-16 text-ink sm:px-10 sm:py-20" data-connect>
   <div class="mx-auto grid max-w-[1100px] grid-cols-1 items-start sm:grid-cols-[38%_minmax(0,1fr)]">
     <h2 id={headingId} class="font-sans font-normal uppercase sm:col-span-2">

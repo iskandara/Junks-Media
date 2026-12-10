@@ -83,7 +83,7 @@ const iconPath = (k: Kind) =>
       ))}
     </ul>
     <div class="bin-done" data-done hidden>
-      <p class="font-bold">Spotless. What they throw away, we keep.</p>
+      <p class="font-bold">What they throw away, we keep it</p>
       <button type="button" class="bin-reset" data-reset>Throw it all back</button>
     </div>
     <p class="sr-only" aria-live="polite" data-status></p>
@@ -181,7 +181,7 @@ const iconPath = (k: Kind) =>
           kick(bin, 'is-fed');
           const n = left().length;
           count.textContent = String(n);
-          say(n ? `${item.dataset.name} in the ${label(bin.dataset.kind!)} bin. ${n} left.` : 'Spotless. What they throw away, we keep.');
+          say(n ? `${item.dataset.name} in the ${label(bin.dataset.kind!)} bin. ${n} left.` : 'All clean. What they throw away, we keep it.');
           if (!n) { binRow.hidden = true; done.hidden = false; yard.querySelector<HTMLButtonElement>('[data-reset]')!.focus(); }
           else if (refocus) left()[0]?.focus({ preventScroll: true });
         };
@@ -284,13 +284,18 @@ const iconPath = (k: Kind) =>
     });
 
     yard.querySelector('[data-reset]')!.addEventListener('click', () => {
-      for (const i of items) {
+      // Throw everything back to new random spots: one piece per cell of a 3 x 4 grid (cells shuffled),
+      // somewhere inside its cell, so the pieces spread over the whole page instead of piling up.
+      const cells = items.map((_, n) => n).sort(() => Math.random() - 0.5);
+      items.forEach((i, n) => {
         const spot = i.closest('li')!;
+        const col = cells[n] % 3, row = Math.floor(cells[n] / 3);
         spot.hidden = false;
-        spot.style.removeProperty('--x');
-        spot.style.removeProperty('--y');
+        spot.style.setProperty('--x', `${(3 + col * 31 + Math.random() * 24).toFixed(1)}%`);
+        spot.style.setProperty('--y', `${(3 + row * 24 + Math.random() * 18).toFixed(1)}%`);
+        spot.style.setProperty('--r', `${Math.round(Math.random() * 56 - 28)}deg`);
         kick(spot, 'is-back');
-      }
+      });
       count.textContent = String(items.length);
       done.hidden = true;
       binRow.hidden = false;

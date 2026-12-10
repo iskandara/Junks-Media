@@ -22,8 +22,9 @@ const partners = await getCollection('partners');
         <h2 id="story-h" class="font-poster text-6xl uppercase">Story</h2>
         <div class="mt-6 max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere] [&_p+p]:mt-4">{Content && <Content />}</div>
       </div>
-      {/* Story image, framed like the footer tiles. Until one is set in the CMS, a labelled placeholder. */}
-      <figure class="story-frame">
+      {/* Story image, framed like the footer tiles. Set the image and its side (left or right) in the CMS;
+          until an image is set, a labelled placeholder. */}
+      <figure class:list={['story-frame', about?.data.storyImageSide === 'left' && 'md:order-first']}>
         {about?.data.storyImage
           ? <Image src={about.data.storyImage.src} alt={about.data.storyImage.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 90vw" class="h-full w-full object-cover" />
           : <span class="story-frame-empty">[Placeholder image]</span>}

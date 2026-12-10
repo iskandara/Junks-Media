@@ -277,4 +277,5 @@ collections:
             fields:
               - { name: src, label: Image, widget: image }
               - { name: alt, label: Alt text, widget: string }
+          - { name: storyImageSide, label: Story image side, widget: select, options: [right, left], default: right, required: false }
           - { name: body, label: Story, widget: markdown }

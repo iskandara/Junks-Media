@@ -1043,6 +1043,34 @@ html:has(.stage) {
   outline-offset: 3px;
 }
 
+/* Dashed "cut here" line with scissors above Connect with us (ConnectSection.astro). Decoration only. */
+.cut-sep {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+  color: var(--color-ink);
+}
+@media (min-width: 640px) { .cut-sep { padding-inline: 2.5rem; } }
+.cut-sep-scissors {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.cut-sep-rule {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 18px);
+}
+
 /* About story image: same outline as the footer tiles (2px ink border, rounded, hard shadow). */
 .story-frame {
   display: grid;

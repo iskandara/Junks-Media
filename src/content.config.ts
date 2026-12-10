@@ -127,6 +127,7 @@ const settings = defineCollection({
       logo: opt(image()),
       intro: opt(z.string()),
       storyImage: opt(picture(image())),
+      storyImageSide: z.enum(['left', 'right']).optional(),
     }),
 });
 
