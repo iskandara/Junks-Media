@@ -1031,7 +1031,8 @@ html:has(.stage) {
   --np-paper: #f1ede2;
   --np-ink: #171717;
   --np-rule: #171717;
-  background: var(--np-paper);
+  --np-grain: url('/textures/paper-grain.svg') 0 0 / 320px 320px, url('/textures/paper-mottle.svg') 0 0 / 640px 640px;
+  background: var(--np-grain), var(--np-paper);
   color: var(--np-ink);
   overflow-x: clip;
 }
@@ -1056,7 +1057,11 @@ html:has(.stage) {
     linear-gradient(#0000 calc(75% - 3px), rgb(0 0 0 / 0.05) calc(75% - 1px), rgb(0 0 0 / 0.11) 75%, #0000 calc(75% + 4px));
   mix-blend-mode: multiply;
 }
-.np-mast { border-bottom: 4px solid var(--np-rule); }
+.np-mast {
+  border-bottom: 4px solid var(--np-rule);
+  background-image: url('/textures/paper-grain.svg'), url('/textures/paper-mottle.svg');
+  background-size: 320px 320px, 640px 640px;
+}
 .np-masthead { letter-spacing: -0.01em; }
 .np-dateline {
   display: flex;
@@ -1188,13 +1193,11 @@ html:has(.stage) {
 /* Inside pages */
 .np-sheets {
   border-top: 6px double var(--np-rule);
-  perspective: 1800px;
 }
 .np-sheet {
   margin-inline: auto;
   max-width: 1440px;
   padding: 1.5rem 1rem 4rem;
-  background: var(--np-paper);
 }
 @media (min-width: 640px) { .np-sheet { padding-inline: 2.5rem; } }
 .np-sheet + .np-sheet { border-top: 1px solid var(--np-rule); }
@@ -1300,28 +1303,6 @@ html:has(.stage) {
 .np-buy:active { translate: 5px 5px; box-shadow: none; }
 .np a:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
 
-/* Turning to the next page as you scroll. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .np-sheet {
-      transform-origin: 0 50%;
-      animation: page-turn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-  }
-}
-@keyframes page-turn {
-  from {
-    transform: rotateY(-16deg) translateX(4%);
-    box-shadow: -30px 0 40px rgb(0 0 0 / 0.25);
-  }
-  to {
-    transform: none;
-    box-shadow: 0 0 0 rgb(0 0 0 / 0);
-  }
-}
-
 /* ---------- The unfold (scripts/newspaper.ts) ----------
    Folded state: a newspaper in the middle of a dark table (the hole is the middle quarter of the
    screen). It opens left and right first, then up and down. Leaving runs the same thing backwards. */
@@ -1331,6 +1312,7 @@ html:has(.stage) {
     linear-gradient(#171717, #171717) 50% 25% / 80% 2px no-repeat,
     repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.22) 9px 12px) 10% 88% / 38% 52% no-repeat,
     repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.22) 9px 12px) 90% 88% / 38% 52% no-repeat,
+    url('/textures/paper-grain.svg') 0 0 / 320px 320px,
     linear-gradient(135deg, #f6f2e8, #e3ddcf);
   box-shadow: 0 24px 50px rgb(0 0 0 / 0.55);
 }
@@ -1368,6 +1350,7 @@ html[data-fold] .np-cover { pointer-events: auto; }
   background:
     repeating-linear-gradient(#0000 0 9px, rgb(23 23 23 / 0.16) 9px 12px) 50% 50% / 80% 70% no-repeat,
     var(--shade),
+    url('/textures/paper-grain.svg') 0 0 / 320px 320px,
     #f1ede2;
   backface-visibility: hidden;
 }
