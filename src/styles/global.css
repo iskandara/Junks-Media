@@ -789,6 +789,155 @@ html:has(.stage) {
   font-size: var(--key);
 }
 
+/* ---------- Past shows: the junk drawer of receipts (past.astro, PastReceipt.astro) ----------
+   Reuses the menu receipt's paper, torn edge and line-by-line printing (.receipt, .receipt-line). */
+.drawer {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgb(255 255 255 / 0.07), transparent 70%),
+    #16130f;
+}
+.pile {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  column-gap: 1.75rem;
+  align-items: start;
+  justify-items: center;
+}
+.pile > li {
+  position: relative;
+  width: min(100%, 290px);
+  margin-bottom: -0.75rem; /* receipts overlap a little, like a pile */
+}
+.pile > li.is-open { z-index: 60 !important; }
+.pile .receipt-wrap {
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.55)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+.pr {
+  translate: var(--dx) var(--dy);
+  rotate: var(--tilt);
+  transition:
+    rotate 280ms var(--ease-snap),
+    translate 280ms var(--ease-snap);
+}
+.pr:not([data-open]):hover {
+  translate: var(--dx) calc(var(--dy) - 10px);
+  rotate: calc(var(--tilt) * 0.35);
+}
+.pr[data-open] {
+  rotate: 0deg;
+  translate: 0 var(--dy);
+}
+.pr-paper {
+  padding: 16px 18px calc(var(--tear) + 14px);
+  color: var(--color-ink);
+}
+.pr-head {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.pr-stripe {
+  display: block;
+  height: 8px;
+  margin: -16px -18px 14px;
+  background: var(--stripe);
+}
+.pr-title {
+  font-size: 2rem;
+  line-height: 0.95;
+  color: var(--title-ink);
+  overflow-wrap: anywhere;
+}
+/* The folded flap under the header; on hover its corner lifts a little. */
+.pr-fold {
+  display: block;
+  height: 16px;
+  margin: 12px -18px 0;
+  border-top: 1px dashed #b3ae9f;
+  background: linear-gradient(#d8d3c4, #fbfaf6 75%);
+  transform-origin: top;
+  transition:
+    height 300ms var(--ease-snap),
+    margin 300ms var(--ease-snap),
+    opacity 200ms,
+    transform 220ms var(--ease-snap);
+}
+.pr:not([data-open]):hover .pr-fold { transform: perspective(240px) rotateX(28deg); }
+.pr[data-open] .pr-fold {
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+/* Unfolding: the body grows (grid rows) while the paper swings down from the fold. */
+.pr-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 600ms var(--ease-snap);
+}
+.pr[data-open] .pr-body { grid-template-rows: 1fr; }
+.pr-inner {
+  min-height: 0;
+  overflow: hidden;
+  transform-origin: top center;
+  transform: perspective(800px) rotateX(-70deg);
+  transition: transform 600ms var(--ease-snap);
+}
+.pr[data-open] .pr-inner { transform: none; }
+.pr-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  padding-block: 0.15em;
+}
+.pr-dots {
+  flex: 1;
+  min-width: 1em;
+  translate: 0 -3px;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.45;
+}
+/* Photo as a receipt printer would print it: grey, hard contrast, through a dot screen. */
+.pr-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.6) brightness(1.05);
+  mask: radial-gradient(circle, #000 55%, transparent 62%) 0 0 / 3px 3px;
+}
+.pr-stamp {
+  border: 3px solid var(--color-junks);
+  border-radius: 4px;
+  padding: 0.15em 0.55em;
+  color: var(--color-junks);
+  font-family: var(--font-poster);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  mix-blend-mode: multiply;
+}
+.pr-go {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.pr-head:focus-visible,
+.pr-go:focus-visible,
+[data-sound]:focus-visible {
+  outline: 3px solid var(--color-junks);
+  outline-offset: 3px;
+}
+
 /* ---------- Connect with us (ConnectSection.astro) ---------- */
 .connect-word {
   display: block;

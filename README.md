@@ -53,7 +53,7 @@ Node 22.12+.
 | `src/content/` | Content files written by the CMS |
 | `src/lib/shows.ts` | Upcoming vs past (end date before today in Asia/Jakarta), sorting, grouping |
 | `src/lib/themes.ts` | Show theme presets, fonts, contrast fallback |
-| `src/components/` | Header, ShowCard, PastBanner (/past/ rows), HeroShow, PastChapter, the five show sections, ConnectSection, Montage, AboutHero |
+| `src/components/` | Header, ShowCard, PastReceipt (/past/ folded receipts), HeroShow, PastChapter, the five show sections, ConnectSection, Montage, AboutHero |
 | `src/pages/` | `/`, `/shows/`, `/shows/[slug]/`, `/past/`, `/merch/`, `/about/`, `404` |
 | `public/admin/` | Sveltia CMS loader and config |
 | `wrangler.jsonc` | Cloudflare Worker config: static assets from `dist`, 404 page, `/api/*` routing, nightly timer, KV binding |

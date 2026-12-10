@@ -1,26 +1,115 @@
 ---
+// Past shows as a junk drawer full of folded till receipts, one pile per year (newest on top).
+// Press a receipt to unfold it (one open at a time), press it again to open the show.
+// The rustle is synthesised with Web Audio on each unfold, only after a press, and can be switched off
+// (remembered in localStorage).
 import Base from '../layouts/Base.astro';
-import PastBanner from '../components/PastBanner.astro';
+import PastReceipt from '../components/PastReceipt.astro';
 import { getShows, groupByYear, showFonts } from '../lib/shows';
 const { past } = await getShows();
 const years = groupByYear(past);
+// Receipt numbers count up from the oldest show: No. 0001 is the first show Junks ever did.
+const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
 ---
 <Base title="Past shows" description="Every show Junks Media has put on, newest first." fonts={showFonts(past)}>
-  <section class="pb-14 pt-(--clear)" aria-labelledby="h">
-    <div class="mx-auto max-w-[1440px] px-4 sm:px-10">
-      <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Past shows</h1>
-      {years.length === 0 && (
-        <p class="mt-8 text-xl">Our first show is still ahead. <a href="/shows/" class="font-extrabold underline decoration-[3px]">See what is coming up</a>.</p>
+  <section class="drawer pb-24 pt-(--clear) text-white" aria-labelledby="h">
+    <div class="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-4 sm:px-10">
+      <div>
+        <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Past shows</h1>
+        {years.length > 0 && <p class="mt-3 max-w-md text-lg">Every show we put on, kept like old receipts. Press one to unfold it.</p>}
+      </div>
+      {years.length > 0 && (
+        <button type="button" class="min-h-11 border-2 border-white/80 px-4 font-mono text-[12px] font-bold uppercase tracking-[.15em]" aria-pressed="true" data-sound>
+          Sound <span data-sound-label>on</span>
+        </button>
       )}
     </div>
+    {years.length === 0 && (
+      <p class="mx-auto mt-8 max-w-[1440px] px-4 text-xl sm:px-10">Our first show is still ahead. <a href="/shows/" class="font-extrabold underline decoration-[3px]">See what is coming up</a>.</p>
+    )}
     {years.map(([year, shows]) => (
-      <section class="mt-14" aria-labelledby={`y-${year}`}>
-        <h2 id={`y-${year}`} class="mx-auto max-w-[1440px] px-4 font-poster text-5xl sm:px-10">{year}</h2>
-        {/* One show per row, edge to edge. */}
-        <ul class="mt-6 flex flex-col gap-6">
-          {shows.map((s, i) => <li><PastBanner show={s} index={i} /></li>)}
+      <section class="mx-auto mt-16 max-w-[1440px] px-4 sm:px-10" aria-labelledby={`y-${year}`}>
+        <h2 id={`y-${year}`} class="font-poster text-5xl">{year}</h2>
+        <ul class="pile mt-8">
+          {shows.map((s, i) => (
+            <li style={`z-index:${shows.length - i}`}>
+              <PastReceipt show={s} number={numberOf.get(s.id)!} seed={numberOf.get(s.id)!} />
+            </li>
+          ))}
         </ul>
       </section>
     ))}
   </section>
 </Base>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-receipt-card]')];
+  const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
+  const KEY = 'junks-sound';
+  let soundOn = localStorage.getItem(KEY) !== 'off';
+  const showSound = () => {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.querySelector('[data-sound-label]')!.textContent = soundOn ? 'on' : 'off';
+  };
+  showSound();
+  soundBtn?.addEventListener('click', () => { soundOn = !soundOn; localStorage.setItem(KEY, soundOn ? 'on' : 'off'); showSound(); });
+
+  // Paper rustle: a few short bursts of filtered noise, made on the fly (no audio file).
+  let ctx: AudioContext | undefined;
+  const rustle = () => {
+    if (!soundOn) return;
+    try {
+      ctx ??= new AudioContext();
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.08 ? 1 : 0.25);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const band = Object.assign(ctx.createBiquadFilter(), { type: 'bandpass' });
+      band.frequency.value = 3200;
+      band.Q.value = 0.8;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, now);
+      // Three crinkles as the folds open.
+      for (const [t, v] of [[0, 0.5], [0.14, 0.35], [0.3, 0.45]]) {
+        gain.gain.linearRampToValueAtTime(v, now + t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.02, now + t + 0.12);
+      }
+      gain.gain.linearRampToValueAtTime(0, now + 0.48);
+      src.connect(band).connect(gain).connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.5);
+    } catch { /* no audio: stay silent */ }
+  };
+
+  const setOpen = (card: HTMLElement, open: boolean) => {
+    card.toggleAttribute('data-open', open);
+    const btn = card.querySelector<HTMLButtonElement>('[data-pr-toggle]')!;
+    btn.setAttribute('aria-expanded', String(open));
+    card.querySelector<HTMLElement>('[data-pr-hint]')!.textContent = open ? 'Open the show page' : 'Unfold the receipt';
+    card.querySelector<HTMLElement>('.pr-body')!.inert = !open;
+    card.closest('li')!.classList.toggle('is-open', open);
+  };
+  for (const card of cards) {
+    card.querySelector('[data-pr-toggle]')!.addEventListener('click', () => {
+      if (card.hasAttribute('data-open')) { location.href = card.dataset.href!; return; }
+      for (const other of cards) if (other !== card && other.hasAttribute('data-open')) setOpen(other, false);
+      setOpen(card, true);
+      rustle();
+    });
+  }
+  // Esc or a press outside folds the open receipt.
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = cards.find((c) => c.hasAttribute('data-open'));
+    if (!open) return;
+    setOpen(open, false);
+    open.querySelector<HTMLButtonElement>('[data-pr-toggle]')!.focus();
+  });
+  addEventListener('pointerdown', (e) => {
+    for (const c of cards) if (c.hasAttribute('data-open') && !c.contains(e.target as Node)) setOpen(c, false);
+  });
+</script>
