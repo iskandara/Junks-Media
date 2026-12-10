@@ -18,12 +18,12 @@ const social = site.socials[0];
       <span class="connect-word">Connect</span>
       <span class="connect-word sm:pl-[38%]">with us</span>
     </h2>
-    <div class="mt-6 flex justify-center sm:-mt-[clamp(1.5rem,4vw,4.25rem)] sm:pr-6">
+    <div class="mt-6 flex justify-center sm:-mt-[clamp(1.5rem,4vw,4.25rem)] sm:pr-6 lg:col-start-1 lg:row-start-2">
       <button type="button" class="connect-mic-btn" aria-pressed="false" aria-label="Pause the thunder animation" data-connect-pause>
         <MicThunder class="connect-mic h-auto w-[min(24vw,130px)] text-[#2b2e83]" />
       </button>
     </div>
-    <div class="mt-6 flex flex-col items-start gap-3 sm:mt-5">
+    <div class="mt-6 flex flex-col items-center gap-3 text-center sm:mt-5 lg:col-span-2 lg:col-start-1 lg:row-start-2">
       {email ? (
         <>
           <button type="button" class="connect-btn" data-copy={email} aria-label={`Send email: copy ${email}`}>
@@ -75,6 +75,8 @@ const social = site.socials[0];
       field.remove();
     }
     if (!ok) { status!.textContent = `Could not copy. The address is ${text}`; return; }
+    copy.removeAttribute('data-copied');
+    void copy.offsetWidth; // restart the pop on every press
     copy.setAttribute('data-copied', '');
     status!.textContent = 'Email address copied';
     window.clearTimeout(timer);

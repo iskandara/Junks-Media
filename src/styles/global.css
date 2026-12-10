@@ -822,12 +822,21 @@ html:has(.stage) {
 .connect-btn:hover {
   translate: 3px 3px;
   box-shadow:
-    1px 1px 0 var(--color-ink), 2px 2px 0 var(--color-ink), 3px 3px 0 var(--color-ink),
-    4px 4px 0 var(--color-ink), 5px 5px 0 var(--color-ink);
+    1px 1px 0 var(--color-junks), 2px 2px 0 var(--color-junks), 3px 3px 0 var(--color-junks),
+    4px 4px 0 var(--color-junks), 5px 5px 0 var(--color-junks);
 }
 .connect-btn:active {
   translate: 7px 7px;
-  box-shadow: 1px 1px 0 var(--color-ink);
+  box-shadow: 1px 1px 0 var(--color-junks);
+}
+/* Press: a quick squash and bounce as the address is copied. */
+.connect-btn[data-copied] {
+  animation: copy-pop 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes copy-pop {
+  0% { scale: 0.92; rotate: -2deg; }
+  45% { scale: 1.06; rotate: 1.5deg; }
+  100% { scale: 1; rotate: 0deg; }
 }
 .connect-btn:focus-visible,
 .connect-mic-btn:focus-visible {
