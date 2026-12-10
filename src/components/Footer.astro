@@ -7,7 +7,7 @@
 //   Links    Upcoming events, Past events, About, Merch (centre of the dial), four socials (new tab).
 //   Email    hover or focus shows the address, pressing copies it (scripts/copy-email.ts).
 //   Jacks    MIC and LINE IN: press to plug a cable in (with a click), press again to pull it out.
-//   REC and the speaker grille are decoration (REC lights up while audio plays).
+//   REC toggles its lamp (red when pressed, grey when pressed again). The speaker grille is decoration.
 // Everything works by keyboard, and nothing moves on its own: the dial text turns with scrolling only,
 // and not at all with reduced motion.
 import Montage from './Montage.astro';
@@ -119,7 +119,7 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
             <span class="fader-thumb" data-thumb></span>
           </div>
         </div>
-        <span class="d-rec round-wrap" aria-hidden="true"><span class="round rec"><span class="rec-lamp"></span>REC</span></span>
+        <span class="d-rec round-wrap"><button type="button" class="round rec" aria-pressed="false" data-rec><span class="rec-lamp" aria-hidden="true"></span>REC</button></span>
         <span class="d-play round-wrap">
           <button type="button" class="round" data-play aria-disabled={site.footerAudio ? undefined : 'true'}
             aria-label={site.footerAudio ? undefined : 'Play (audio coming soon)'} title={site.footerAudio ? undefined : 'Audio coming soon'}>
@@ -300,7 +300,11 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
       setStop(next, true, next !== last && step % 3 === 0);
     }, 1400);
 
-    // Audio: PLAY toggles, the knob sets the volume, REC and the speaker light up while it plays.
+    // REC: press for a red lamp, press again for grey.
+    const rec = device.querySelector<HTMLButtonElement>('[data-rec]')!;
+    rec.addEventListener('click', () => rec.setAttribute('aria-pressed', String(rec.getAttribute('aria-pressed') !== 'true')));
+
+    // Audio: PLAY toggles, the knob sets the volume, the speaker lights up while it plays.
     const audio = document.querySelector<HTMLAudioElement>('[data-audio]');
     const play = device.querySelector<HTMLButtonElement>('[data-play]')!;
     const playLabel = play.querySelector<HTMLElement>('[data-play-label]')!;

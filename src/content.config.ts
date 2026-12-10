@@ -126,6 +126,7 @@ const settings = defineCollection({
       heroPoster: opt(picture(image())),
       logo: opt(image()),
       intro: opt(z.string()),
+      storyImage: opt(picture(image())),
     }),
 });
 

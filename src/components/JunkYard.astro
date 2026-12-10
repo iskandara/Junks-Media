@@ -209,8 +209,22 @@ const iconPath = (k: Kind) =>
       let dragging = false;
       let over: HTMLButtonElement | null = null;
       let skipClick = false;
-      const binAt = (x: number, y: number) =>
-        bins.find((b) => { const r = b.getBoundingClientRect(); return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8; }) ?? null;
+      // Which bin is it over? The pointer inside a bin wins. Otherwise the bin the sprite covers most,
+      // so a piece grabbed by its edge and laid over a bin still goes in.
+      const binAt = (x: number, y: number) => {
+        const hit = bins.find((b) => { const r = b.getBoundingClientRect(); return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12; });
+        if (hit) return hit;
+        const a = item.getBoundingClientRect();
+        let best: HTMLButtonElement | null = null, most = 0;
+        for (const b of bins) {
+          const r = b.getBoundingClientRect();
+          const w = Math.min(a.right, r.right) - Math.max(a.left, r.left);
+          const h = Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top);
+          const share = w > 0 && h > 0 ? (w * h) / (r.width * r.height) : 0;
+          if (share > most) { most = share; best = b; }
+        }
+        return most >= 0.25 ? best : null;
+      };
       item.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         start = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -234,9 +248,11 @@ const iconPath = (k: Kind) =>
         if (!dragging) return;
         dragging = false;
         skipClick = true;
+        setTimeout(() => (skipClick = false), 400);
         item.removeAttribute('data-drag');
         dock.toggleAttribute('data-holding', Boolean(held));
         over?.removeAttribute('data-over');
+        if (e.type === 'pointerup') { const b = binAt(e.clientX, e.clientY); if (b !== over) { over?.removeAttribute('data-over'); over = b; } }
         if (over && e.type === 'pointerup') { const b = over; over = null; return drop(item, b, offset); }
         over = null;
         // Dropped somewhere else: it stays where it was let go, inside the page.

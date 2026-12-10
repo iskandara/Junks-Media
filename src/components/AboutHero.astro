@@ -20,7 +20,7 @@ const { videoUrl, poster, tagline } = Astro.props;
   {(poster || videoUrl) && <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink/45"></div>}
   <div class="flex flex-col items-center gap-6 px-4 pb-20 pt-(--clear) text-center">
     <Logo sticker class="w-[min(80vw,340px)]" />
-    <h1 id="about-h" class="font-poster text-[clamp(3rem,8vw,5.5rem)] uppercase leading-none">About Junks</h1>
+    <h1 id="about-h" class="font-poster text-[clamp(3rem,8vw,5.5rem)] uppercase leading-none">About Us</h1>
     {tagline && <p class="text-2xl font-extrabold">{tagline}.</p>}
   </div>
 </section>

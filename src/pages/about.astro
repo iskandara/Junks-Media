@@ -17,8 +17,18 @@ const partners = await getCollection('partners');
   <AboutHero videoUrl={about?.data.heroVideoUrl} poster={about?.data.heroPoster} tagline={about?.data.intro || site.tagline} />
 
   <section class="mx-auto max-w-[1440px] px-4 py-20 sm:px-10" aria-labelledby="story-h">
-    <h2 id="story-h" class="font-poster text-6xl uppercase">Our story</h2>
-    <div class="mt-6 max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere] [&_p+p]:mt-4">{Content && <Content />}</div>
+    <div class="grid items-start gap-10 md:grid-cols-2 md:gap-16">
+      <div>
+        <h2 id="story-h" class="font-poster text-6xl uppercase">Story</h2>
+        <div class="mt-6 max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere] [&_p+p]:mt-4">{Content && <Content />}</div>
+      </div>
+      {/* Story image, framed like the footer tiles. Until one is set in the CMS, a labelled placeholder. */}
+      <figure class="story-frame">
+        {about?.data.storyImage
+          ? <Image src={about.data.storyImage.src} alt={about.data.storyImage.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 45vw, 90vw" class="h-full w-full object-cover" />
+          : <span class="story-frame-empty">[Placeholder image]</span>}
+      </figure>
+    </div>
   </section>
 
   {team.length > 0 && (
