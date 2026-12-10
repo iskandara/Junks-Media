@@ -1,35 +1,41 @@
 ---
-// The Junks Radio mic with its three thunder bolts (redrawn from the Junks Radio logo).
-// Drawn in currentColor. Each copy gets its own mask id, so several on one page never clash
-// (a shared id breaks when the first copy is hidden). Bolts carry data-bolt="1|2|3" for CSS.
+// The Junks Radio mic with its three thunder bolts, redrawn as clean vector shapes from the owner's
+// original artwork (10 Dec 2026): slab head with the ring at the top left, three grooves each side,
+// dish base and foot, and three straight-edged bolts. Drawn in currentColor. Each copy gets its own
+// mask id, so several on one page never clash (a shared id breaks when the first copy is hidden).
+// Bolts carry data-bolt="1|2|3" for the CSS animations.
 interface Props { class?: string; }
 const { class: className } = Astro.props;
 const id = `mic-cut-${Math.random().toString(36).slice(2, 8)}`;
 ---
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 520 900" class={className} aria-hidden="true" focusable="false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 40 694 1218" class={className} aria-hidden="true" focusable="false">
   <defs>
-    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="950">
-      <path fill="#fff" d="M196 280H452Q462 280 463 290L478 790Q478 800 468 800H96Q86 800 86 790L104 430Q105 420 115 420H190Z"/>
+    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="900" height="1300">
+      <g fill="#fff">
+        <path d="M200 376H664Q673 376 674 385L695 640Q696 652 684 652H202Q190 652 190 640Z"/>
+        <path d="M190 717H694Q704 717 704 727V777Q704 787 694 787H189Q179 787 179 777V727Q179 717 190 717Z"/>
+        <path d="M178 858H703Q713 858 713 868V915Q713 925 703 925H176Q166 925 166 915V868Q166 858 178 858Z"/>
+        <path d="M172 988H712Q720 988 721 997L726 1084Q726 1093 717 1093H164Q155 1093 155 1084L163 997Q164 988 172 988Z"/>
+        <rect x="320" y="640" width="260" height="360"/>
+      </g>
       <g fill="#000">
-        <circle cx="112" cy="335" r="94"/>
-        <rect x="50" y="474" width="178" height="42" rx="21"/>
-        <rect x="50" y="582" width="178" height="42" rx="21"/>
-        <rect x="50" y="680" width="178" height="42" rx="21"/>
-        <rect x="362" y="474" width="178" height="42" rx="21"/>
-        <rect x="362" y="582" width="178" height="42" rx="21"/>
-        <rect x="362" y="680" width="178" height="42" rx="21"/>
+        <circle cx="197" cy="452" r="127"/>
+        <rect x="100" y="653" width="243" height="63" rx="31.5"/>
+        <rect x="557" y="653" width="243" height="63" rx="31.5"/>
+        <rect x="100" y="788" width="243" height="69" rx="34.5"/>
+        <rect x="557" y="788" width="243" height="69" rx="34.5"/>
+        <rect x="100" y="926" width="243" height="61" rx="30.5"/>
+        <rect x="557" y="926" width="243" height="61" rx="30.5"/>
       </g>
     </mask>
   </defs>
   <g fill="currentColor">
-    <rect x="0" y="260" width="600" height="560" mask={`url(#${id})`}/>
-    <circle cx="112" cy="335" r="45" fill="none" stroke="currentColor" stroke-width="38"/>
-    <path d="M58 818H518Q528 818 521 826L492 858Q488 862 480 862H96Q88 862 84 858L55 826Q48 818 58 818Z"/>
-    <path fill-rule="evenodd" d="M166 862H408V898Q408 912 394 912H180Q166 912 166 898ZM192 872V896H382V872Z"/>
-    <g fill="none" stroke="currentColor" stroke-width="13" stroke-linejoin="miter" stroke-miterlimit="8">
-      <polyline data-bolt="1" points="120,92 174,160 150,154 210,228"/>
-      <polyline data-bolt="2" points="316,40 290,128 320,120 264,242"/>
-      <polyline data-bolt="3" points="430,94 386,160 412,152 340,228"/>
-    </g>
+    <rect x="100" y="360" width="700" height="740" mask={`url(#${id})`}/>
+    <path fill-rule="evenodd" d="M197 355a97 97 0 1 0 0.01 0ZM197 382a70 70 0 1 1-0.01 0ZM197 391a61 61 0 1 0 0.01 0ZM197 418a34 34 0 1 1-0.01 0Z"/>
+    <path d="M126 1113H756Q762 1113 766 1118L771 1126Q773 1130 770 1134L724 1183Q721 1187 715 1187H168Q162 1187 159 1183L111 1134Q108 1130 110 1126L116 1118Q120 1113 126 1113Z"/>
+    <path fill-rule="evenodd" d="M260 1180H622V1232Q622 1248 606 1248H276Q260 1248 260 1232ZM301 1189V1210Q301 1216 307 1216H575Q581 1216 581 1210V1189Z"/>
+    <path data-bolt="1" d="M225 127L271 203L291 172L335 300L285 227L263 258L221 141Z"/>
+    <path data-bolt="2" d="M467 47L475 59L444 156L493 150L468 200L407 327L415 282L436 206L425 197L380 215L388 192L457 57Z"/>
+    <path data-bolt="3" d="M622 131L629 141L591 267L565 225L518 306L513 294L562 165L577 202L611 141Z"/>
   </g>
 </svg>
