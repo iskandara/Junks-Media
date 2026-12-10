@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import AboutHero from '../components/AboutHero.astro';
 import ConnectSection from '../components/ConnectSection.astro';
+import JunkYard from '../components/JunkYard.astro';
 import { getAbout, getSite } from '../lib/site';
 const site = await getSite();
 const about = await getAbout();
@@ -12,6 +13,7 @@ const team = await getCollection('team');
 const partners = await getCollection('partners');
 ---
 <Base title="About" description={site.tagline ? `${site.tagline}. The story of Junks Media.` : undefined}>
+  <div class="relative">
   <AboutHero videoUrl={about?.data.heroVideoUrl} poster={about?.data.heroPoster} tagline={about?.data.intro || site.tagline} />
 
   <section class="mx-auto max-w-[1440px] px-4 py-20 sm:px-10" aria-labelledby="story-h">
@@ -49,4 +51,6 @@ const partners = await getCollection('partners');
   )}
 
   <ConnectSection />
+  <JunkYard />
+  </div>
 </Base>

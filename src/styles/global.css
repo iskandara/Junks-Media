@@ -1025,6 +1025,147 @@ html:has(.stage) {
   outline-offset: 3px;
 }
 
+/* ---------- About page junk game (JunkYard.astro) ---------- */
+.junk-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.junk-spot {
+  position: absolute;
+  left: min(var(--x), calc(100% - 104px));
+  top: min(var(--y), calc(100% - 104px));
+}
+.junk {
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  rotate: var(--r);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.25));
+  transition: rotate 200ms var(--ease-snap), filter 200ms var(--ease-snap);
+}
+@media (min-width: 768px) { .junk { width: 96px; height: 96px; } }
+.junk img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+.junk:hover { rotate: calc(var(--r) * -0.5); }
+.junk[data-drag] {
+  cursor: grabbing;
+  z-index: 70;
+  rotate: 0deg;
+  filter: drop-shadow(0 14px 6px rgb(0 0 0 / 0.3));
+}
+.junk-spot:has([data-drag]) { z-index: 70; }
+.junk[data-held] {
+  rotate: 0deg;
+  outline: 3px dashed var(--color-junks);
+  outline-offset: 4px;
+  animation: junk-held 900ms ease-in-out infinite;
+}
+.junk:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 4px; }
+.junk.is-wrong { animation: junk-no 380ms ease-in-out; }
+.junk-spot.is-back .junk { animation: junk-back 500ms var(--ease-snap) calc(var(--i) * 40ms) both; }
+@keyframes junk-held {
+  50% { translate: 0 -6px; }
+}
+@keyframes junk-no {
+  20%, 60% { translate: -6px 0; }
+  40%, 80% { translate: 6px 0; }
+}
+@keyframes junk-back {
+  from { translate: 0 -60px; opacity: 0; }
+}
+
+.bin-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  border: 3px solid var(--color-ink);
+  background: #fbfaf6;
+  padding: 0.5rem 0.75rem 0.6rem;
+  color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
+  transition: translate 300ms var(--ease-snap), opacity 300ms;
+}
+.bin-dock[data-away]:not([data-holding]) {
+  translate: 0 calc(100% + 2rem);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .bin-dock { left: 50%; right: auto; bottom: 0.75rem; translate: -50% 0; padding: 0.35rem 0.5rem 0.4rem; box-shadow: 4px 4px 0 var(--color-ink); }
+  .bin { min-width: 56px; min-height: 44px; }
+  .bin svg { width: 34px; height: 38px; }
+  .bin-label { font-size: 10px; }
+  .bin-dock[data-away]:not([data-holding]) { translate: -50% calc(100% + 2rem); }
+}
+.bin-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.bin-count {
+  min-width: 2ch;
+  background: var(--color-ink);
+  padding: 0 0.35em;
+  color: #fff;
+  text-align: center;
+}
+.bin-row { display: flex; gap: 0.5rem; margin-top: 0.35rem; }
+.bin {
+  display: flex;
+  min-width: 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem 0.3rem;
+  border-radius: 4px;
+}
+.bin svg { width: 48px; height: 54px; overflow: visible; }
+@media (min-width: 768px) { .bin svg { width: 56px; height: 63px; } }
+.bin-label { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.bin-lid { transform-box: fill-box; transform-origin: 0 100%; transition: rotate 200ms var(--ease-snap); }
+.bin:hover .bin-lid,
+.bin[data-over] .bin-lid,
+[data-holding] .bin .bin-lid { rotate: -18deg; }
+.bin[data-over] { background: rgb(0 0 0 / 0.08); }
+.bin:focus-visible,
+.bin-reset:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 2px; }
+.bin.is-fed svg { animation: bin-gulp 360ms var(--ease-snap); }
+.bin.is-wrong svg { animation: junk-no 380ms ease-in-out; }
+@keyframes bin-gulp {
+  40% { scale: 1.12 0.9; }
+}
+.bin-done { max-width: 15rem; margin-top: 0.35rem; font-size: 14px; }
+.bin-reset {
+  margin-top: 0.4rem;
+  min-height: 44px;
+  border: 3px solid var(--color-ink);
+  background: var(--color-junks);
+  padding: 0 1rem;
+  color: #fff;
+  font-family: var(--font-poster);
+  font-size: 1.15rem;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.bin-reset:active { translate: 4px 4px; box-shadow: none; }
+
 /* ---------- Connect with us (ConnectSection.astro) ---------- */
 .connect-word {
   display: block;

@@ -1,0 +1,246 @@
+---
+// About page game (owner's request, 10 Dec 2026): pixel junk scattered over the whole page and three
+// bins docked at the bottom of the screen. Drag each piece into the right bin, or press it and then
+// press a bin (works with touch and keyboard too). A wrong bin sends the piece back. When the page is
+// clean, "Throw it all back" scatters everything again. Sit this inside a position:relative wrapper;
+// the junk layer covers that wrapper. Sprites: src/assets/junk/ (owner's own 32px pixel art).
+import watermelonRind from '../assets/junk/watermelon-rind.png';
+import appleCore from '../assets/junk/apple-core.png';
+import bananaPeel from '../assets/junk/banana-peel.png';
+import battery from '../assets/junk/battery.png';
+import brokenMirror from '../assets/junk/broken-mirror.png';
+import cable from '../assets/junk/cable.png';
+import crushedPacket from '../assets/junk/crushed-packet.png';
+import eggshell from '../assets/junk/eggshell.png';
+import fishBone from '../assets/junk/fish-bone.png';
+import lightBulb from '../assets/junk/light-bulb.png';
+import cardboard from '../assets/junk/cardboard.png';
+import plasticBottle from '../assets/junk/plastic-bottle.png';
+
+type Kind = 'organic' | 'recycle' | 'hazard';
+// Where each piece lands: x and y as a share of the page wrapper, plus a tilt. Kept clear of the
+// logo, headings and the Send email button.
+const junk: { name: string; img: ImageMetadata; kind: Kind; x: number; y: number; r: number }[] = [
+  { name: 'Watermelon rind', img: watermelonRind, kind: 'organic', x: 8, y: 9, r: -12 },
+  { name: 'Apple core', img: appleCore, kind: 'organic', x: 83, y: 13, r: 18 },
+  { name: 'Banana peel', img: bananaPeel, kind: 'organic', x: 17, y: 35, r: 8 },
+  { name: 'Battery', img: battery, kind: 'hazard', x: 76, y: 33, r: -22 },
+  { name: 'Broken mirror', img: brokenMirror, kind: 'hazard', x: 63, y: 50, r: 10 },
+  { name: 'Cable', img: cable, kind: 'hazard', x: 87, y: 56, r: -6 },
+  { name: 'Crushed packet', img: crushedPacket, kind: 'recycle', x: 51, y: 61, r: 24 },
+  { name: 'Eggshell', img: eggshell, kind: 'organic', x: 31, y: 64, r: -4 },
+  { name: 'Fish bone', img: fishBone, kind: 'organic', x: 7, y: 73, r: 14 },
+  { name: 'Light bulb', img: lightBulb, kind: 'hazard', x: 71, y: 75, r: -16 },
+  { name: 'Cardboard', img: cardboard, kind: 'recycle', x: 89, y: 89, r: 6 },
+  { name: 'Plastic bottle', img: plasticBottle, kind: 'recycle', x: 46, y: 94, r: -28 },
+];
+
+// Pixel bins on a 16 x 18 grid. The icon is 6 x 6 white pixels in the middle of the body.
+const icons: Record<Kind, string[]> = {
+  organic: ['....##', '..####', '.#####', '#####.', '####..', '#.....'],
+  recycle: ['..##..', '..##..', '.####.', '.####.', '.####.', '.####.'],
+  hazard: ['...##.', '..##..', '.####.', '..##..', '.##...', '##....'],
+};
+const bins: { kind: Kind; label: string; body: string; dark: string }[] = [
+  { kind: 'organic', label: 'Organic', body: '#2f8a3e', dark: '#1b5226' },
+  { kind: 'recycle', label: 'Recycle', body: '#2b2e83', dark: '#16184d' },
+  { kind: 'hazard', label: 'Hazard', body: '#cf3239', dark: '#7f1a1f' },
+];
+const px = (x: number, y: number, w = 1, h = 1) => `M${x} ${y}h${w}v${h}h${-w}z`;
+const lid = [px(6, 0, 4), px(6, 1), px(9, 1), px(2, 2, 12), px(1, 3, 14)].join('');
+const bodyFill = px(3, 5, 10, 12);
+const bodyEdge = [px(2, 4, 12), px(2, 5, 1, 12), px(13, 5, 1, 12), px(3, 17, 10)].join('');
+const iconPath = (k: Kind) =>
+  icons[k].flatMap((row, y) => [...row].map((c, x) => (c === '#' ? px(5 + x, 8 + y) : ''))).join('');
+---
+<div class="junkyard" data-junkyard>
+  <ul class="junk-layer" aria-label="Junk on the page">
+    {junk.map((j, i) => (
+      <li class="junk-spot" style={`--x:${j.x}%;--y:${j.y}%;--r:${j.r}deg;--i:${i}`} data-x={j.x} data-y={j.y}>
+        <button type="button" class="junk" data-junk data-kind={j.kind} data-name={j.name} aria-label={j.name} aria-pressed="false">
+          <img src={j.img.src} width="32" height="32" alt="" draggable="false" />
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <section class="bin-dock" data-dock aria-labelledby="bins-h">
+    <h2 id="bins-h" class="bin-title">Clean up <span class="bin-count" data-count>{junk.length}</span><span class="sr-only"> pieces of junk left</span></h2>
+    <p class="sr-only" id="bins-help">Drag each piece of junk into the right bin, or press a piece and then press a bin.</p>
+    <ul class="bin-row" data-bins>
+      {bins.map((b) => (
+        <li>
+          <button type="button" class="bin" data-bin data-kind={b.kind} aria-describedby="bins-help">
+            <svg viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">
+              <g class="bin-lid"><path d={lid} fill={b.dark} /></g>
+              <path d={bodyEdge} fill={b.dark} />
+              <path d={bodyFill} fill={b.body} />
+              <path d={iconPath(b.kind)} fill="#fff" />
+            </svg>
+            <span class="bin-label">{b.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <div class="bin-done" data-done hidden>
+      <p class="font-bold">Spotless. What they throw away, we keep.</p>
+      <button type="button" class="bin-reset" data-reset>Throw it all back</button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-status></p>
+  </section>
+</div>
+
+<script>
+  for (const yard of document.querySelectorAll<HTMLElement>('[data-junkyard]')) {
+    const layer = yard.querySelector<HTMLElement>('.junk-layer')!;
+    const dock = yard.querySelector<HTMLElement>('[data-dock]')!;
+    const items = [...yard.querySelectorAll<HTMLButtonElement>('[data-junk]')];
+    const bins = [...yard.querySelectorAll<HTMLButtonElement>('[data-bin]')];
+    const count = yard.querySelector<HTMLElement>('[data-count]')!;
+    const status = yard.querySelector<HTMLElement>('[data-status]')!;
+    const done = yard.querySelector<HTMLElement>('[data-done]')!;
+    const binRow = yard.querySelector<HTMLElement>('[data-bins]')!;
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const label = (k: string) => bins.find((b) => b.dataset.kind === k)!.querySelector('.bin-label')!.textContent;
+    const left = () => items.filter((i) => !i.closest('li')!.hidden);
+    let held: HTMLButtonElement | null = null;
+
+    const say = (text: string) => { status.textContent = ''; requestAnimationFrame(() => (status.textContent = text)); };
+    const hold = (item: HTMLButtonElement | null) => {
+      if (held) { held.setAttribute('aria-pressed', 'false'); held.removeAttribute('data-held'); }
+      held = item;
+      dock.toggleAttribute('data-holding', Boolean(item));
+      if (item) {
+        item.setAttribute('aria-pressed', 'true');
+        item.setAttribute('data-held', '');
+        say(`Picked up the ${item.dataset.name!.toLowerCase()}. Choose a bin.`);
+      }
+    };
+
+    const kick = (el: Element, cls: string) => {
+      el.classList.remove(cls);
+      void (el as HTMLElement).offsetWidth;
+      el.classList.add(cls);
+    };
+
+    // Into the right bin: fly to it, shrink, gone. Wrong bin: shake the bin, send the piece back.
+    const drop = (item: HTMLButtonElement, bin: HTMLButtonElement, dragOffset = { x: 0, y: 0 }, refocus = false) => {
+      const spot = item.closest('li')!;
+      if (item.dataset.kind === bin.dataset.kind) {
+        const a = item.getBoundingClientRect();
+        const b = bin.querySelector('svg')!.getBoundingClientRect();
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2) + dragOffset.x;
+        const dy = b.top + b.height / 3 - (a.top + a.height / 2) + dragOffset.y;
+        const finish = () => {
+          spot.hidden = true;
+          item.style.transform = '';
+          kick(bin, 'is-fed');
+          const n = left().length;
+          count.textContent = String(n);
+          say(n ? `${item.dataset.name} in the ${label(bin.dataset.kind!)} bin. ${n} left.` : 'Spotless. What they throw away, we keep.');
+          if (!n) { binRow.hidden = true; done.hidden = false; yard.querySelector<HTMLButtonElement>('[data-reset]')!.focus(); }
+          else if (refocus) left()[0]?.focus({ preventScroll: true });
+        };
+        if (held === item) hold(null);
+        if (reduced()) return finish();
+        item.animate(
+          [{ transform: `translate(${dragOffset.x}px, ${dragOffset.y}px) scale(1.15)` }, { transform: `translate(${dx}px, ${dy}px) scale(.25)`, opacity: 0.2 }],
+          { duration: 320, easing: 'cubic-bezier(.5,0,.75,0)' },
+        ).finished.then(finish);
+      } else {
+        kick(bin, 'is-wrong');
+        say(`The ${item.dataset.name!.toLowerCase()} does not go in ${label(bin.dataset.kind!)}. Try another bin.`);
+        if (!reduced() && (dragOffset.x || dragOffset.y)) {
+          item.animate([{ transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1.2)' });
+        }
+        item.style.transform = '';
+        kick(item, 'is-wrong');
+      }
+    };
+
+    // Dragging (mouse, pen, finger). A press that hardly moves counts as a click: pick up / put down.
+    for (const item of items) {
+      let start: { x: number; y: number; id: number } | null = null;
+      let dragging = false;
+      let over: HTMLButtonElement | null = null;
+      let skipClick = false;
+      const binAt = (x: number, y: number) =>
+        bins.find((b) => { const r = b.getBoundingClientRect(); return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8; }) ?? null;
+      item.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        dragging = false;
+        item.setPointerCapture(e.pointerId);
+      });
+      item.addEventListener('pointermove', (e) => {
+        if (!start || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        if (!dragging && Math.hypot(dx, dy) < 6) return;
+        if (!dragging) { dragging = true; item.setAttribute('data-drag', ''); dock.setAttribute('data-holding', ''); }
+        item.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`;
+        const b = binAt(e.clientX, e.clientY);
+        if (b !== over) { over?.removeAttribute('data-over'); b?.setAttribute('data-over', ''); over = b; }
+      });
+      const end = (e: PointerEvent) => {
+        if (!start || e.pointerId !== start.id) return;
+        const offset = { x: e.clientX - start.x, y: e.clientY - start.y };
+        start = null;
+        if (!dragging) return;
+        dragging = false;
+        skipClick = true;
+        item.removeAttribute('data-drag');
+        dock.toggleAttribute('data-holding', Boolean(held));
+        over?.removeAttribute('data-over');
+        if (over && e.type === 'pointerup') { const b = over; over = null; return drop(item, b, offset); }
+        over = null;
+        // Dropped somewhere else: it stays where it was let go, inside the page.
+        const spot = item.closest('li')!;
+        const box = layer.getBoundingClientRect();
+        const r = spot.getBoundingClientRect();
+        const x = Math.min(Math.max(r.left + offset.x - box.left, 0), box.width - r.width);
+        const y = Math.min(Math.max(r.top + offset.y - box.top, 0), box.height - r.height);
+        spot.style.setProperty('--x', `${(x / box.width) * 100}%`);
+        spot.style.setProperty('--y', `${(y / box.height) * 100}%`);
+        item.style.transform = '';
+      };
+      item.addEventListener('pointerup', end);
+      item.addEventListener('pointercancel', end);
+      item.addEventListener('click', () => {
+        if (skipClick) { skipClick = false; return; }
+        hold(held === item ? null : item);
+      });
+    }
+
+    for (const bin of bins) {
+      bin.addEventListener('click', () => {
+        if (held) drop(held, bin, undefined, true);
+        else say('Pick up a piece of junk first, then choose a bin.');
+      });
+    }
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && held) { const h = held; hold(null); h.focus(); say('Put it down.'); }
+    });
+
+    yard.querySelector('[data-reset]')!.addEventListener('click', () => {
+      for (const i of items) {
+        const spot = i.closest('li')!;
+        spot.hidden = false;
+        spot.style.removeProperty('--x');
+        spot.style.removeProperty('--y');
+        kick(spot, 'is-back');
+      }
+      count.textContent = String(items.length);
+      done.hidden = true;
+      binRow.hidden = false;
+      items[0].focus({ preventScroll: true });
+      say(`All ${items.length} pieces are back on the page.`);
+    });
+
+    // The dock steps aside for the footer, unless a piece is in hand.
+    const footer = document.querySelector('footer');
+    if (footer) {
+      new IntersectionObserver(([e]) => dock.toggleAttribute('data-away', e.isIntersecting)).observe(footer);
+    }
+  }
+</script>
