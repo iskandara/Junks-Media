@@ -1,0 +1,50 @@
+---
+// One past show on /past/: a full-width themed band, one per row. Bigger than a ShowCard, smaller than
+// the home page's full-screen posters (PastChapter). Text on one side, the photo (or the show's motif)
+// on the other; the sides alternate down the page. The whole band links to the show.
+import { Image } from 'astro:assets';
+import Motif from './Motif.astro';
+import { fitStyle, themeStyle } from '../lib/themes';
+import { formatDates, posterDate, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
+interface Props { show: Show; index: number }
+const { show, index } = Astro.props;
+const t = showTheme(show);
+const venue = await showVenue(show);
+const flip = index % 2 === 1;
+const photo = show.data.heroImage;
+// No photo and no motif: the side shows the show's date, set big like a poster.
+const [dd, mm, yyyy] = posterDate(show.data.startDate).split('.');
+---
+<a
+  href={showUrl(show)}
+  class="themed group relative block overflow-clip border-y-4 border-ink no-underline"
+  style={themeStyle(t)}
+>
+  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -top-24 size-[520px] rounded-full opacity-25 md:opacity-50 ${flip ? '-left-24' : '-right-24'}`}></div>}
+  <div class={`relative mx-auto grid min-h-[clamp(22rem,58svh,36rem)] max-w-[1440px] items-center gap-8 px-4 py-10 sm:px-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-12 md:py-14 ${flip ? 'md:[direction:rtl]' : ''}`}>
+    <div class="fit-box flex min-w-0 flex-col items-start gap-4 [direction:ltr]">
+      <p class="text-base font-extrabold tracking-wide">{formatDates(show)} · {show.data.city}</p>
+      <h3 class="fit-title headline uppercase [--min:2.25rem] [--size:clamp(3rem,7vw,6rem)]" style={fitStyle(show.data.title)}>{show.data.title}</h3>
+      {show.data.subtitle && <p class="paper max-w-full px-3 py-1 font-poster text-[clamp(1.25rem,2.4vw,1.75rem)] uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
+      {venue && <p class="text-lg">{venue.data.name}</p>}
+      <span class="mt-2 py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 group-hover:no-underline">Photos and details</span>
+    </div>
+    <div class="relative grid min-w-0 place-items-center [direction:ltr]">
+      {photo ? (
+        <Image src={photo.src} alt={photo.alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 46vw, 92vw"
+          class="aspect-[3/2] w-full border-[3px] border-current object-cover shadow-[8px_8px_0_#141414] transition-[rotate] duration-200 ease-snap group-hover:rotate-0"
+          style={`rotate:${flip ? 1.5 : -1.5}deg`} />
+      ) : t.motif === 'none' ? (
+        <p aria-hidden="true" class="headline text-center leading-[0.85]">
+          <span class="block text-[clamp(5rem,15vw,13rem)]">{dd}.{mm}</span>
+          <span class="block text-[clamp(2rem,5vw,4.5rem)] opacity-80">{yyyy}</span>
+        </p>
+      ) : (
+        <Motif motif={t.motif} class="pointer-events-none size-[clamp(9rem,26vw,22rem)] opacity-90 transition-[rotate] duration-300 ease-snap group-hover:rotate-6" style="color:var(--ink)" />
+      )}
+      {show.data.soldOut && (
+        <p style="transform:rotate(-12deg)" class="paper absolute bottom-[6%] right-[6%] border-4 border-ink px-4 py-1 font-poster text-[clamp(1.75rem,3.5vw,3rem)] leading-none">SOLD OUT</p>
+      )}
+    </div>
+  </div>
+</a>
