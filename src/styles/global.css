@@ -528,10 +528,15 @@ html:has(.stage) {
 .d-pads .pad { width: 100%; padding: 0.3em 0.8em; }
 .d-email .copy-address { font-size: 0.78em; letter-spacing: 0; }
 .d-email[data-copied] { animation: copy-pop 420ms cubic-bezier(0.3, 1.5, 0.5, 1); }
-/* MIC and LINE IN: input jacks like on a small mixer. */
-.jack-tile { grid-template-rows: 1fr auto; gap: 0.2em; padding: 10% 10% 7%; }
-.jack { width: 100%; height: 100%; min-height: 0; }
-.jack-label { font-size: calc(var(--label) * 0.85); font-weight: 800; letter-spacing: 0.08em; }
+/* MIC and LINE IN jacks: outline like the other icons. Pressing plugs a cable in (the plug slides
+   up from below and the socket hides behind it); pressing again pulls it out. */
+.jack { width: 64%; height: 64%; overflow: visible; stroke-linecap: round; }
+.jack-plug,
+.jack-socket { transition: opacity 160ms, translate 260ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.jack-plug { opacity: 0; translate: 0 14px; }
+.jack-tile[aria-pressed='true'] .jack-plug { opacity: 1; translate: 0 0; }
+.jack-tile[aria-pressed='true'] .jack-socket { opacity: 0; }
+.jack-tile:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
 .d-dial { grid-area: dial; }
 
 .device .tile {

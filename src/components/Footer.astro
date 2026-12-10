@@ -6,7 +6,8 @@
 //   Mic pad  each press adds a thunder bolt above the mic, the fourth press clears them.
 //   Links    Upcoming events, Past events, About, Merch (centre of the dial), four socials (new tab).
 //   Email    hover or focus shows the address, pressing copies it (scripts/copy-email.ts).
-//   MIC and LINE input jacks, REC and the speaker grille are decoration (REC lights up while audio plays).
+//   Jacks    MIC and LINE IN: press to plug a cable in (with a click), press again to pull it out.
+//   REC and the speaker grille are decoration (REC lights up while audio plays).
 // Everything works by keyboard, and nothing moves on its own: the dial text turns with scrolling only,
 // and not at all with reduced motion.
 import Montage from './Montage.astro';
@@ -57,28 +58,37 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
   <div class="device-frame px-2 pb-3 pt-8 sm:px-3">
     <div class="device" data-device style={`--scr-bg:${palettes[0].bg};--scr-fg:${palettes[0].fg}`}>
       <div class="device-grid">
-        <span class="tile d-pin jack-tile" aria-hidden="true">
-          <svg viewBox="0 0 48 48" class="jack">
-            <circle cx="24" cy="24" r="21" fill="#1c1c1c"/>
-            <circle cx="24" cy="24" r="16.5" fill="#2e2e2e" stroke="#6b6b6b" stroke-width="1.2"/>
-            <rect x="21.5" y="3.5" width="5" height="4" rx="1" fill="#c9c9c9"/>
-            <circle cx="17.5" cy="20" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
-            <circle cx="30.5" cy="20" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
-            <circle cx="24" cy="30.5" r="2.6" fill="#050505" stroke="#7a7a7a" stroke-width=".8"/>
-            <circle cx="40" cy="40" r="3" fill="#3a3a3a" stroke="#7a7a7a" stroke-width=".8"/><path d="M38.2 40h3.6" stroke="#9a9a9a" stroke-width=".8"/>
+        <button type="button" class="tile d-pin jack-tile" aria-pressed="false" aria-label="Cable in the mic input" data-jack>
+          <svg viewBox="0 0 48 48" class="dev-icon jack" aria-hidden="true">
+            <g class="jack-socket">
+              <path d="M21.5 7V4h5v3"/>
+              <circle cx="24" cy="24" r="17"/>
+              <circle cx="24" cy="24" r="12.5"/>
+              <circle cx="19" cy="21" r="2"/><circle cx="29" cy="21" r="2"/><circle cx="24" cy="29" r="2"/>
+            </g>
+            <g class="jack-plug">
+              <circle cx="24" cy="24" r="14.5"/>
+              <circle cx="24" cy="24" r="9"/>
+              <rect x="21" y="12.5" width="6" height="4" rx="1"/>
+              <path d="M20 38.5h8v5h-8zM24 43.5v1c0 2 1.5 3 4 3h20"/>
+            </g>
           </svg>
-          <span class="jack-label">Mic</span>
-        </span>
-        <span class="tile d-phone jack-tile" aria-hidden="true">
-          <svg viewBox="0 0 48 48" class="jack">
-            <defs><linearGradient id="jack-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".55" stop-color="#a9a9a9"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient></defs>
-            <polygon points="24,5 40.5,14.5 40.5,33.5 24,43 7.5,33.5 7.5,14.5" fill="url(#jack-chrome)" stroke="#6b6b6b" stroke-width="1.2"/>
-            <circle cx="24" cy="24" r="12.5" fill="#d9d9d9" stroke="#7a7a7a" stroke-width="1.2"/>
-            <circle cx="24" cy="24" r="8" fill="#0b0b0b"/>
-            <path d="M18.6 19.5a7 7 0 0 1 5.4-3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>
+        </button>
+        <button type="button" class="tile d-phone jack-tile" aria-pressed="false" aria-label="Cable in the line input" data-jack>
+          <svg viewBox="0 0 48 48" class="dev-icon jack" aria-hidden="true">
+            <g class="jack-socket">
+              <polygon points="24,6 39.6,15 39.6,33 24,42 8.4,33 8.4,15"/>
+              <circle cx="24" cy="24" r="10.5"/>
+              <circle cx="24" cy="24" r="5"/>
+            </g>
+            <g class="jack-plug">
+              <polygon points="24,6 39.6,15 39.6,33 24,42 8.4,33 8.4,15"/>
+              <circle cx="24" cy="24" r="12"/>
+              <circle cx="24" cy="24" r="7"/>
+              <path d="M24 31v4M20.5 35.5h7v6h-7zM24 41.5v2c0 2 1.5 3.5 4 3.5h20"/>
+            </g>
           </svg>
-          <span class="jack-label">Line in</span>
-        </span>
+        </button>
 
         <div class="d-screen screen" data-screen role="img" aria-label="Junks logo on a little screen">
           <div class="screen-bar" aria-hidden="true">
@@ -187,6 +197,30 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
 
 <script>
   import '../scripts/copy-email';
+  // Jacks: plug a cable in or pull it out, with a short click (silent if sound is off on Past shows).
+  let jackAudio: AudioContext | undefined;
+  for (const jack of document.querySelectorAll<HTMLButtonElement>('[data-jack]')) {
+    jack.addEventListener('click', () => {
+      const on = jack.getAttribute('aria-pressed') !== 'true';
+      jack.setAttribute('aria-pressed', String(on));
+      if (localStorage.getItem('junks-sound') === 'off') return;
+      try {
+        jackAudio ??= new AudioContext();
+        const t = jackAudio.currentTime;
+        const len = Math.floor(jackAudio.sampleRate * 0.03);
+        const buf = jackAudio.createBuffer(1, len, jackAudio.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+        const src = Object.assign(jackAudio.createBufferSource(), { buffer: buf });
+        const band = Object.assign(jackAudio.createBiquadFilter(), { type: 'bandpass' as BiquadFilterType });
+        band.frequency.value = on ? 2400 : 1600;
+        const g = jackAudio.createGain();
+        g.gain.value = 0.9;
+        src.connect(band).connect(g).connect(jackAudio.destination);
+        src.start(t);
+      } catch { /* no audio */ }
+    });
+  }
   const device = document.querySelector<HTMLElement>('[data-device]');
   if (device) {
     const screen = device.querySelector<HTMLElement>('[data-screen]')!;
