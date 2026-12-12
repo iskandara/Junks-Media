@@ -1,8 +1,9 @@
 ---
 // Site menu: a torn till receipt with the Junks logo, floating top-left on every page (there is no
 // header bar). The dots button (two dots, three on hover) "prints" the receipt longer to show the menu as receipt lines.
-// Closed menu links are inert, so keyboard and screen-reader users only meet them once it is open.
-// Esc or a click outside closes it. With reduced motion it opens without the printing animation.
+// The menu starts open on every page (owner's request, 12 Dec 2026); the dots button, Esc or a
+// click outside folds it away. Closed menu links are inert, so keyboard and screen-reader users only
+// meet them once it is open. With reduced motion it opens and closes without the printing animation.
 import Logo from './Logo.astro';
 import { getSite } from '../lib/site';
 
@@ -17,7 +18,7 @@ const links = [
 ];
 const instagram = site.socials.find((s) => /instagram/i.test(s.label));
 ---
-<header class="receipt-wrap fixed left-3 top-3 z-50 sm:left-5 sm:top-5" data-receipt>
+<header class="receipt-wrap fixed left-3 top-3 z-50 sm:left-5 sm:top-5" data-receipt data-open>
   <div class="receipt w-[180px] font-mono text-ink sm:w-[212px]">
     <div class="flex items-center justify-between gap-2 py-2 pl-3.5 pr-1.5">
       <a href="/" aria-label="Junks Media, home" class="block py-1.5">
@@ -26,7 +27,7 @@ const instagram = site.socials.find((s) => /instagram/i.test(s.label));
       <button
         type="button"
         class="receipt-toggle grid size-11 place-items-center"
-        aria-expanded="false"
+        aria-expanded="true"
         aria-controls="receipt-menu"
         aria-label="Menu"
         data-receipt-toggle
@@ -35,7 +36,7 @@ const instagram = site.socials.find((s) => /instagram/i.test(s.label));
       </button>
     </div>
 
-    <div id="receipt-menu" class="receipt-body" inert data-receipt-body>
+    <div id="receipt-menu" class="receipt-body" data-receipt-body>
       <div class="receipt-scroll">
         <div class="px-3.5 pb-5 text-[13px] leading-snug">
           <p class="receipt-rule" aria-hidden="true"></p>
