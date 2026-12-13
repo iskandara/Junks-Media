@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Motif from './Motif.astro';
 import ShowCard from './ShowCard.astro';
 import { fitStyle, themeStyle } from '../lib/themes';
-import { formatDates, showUrl, showTheme, showVenue, vtName, type Show } from '../lib/shows';
+import { formatDates, showCities, showUrl, showTheme, showVenue, vtName, type Show } from '../lib/shows';
 interface Props { show?: Show; others: Show[] }
 const { show, others } = Astro.props;
 const t = show ? showTheme(show) : undefined;
@@ -25,7 +25,9 @@ const venue = show ? await showVenue(show) : undefined;
           {show.data.subtitle && <p class="font-poster text-[clamp(1.5rem,5vw,1.875rem)] uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
           <ul class="flex flex-wrap gap-3 text-lg font-extrabold">
             <li class="border-[3px] border-current px-3.5 py-2.5">{formatDates(show)}</li>
-            {venue && <li class="border-[3px] border-current px-3.5 py-2.5">{venue.data.name}, {show.data.city}</li>}
+            {show.data.stops.length > 1
+              ? <li class="border-[3px] border-current px-3.5 py-2.5">{showCities(show)}</li>
+              : venue && <li class="border-[3px] border-current px-3.5 py-2.5">{venue.data.name}, {show.data.city}</li>}
             {show.data.doorsOpen && <li class="border-[3px] border-current px-3.5 py-2.5">Doors {show.data.doorsOpen}</li>}
           </ul>
           {show.data.heroImage && (

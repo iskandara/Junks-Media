@@ -18,9 +18,11 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
 3. **Shows > New Show**. Fill in the headline, dates, city, genre and venue.
    - **Lengths**: headline up to 70 characters, subtitle up to 80, doors time up to 64. Long names are fine: the poster scales the headline down to fit, and the CMS stops you at the limit.
    - **End date**: same as the start date for a one-day show. The day after the end date, the show moves from Upcoming to Past by itself (a rebuild runs every night just after midnight WIB).
+   - **Tour stops**: for a show with several dates or venues (a tour), add one row per date with its city and venue. Set the start and end date to the first and last stop; the city and venue fields above count as the first stop. The show page then lists every date and venue.
+   - **Cover photo**: optional. It fills the screen at the top of the show page with the headline bottom right, so use a wide landscape photo (2000px or more across). Gallery photos join it as slides with dots.
    - **Look and feel**: pick a **preset**. This sets the show's colours, headline font, texture and big shape on the home page and on its own page. The other fields there are optional tweaks. If your colours are hard to read, the site switches the text to black or white.
    - **Discover**: one item per stage or area, with its artists.
-   - **Gallery**: add photos after the show. Every photo needs alt text (a short description for people who cannot see it).
+   - **Gallery**: add photos after the show. They also slide in the cover at the top of the show page. Every photo needs alt text (a short description for people who cannot see it).
    - **Ticket link**: leave empty until sales open; the page then says the link is coming.
    - **Feature on the home page**: tick it on the one show that should be the big poster at the top. If no show is ticked, the next upcoming show is used.
 4. **Save**, then **Submit for review** and **Publish**. The site rebuilds in about a minute.

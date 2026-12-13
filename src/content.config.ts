@@ -32,6 +32,18 @@ const shows = defineCollection({
       city: z.string().max(40),
       genre: z.string().max(40),
       venue: reference('venues'),
+      // Optional tour stops for a show with several dates and venues. When set, the date, venue and city
+      // shown on the site come from here; startDate/endDate must still span them (status uses endDate).
+      stops: z
+        .array(
+          z.object({
+            date: z.coerce.date(),
+            city: z.string().max(40),
+            venue: reference('venues'),
+            doorsOpen: opt(z.string().max(64)),
+          }),
+        )
+        .default([]),
       heroImage: opt(picture(image())),
       areas: z
         .array(
@@ -62,7 +74,10 @@ const shows = defineCollection({
         })
         .default({ preset: 'poster-cream' }),
     })
-    .refine((s) => s.endDate >= s.startDate, { message: 'End date must be on or after the start date' }),
+    .refine((s) => s.endDate >= s.startDate, { message: 'End date must be on or after the start date' })
+    .refine((s) => s.stops.every((st) => st.date >= s.startDate && st.date <= s.endDate), {
+      message: 'Every tour stop date must fall between the start date and the end date',
+    }),
 });
 
 const artists = defineCollection({

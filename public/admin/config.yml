@@ -43,11 +43,22 @@ collections:
       - { name: city, label: City, widget: select, options: [Jakarta, Bali, Bandung, Surabaya, Yogyakarta, Other], hint: "Used by the city filter on Upcoming shows." }
       - { name: genre, label: Genre, widget: select, options: [Indie, Rock, Post-punk, Shoegaze, Punk, Pop, Electronic, Hip hop, Jazz, Festival, Other], hint: "Used by the genre filter." }
       - { name: venue, label: Venue, widget: relation, collection: venues, value_field: "{{slug}}", search_fields: [name], display_fields: [name], hint: "Add new venues under Venues first." }
+      - name: stops
+        label: Tour stops (optional)
+        widget: list
+        required: false
+        summary: "{{fields.date}}, {{fields.city}}"
+        hint: "Only for a show with several dates or venues, like a tour. Add one row per date. Start and end date above must cover them all; city and venue above are used as the first stop."
+        fields:
+          - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD }
+          - { name: city, label: City, widget: select, options: [Jakarta, Bali, Bandung, Surabaya, Yogyakarta, Other] }
+          - { name: venue, label: Venue, widget: relation, collection: venues, value_field: "{{slug}}", search_fields: [name], display_fields: [name] }
+          - { name: doorsOpen, label: Doors open, widget: string, required: false, maxlength: 64, hint: "e.g. 17.30 WIB" }
       - name: heroImage
-        label: Poster or key visual
+        label: Cover photo
         widget: object
         required: false
-        hint: "Optional. Without it the show is a pure type poster in its theme colours."
+        hint: "Optional. Fills the screen at the top of the show page, with the headline bottom right. Use a wide, landscape photo. Without it the show is a pure type poster in its theme colours."
         fields:
           - { name: src, label: Image, widget: image }
           - { name: alt, label: Alt text, widget: string, hint: "Describe the image for people who cannot see it." }
@@ -97,6 +108,7 @@ collections:
         label: Gallery
         widget: list
         required: false
+        hint: "Photos also slide in the cover at the top of the show page, after the cover photo, with dots to move between them."
         summary: "{{fields.caption}}"
         fields:
           - { name: image, label: Photo, widget: image }

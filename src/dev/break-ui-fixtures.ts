@@ -9,6 +9,7 @@ type Venue = CollectionEntry<'venues'>;
 
 const base: Omit<ShowData, 'title' | 'startDate' | 'endDate' | 'city' | 'genre'> = {
   venue: { collection: 'venues', id: 'sample-venue-jakarta' },
+  stops: [],
   areas: [],
   gallery: [],
   featured: false,

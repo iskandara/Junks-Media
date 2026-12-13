@@ -4,9 +4,13 @@ import ShowCard from '../../components/ShowCard.astro';
 import { getShows, monthKey, monthLabel, showFonts } from '../../lib/shows';
 const { upcoming } = await getShows();
 const uniq = <T,>(xs: T[]) => [...new Set(xs)].sort();
-const cities = uniq(upcoming.map((s) => s.data.city));
+// A tour matches every city and month it plays, so its filter values are lists (joined with |).
+const citiesOf = (s: (typeof upcoming)[number]) => (s.data.stops.length ? s.data.stops.map((t) => t.city) : [s.data.city]);
+const monthsOf = (s: (typeof upcoming)[number]) =>
+  s.data.stops.length ? s.data.stops.map((t) => monthKey(t.date)) : [monthKey(s.data.startDate)];
+const cities = uniq(upcoming.flatMap(citiesOf));
 const genres = uniq(upcoming.map((s) => s.data.genre));
-const months = uniq(upcoming.map((s) => monthKey(s.data.startDate)));
+const months = uniq(upcoming.flatMap(monthsOf));
 const select = 'border-[3px] border-ink bg-white px-3 py-2.5 font-semibold';
 ---
 <Base title="Upcoming shows" description="Every show Junks Media has coming up, with dates, venues and tickets." fonts={showFonts(upcoming)}>
@@ -35,7 +39,7 @@ const select = 'border-[3px] border-ink bg-white px-3 py-2.5 font-semibold';
         <p data-count role="status" aria-live="polite" class="mt-4 font-semibold">{upcoming.length} {upcoming.length === 1 ? 'show' : 'shows'}</p>
         <ul class="mt-6 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {upcoming.map((s, i) => (
-            <li data-city={s.data.city} data-genre={s.data.genre} data-month={monthKey(s.data.startDate)}>
+            <li data-city={[...new Set(citiesOf(s))].join('|')} data-genre={s.data.genre} data-month={[...new Set(monthsOf(s))].join('|')}>
               <ShowCard show={s} headingLevel="h2" tilt={i % 2 ? 1 : -1} />
             </li>
           ))}
@@ -56,7 +60,7 @@ const select = 'border-[3px] border-ink bg-white px-3 py-2.5 font-semibold';
       const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
       let shown = 0;
       for (const li of items) {
-        const ok = (['city', 'month', 'genre'] as const).every((k) => !f[k] || li.dataset[k] === f[k]);
+        const ok = (['city', 'month', 'genre'] as const).every((k) => !f[k] || (li.dataset[k] ?? '').split('|').includes(f[k]));
         li.hidden = !ok;
         if (ok) shown++;
       }

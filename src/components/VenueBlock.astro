@@ -1,11 +1,30 @@
 ---
-import type { Venue } from '../lib/shows';
-interface Props { venue?: Venue; city: string }
-const { venue, city } = Astro.props;
+import { formatDay, type Venue, type Stop } from '../lib/shows';
+interface Props { venue?: Venue; city: string; stops?: Stop[] }
+const { venue, city, stops = [] } = Astro.props;
+// A tour lists every stop's venue; a single show keeps its one venue.
+const tour = stops.length > 1;
 ---
 <section id="venue" aria-labelledby="venue-h" class="flex flex-col gap-3">
-  <h2 id="venue-h" class="headline text-5xl uppercase">Venue</h2>
-  {venue ? (
+  <h2 id="venue-h" class="headline text-5xl uppercase">{tour ? 'Venues' : 'Venue'}</h2>
+  {tour ? (
+    <ul class="flex flex-col gap-5">
+      {stops.map((s) => (
+        <li class="flex flex-col gap-1">
+          <p class="text-base font-extrabold uppercase tracking-wide">{s.city}, {formatDay(s.date)}</p>
+          {s.venue ? (
+            <>
+              <p class="text-2xl font-extrabold">{s.venue.data.name}</p>
+              <p class="text-lg">{s.venue.data.address}</p>
+              {s.venue.data.mapUrl && <a href={s.venue.data.mapUrl} rel="noopener" class="self-start py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Open in maps</a>}
+            </>
+          ) : (
+            <p class="text-lg">Venue to be announced.</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  ) : venue ? (
     <>
       <p class="text-2xl font-extrabold">{venue.data.name}</p>
       <p class="text-lg">{venue.data.address}</p>

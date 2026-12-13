@@ -9,7 +9,7 @@ import DiscoverAreas from '../../components/DiscoverAreas.astro';
 import Gallery from '../../components/Gallery.astro';
 import TicketsBlock from '../../components/TicketsBlock.astro';
 import { fitStyle, themeStyle } from '../../lib/themes';
-import { getShows, isPast, isoDay, formatDates, showFonts, showTheme, showVenue, showUrl, vtName, type Show } from '../../lib/shows';
+import { getShows, isPast, isoDay, formatDates, formatDay, showCities, showFonts, showStops, showTheme, showVenue, showUrl, vtName, type Show } from '../../lib/shows';
 
 export async function getStaticPaths() {
   const shows = await getCollection('shows');
@@ -23,9 +23,17 @@ const past = isPast(show);
 const next = upcoming.find((s) => s.id !== show.id);
 const t = showTheme(show);
 const venue = await showVenue(show);
+const stops = await showStops(show);
+const tour = stops.length > 1;
+const cities = showCities(show);
+const venueNames = [...new Set(stops.map((st) => st.venue?.data.name).filter(Boolean))].join(', ');
+// Full-screen cover: the cover photo, then the gallery photos as slides (dots only when there are several).
+const cover = show.data.heroImage
+  ? [{ src: show.data.heroImage.src, alt: show.data.heroImage.alt }, ...show.data.gallery.map((g) => ({ src: g.image, alt: g.alt }))]
+  : [];
 const { Content } = await render(show);
 const og = show.data.heroImage ? (await getImage({ src: show.data.heroImage.src, width: 1200 })).src : undefined;
-const description = `${show.data.title}${show.data.subtitle ? `, ${show.data.subtitle}` : ''}. ${formatDates(show)}, ${venue?.data.name ?? show.data.city}.`;
+const description = `${show.data.title}${show.data.subtitle ? `, ${show.data.subtitle}` : ''}. ${formatDates(show)}, ${venueNames || cities}.`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -36,11 +44,11 @@ const jsonLd = {
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
   url: new URL(showUrl(show), Astro.site).href,
-  location: {
+  location: stops.map((st) => ({
     '@type': 'Place',
-    name: venue?.data.name ?? show.data.city,
-    address: venue?.data.address ?? show.data.city,
-  },
+    name: st.venue?.data.name ?? st.city,
+    address: st.venue?.data.address ?? st.city,
+  })),
   organizer: { '@type': 'Organization', name: 'Junks Media', url: Astro.site?.href },
   ...(og ? { image: [new URL(og, Astro.site).href] } : {}),
   ...(show.data.ticketUrl && !past
@@ -48,8 +56,8 @@ const jsonLd = {
     : {}),
 };
 const sections = [
-  ['date', 'Date'],
-  ['venue', 'Venue'],
+  ['date', tour ? 'Dates' : 'Date'],
+  ['venue', tour ? 'Venues' : 'Venue'],
   ['discover', 'Discover'],
   ['gallery', 'Gallery'],
   ['tickets', 'Tickets'],
@@ -57,22 +65,66 @@ const sections = [
 ---
 <Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
   <div class="themed" style={themeStyle(t)}>
+    {cover.length > 0 ? (
+      <section class="show-cover relative isolate flex h-svh min-h-[34rem] items-end overflow-clip bg-ink text-white" aria-labelledby="show-h" data-cover style={`view-transition-name:${vtName(show, 'poster')}`}>
+        <div class="absolute inset-0 -z-10" {...(cover.length > 1 ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Show photos' } : {})}>
+          {cover.map((p, i) => (
+            <Image
+              src={p.src}
+              alt={p.alt}
+              widths={[768, 1280, 1920, 2560]}
+              sizes="100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              class="cover-slide absolute inset-0 size-full object-cover"
+              data-slide
+              data-active={i === 0 ? '' : undefined}
+              aria-hidden={i === 0 ? undefined : 'true'}
+              {...(cover.length > 1 ? { 'aria-roledescription': 'slide', 'aria-label': `${i + 1} of ${cover.length}` } : {})}
+            />
+          ))}
+        </div>
+        <div aria-hidden="true" class="cover-scrim pointer-events-none absolute inset-0 -z-10"></div>
+        <div class="relative mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pb-8 sm:px-10 sm:pb-12 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div class="order-2 flex flex-col gap-4 md:order-1">
+            <p class="text-base font-extrabold">
+              <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
+              <span aria-hidden="true"> / </span>{cities} · {show.data.genre}
+            </p>
+            {cover.length > 1 && (
+              <div class="-ml-3 flex" role="group" aria-label="Choose a photo">
+                {cover.map((_, i) => (
+                  <button type="button" class="cover-dot" data-dot={i} aria-label={`Photo ${i + 1} of ${cover.length}`} aria-pressed={i === 0 ? 'true' : 'false'}><span></span></button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="fit-box order-1 flex min-w-0 flex-col items-end gap-3 text-right md:order-2 md:w-[62%]">
+            <h1 id="show-h" class="headline fit-title cover-title uppercase [--min:2.25rem] [--size:clamp(3.5rem,9vw,8.5rem)]" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')}`}>{show.data.title}</h1>
+            {show.data.subtitle && <p class="max-w-full bg-white px-3.5 py-1 font-poster text-2xl uppercase text-ink [overflow-wrap:anywhere] sm:text-3xl">{show.data.subtitle}</p>}
+            <p class="text-lg font-extrabold sm:text-xl">
+              {tour
+                ? stops.map((st, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span class="whitespace-nowrap">{st.city} {formatDay(st.date)}</span></>)
+                : <>{formatDates(show)}{venue && `, ${venue.data.name}`}</>}
+            </p>
+          </div>
+        </div>
+      </section>
+    ) : (
     <section class="themed relative overflow-clip px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="show-h" style={`view-transition-name:${vtName(show, 'poster')}`}>
       {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
       <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
       <div class="fit-box relative mx-auto flex max-w-[1440px] flex-col gap-5">
         <p class="text-base font-extrabold">
           <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
-          <span aria-hidden="true"> / </span>{show.data.city} · {show.data.genre}
+          <span aria-hidden="true"> / </span>{cities} · {show.data.genre}
         </p>
         <h1 id="show-h" class="headline fit-title uppercase [--measure:14ch] [--min:2.25rem] [--size:clamp(3.75rem,10vw,9rem)] md:[--measure:62%]" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')}`}>{show.data.title}</h1>
         {show.data.subtitle && <p class="paper max-w-full self-start px-3.5 py-1 font-poster text-3xl uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
-        <p class="text-xl font-extrabold">{formatDates(show)}{venue && `, ${venue.data.name}`}</p>
-        {show.data.heroImage && (
-          <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[640, 1024, 1600]} sizes="(min-width: 1024px) 1000px, 92vw" loading="eager" fetchpriority="high" class="mt-4 aspect-video w-full max-w-[1000px] border-4 border-current object-cover" />
-        )}
+        <p class="text-xl font-extrabold">{tour ? stops.map((st) => `${st.city} ${formatDay(st.date)}`).join(' · ') : <>{formatDates(show)}{venue && `, ${venue.data.name}`}</>}</p>
       </div>
     </section>
+    )}
 
     <nav aria-label="On this page" class="border-y-[3px] border-current px-4 sm:px-10">
       <ul class="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto py-1 font-extrabold">
@@ -82,8 +134,8 @@ const sections = [
 
     <div class="mx-auto flex max-w-[1440px] flex-col gap-16 px-4 py-16 sm:px-10">
       <div class="grid gap-12 md:grid-cols-2">
-        <DateBlock show={show} />
-        <VenueBlock venue={venue} city={show.data.city} />
+        <DateBlock show={show} stops={stops} />
+        <VenueBlock venue={venue} city={show.data.city} stops={stops} />
       </div>
       {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere]"><Content /></div>}
       <DiscoverAreas show={show} />
@@ -95,3 +147,35 @@ const sections = [
     </div>
   </div>
 </Base>
+
+<script>
+  // Cover slides: dots pick a photo; until then it moves on by itself every 6 s, except under reduced
+  // motion and while focus is in the cover.
+  for (const cover of document.querySelectorAll<HTMLElement>('[data-cover]')) {
+    const slides = [...cover.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...cover.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    if (slides.length < 2) continue;
+    let at = 0;
+    const show = (n: number) => {
+      at = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.toggleAttribute('data-active', i === at);
+        if (i === at) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+        if (i === at) s.removeAttribute('loading');
+      });
+      dots.forEach((d, i) => d.setAttribute('aria-pressed', String(i === at)));
+    };
+    // Picking a photo stops the autoplay for good; keyboard focus on the dots pauses it.
+    let held = false;
+    let stopped = false;
+    dots.forEach((d, i) => d.addEventListener('click', () => { stopped = true; show(i); }));
+    // Load the other photos once the first is in, so the first swap never shows a blank frame.
+    addEventListener('load', () => slides.forEach((s) => s.removeAttribute('loading')), { once: true });
+    cover.addEventListener('focusin', () => (held = true));
+    cover.addEventListener('focusout', () => (held = false));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => { if (!held && !stopped && !document.hidden) show(at + 1); }, 6000);
+    }
+  }
+</script>

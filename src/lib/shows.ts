@@ -60,6 +60,30 @@ export async function showVenue(show: Show): Promise<Venue | undefined> {
   return getEntry(show.data.venue);
 }
 
+export type Stop = { date: Date; city: string; venue?: Venue; doorsOpen?: string };
+
+/** Every date of a show with its city and venue: the tour stops if set, else the show's own date range. */
+export async function showStops(show: Show): Promise<Stop[]> {
+  const { stops, startDate, city, doorsOpen } = show.data;
+  if (stops.length === 0) return [{ date: startDate, city, venue: await showVenue(show), doorsOpen }];
+  return Promise.all(
+    [...stops]
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
+      .map(async (s) => ({ date: s.date, city: s.city, venue: await getEntry(s.venue), doorsOpen: s.doorsOpen })),
+  );
+}
+
+/** "Jakarta", or for a tour every city once, in date order: "Jakarta and Bali", "Jakarta, Bandung and Bali". */
+export function showCities(show: Show): string {
+  const { stops, city } = show.data;
+  if (stops.length === 0) return city;
+  const cities = [...new Set([...stops].sort((a, b) => a.date.getTime() - b.date.getTime()).map((s) => s.city))];
+  return cities.length < 2 ? cities[0] : `${cities.slice(0, -1).join(', ')} and ${cities.at(-1)}`;
+}
+
+/** One stop's date: "17 Nov 2026". */
+export const formatDay = (d: Date) => dayFmt.format(d);
+
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const dayShort = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 

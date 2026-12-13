@@ -1413,3 +1413,49 @@ img.pr-reel-img {
 ::view-transition-group(site-menu) { z-index: 2; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
+
+/* Show page cover (owner's request, 13 Dec 2026): the cover photo fills the screen, the headline sits
+   bottom right in white, slide dots bottom left when there are several photos. The scrim keeps the
+   white text at AA or better on any photo. */
+.cover-slide {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.cover-slide[data-active] {
+  opacity: 1;
+}
+.cover-scrim {
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.82) 0%, rgb(0 0 0 / 0.66) 32%, rgb(0 0 0 / 0.3) 52%, rgb(0 0 0 / 0) 72%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 22%);
+}
+.cover-title {
+  color: #fff;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.45);
+  overflow-wrap: anywhere;
+}
+.cover-dot {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+.cover-dot span {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  transition: background-color 200ms ease, scale 200ms ease;
+}
+.cover-dot[aria-pressed='true'] span {
+  background: #fff;
+  scale: 1.15;
+}
+.cover-dot:hover span {
+  background: rgb(255 255 255 / 0.6);
+}
+.cover-dot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
