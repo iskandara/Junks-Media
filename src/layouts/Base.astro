@@ -26,6 +26,9 @@ const fontsHref = googleFontsUrl(fonts);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Page-transition opt-in, inline so it is in force the moment the page starts (a late external
+        stylesheet can make the browser drop the transition). Styling lives in global.css. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <title>{pageTitle}</title>
     {pageDescription && <meta name="description" content={pageDescription} />}
     <link rel="canonical" href={canonical} />
@@ -38,6 +41,22 @@ const fontsHref = googleFontsUrl(fonts);
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <meta name="theme-color" content="#CF3239" />
+    <script is:inline>
+      // Page transition (poster grows into the show page, and back): only between Home and a show
+      // page. Any other navigation skips it. Must run in the head so pagereveal is caught.
+      (() => {
+        const isShow = (p) => /^\/shows\/[^/]+\/?$/.test(p);
+        const ok = (a, b) => (a === '/' && isShow(b)) || (isShow(a) && b === '/');
+        const path = (u) => { try { return new URL(u).pathname; } catch { return ''; } };
+        addEventListener('pageswap', (e) => {
+          if (e.viewTransition && !ok(location.pathname, path(e.activation?.entry?.url))) e.viewTransition.skipTransition();
+        });
+        addEventListener('pagereveal', (e) => {
+          const from = self.navigation?.activation?.from?.url ?? document.referrer;
+          if (e.viewTransition && !ok(path(from), location.pathname)) e.viewTransition.skipTransition();
+        });
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

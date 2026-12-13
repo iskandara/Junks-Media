@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Motif from './Motif.astro';
 import ShowCard from './ShowCard.astro';
 import { fitStyle, themeStyle } from '../lib/themes';
-import { formatDates, showUrl, showTheme, showVenue, type Show } from '../lib/shows';
+import { formatDates, showUrl, showTheme, showVenue, vtName, type Show } from '../lib/shows';
 interface Props { show?: Show; others: Show[] }
 const { show, others } = Astro.props;
 const t = show ? showTheme(show) : undefined;
@@ -16,12 +16,12 @@ const venue = show ? await showVenue(show) : undefined;
     {show && t ? (
       <article
         class="themed hero-paste relative w-full max-w-[780px] -rotate-2 border-4 border-ink p-6 shadow-[14px_14px_0_#141414] sm:p-10"
-        style={themeStyle(t)}
+        style={`${themeStyle(t)}view-transition-name:${vtName(show, 'poster')}`}
       >
         {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-16 -top-16 size-80 rounded-full opacity-50`}></div>}
         <Motif motif={t.motif} class="pointer-events-none absolute -bottom-10 -right-10 size-32 opacity-20 sm:size-52 sm:opacity-90" style="color:var(--ink)" />
         <div class="fit-box relative flex flex-col gap-5 sm:pr-24">
-          <h1 id="next-h" class="headline fit-title uppercase [--min:2.25rem] [--size:clamp(3.5rem,11vw,9.25rem)]" style={fitStyle(show.data.title)}>{show.data.title}</h1>
+          <h1 id="next-h" class="headline fit-title uppercase [--min:2.25rem] [--size:clamp(3.5rem,11vw,9.25rem)]" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')}`}>{show.data.title}</h1>
           {show.data.subtitle && <p class="font-poster text-[clamp(1.5rem,5vw,1.875rem)] uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
           <ul class="flex flex-wrap gap-3 text-lg font-extrabold">
             <li class="border-[3px] border-current px-3.5 py-2.5">{formatDates(show)}</li>

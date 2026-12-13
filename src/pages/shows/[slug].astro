@@ -9,7 +9,7 @@ import DiscoverAreas from '../../components/DiscoverAreas.astro';
 import Gallery from '../../components/Gallery.astro';
 import TicketsBlock from '../../components/TicketsBlock.astro';
 import { fitStyle, themeStyle } from '../../lib/themes';
-import { getShows, isPast, isoDay, formatDates, showFonts, showTheme, showVenue, showUrl, type Show } from '../../lib/shows';
+import { getShows, isPast, isoDay, formatDates, showFonts, showTheme, showVenue, showUrl, vtName, type Show } from '../../lib/shows';
 
 export async function getStaticPaths() {
   const shows = await getCollection('shows');
@@ -57,7 +57,7 @@ const sections = [
 ---
 <Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
   <div class="themed" style={themeStyle(t)}>
-    <section class="relative overflow-clip px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="show-h">
+    <section class="themed relative overflow-clip px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="show-h" style={`view-transition-name:${vtName(show, 'poster')}`}>
       {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute -right-24 top-10 size-[560px] rounded-full opacity-50`}></div>}
       <Motif motif={t.motif} class="pointer-events-none absolute right-[3%] top-6 size-36 opacity-15 md:top-16 md:size-[clamp(12rem,30vw,26rem)] md:opacity-90" style="color:var(--ink)" />
       <div class="fit-box relative mx-auto flex max-w-[1440px] flex-col gap-5">
@@ -65,7 +65,7 @@ const sections = [
           <a href={past ? '/past/' : '/shows/'} class="underline decoration-2 underline-offset-4 hover:no-underline">{past ? 'Past shows' : 'Upcoming shows'}</a>
           <span aria-hidden="true"> / </span>{show.data.city} · {show.data.genre}
         </p>
-        <h1 id="show-h" class="headline fit-title uppercase [--measure:14ch] [--min:2.25rem] [--size:clamp(3.75rem,10vw,9rem)] md:[--measure:62%]" style={fitStyle(show.data.title)}>{show.data.title}</h1>
+        <h1 id="show-h" class="headline fit-title uppercase [--measure:14ch] [--min:2.25rem] [--size:clamp(3.75rem,10vw,9rem)] md:[--measure:62%]" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')}`}>{show.data.title}</h1>
         {show.data.subtitle && <p class="paper max-w-full self-start px-3.5 py-1 font-poster text-3xl uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
         <p class="text-xl font-extrabold">{formatDates(show)}{venue && `, ${venue.data.name}`}</p>
         {show.data.heroImage && (

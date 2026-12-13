@@ -91,3 +91,6 @@ export function monthLabel(key: string): string {
 }
 
 export const showUrl = (show: Show) => `/shows/${show.id}/`;
+/** View-transition name pairing a show's poster on Home with its show page header (or title). */
+export const vtName = (show: Show, part: 'poster' | 'title') =>
+  `show-${part}-${show.id.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;

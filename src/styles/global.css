@@ -1396,3 +1396,20 @@ img.pr-reel-img {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Page transition: Home to a show page and back (Base.astro limits it to those) ----------
+   The clicked poster grows into the show page header and its title glides into place; the rest
+   fades. Off under reduced motion (the opt-in only applies with no motion preference). */
+/* The @view-transition opt-in itself is inline in Base.astro's head. */
+::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Inside each moving shape, swap old for new quickly so the content never looks doubled. */
+::view-transition-old(*) { animation: vt-fade-out 160ms ease-out both; }
+::view-transition-new(*) { animation: vt-fade-in 200ms ease-out 60ms both; }
+::view-transition-old(root) { animation: vt-fade-out 220ms ease-out both; }
+::view-transition-new(root) { animation: vt-fade-in 320ms ease-out 160ms both; }
+::view-transition-group(site-menu) { z-index: 2; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
