@@ -35,7 +35,11 @@ const { chapters } = Astro.props;
         const content = layer.querySelector<HTMLElement>('.chapter-in');
         if (!content) return false;
         const cs = getComputedStyle(layer);
-        return content.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > layer.clientHeight + 1;
+        // On phones the photos sit under the text and need at least their minimum height.
+        const photos = layer.querySelector<HTMLElement>('[data-chapter-slides]');
+        const ps = photos ? getComputedStyle(photos) : undefined;
+        const below = ps && ps.position !== 'absolute' ? parseFloat(ps.minHeight) + parseFloat(ps.marginTop) : 0;
+        return content.offsetHeight + below + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) > layer.clientHeight + 1;
       });
       if (!tooTall) return;
       stage.setAttribute('data-stack', '');

@@ -29,68 +29,66 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
 <article
   aria-labelledby={headingId}
   data-layer={index}
-  class:list={['themed stage-layer flex items-center overflow-clip border-t-4 border-ink px-4 pb-10 pt-(--clear) sm:px-10', { 'stage-last': last }]}
+  class:list={['themed stage-layer flex flex-col overflow-clip border-t-4 border-ink pt-(--clear) md:flex-row md:items-center md:px-10 md:pb-10', { 'stage-last': last }]}
   style={themeStyle(t) + timelines}
 >
-  <div class={`chapter-slides absolute inset-y-0 hidden w-[36%] md:block lg:w-[40%] ${flip ? 'left-0' : 'right-0'}`} data-chapter-slides {...(usingSamples ? { 'aria-hidden': 'true' } : {})}>
-    {slides.map((p, i) => (
-      <Image
-        src={p.src}
-        alt={p.alt}
-        widths={[640, 960, 1400]}
-        sizes="40vw"
-        loading="lazy"
-        class="chapter-slide absolute inset-0 size-full object-cover"
-        data-slide
-        data-active={i === 0 ? '' : undefined}
-        aria-hidden={i === 0 ? undefined : 'true'}
-      />
-    ))}
+  <div class="stage-out relative mx-auto w-full max-w-[1440px] px-4 sm:px-10 md:px-0">
+    <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[calc(50%-2.5rem)] md:gap-5 ${flip ? 'md:ml-auto md:items-end md:text-right' : ''}`}>
+      <p class="text-base font-extrabold tracking-wide">{showCities(show)} · {posterDate(show.data.startDate)}</p>
+      <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={fitStyle(show.data.title)}>{show.data.title}</h3>
+      {show.data.subtitle && <p class:list={['paper max-w-full self-start px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip && 'md:self-end']}>{show.data.subtitle}</p>}
+      {show.data.soldOut && (
+        // Phones: the stamp sits in the text flow so it can never cover the title or the link.
+        <p style="transform:rotate(-12deg)" class="stamp-in paper self-start border-4 border-ink px-3 py-1 font-poster text-3xl leading-none md:hidden">SOLD OUT</p>
+      )}
+      {venues.length > 0 && <p class="text-lg">{venues.join(' · ')}</p>}
+      <a href={showUrl(show)} class="self-start py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline md:self-auto">Photos and details</a>
+    </div>
+  </div>
+  {/* Photos: under the text on phones (filling the rest of the screen), the other half on wider screens. */}
+  <div
+    class={`chapter-slides relative mt-6 min-h-[13rem] flex-1 overflow-hidden border-4 border-(--ink) md:absolute md:inset-y-0 md:mt-0 md:w-1/2 ${flip ? 'md:left-0' : 'md:right-0'}`}
+    data-chapter-slides
+    {...(usingSamples ? { 'aria-hidden': 'true' } : { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': `Photos of ${show.data.title}` })}
+  >
+    <div class="chapter-track absolute inset-0 flex" data-track>
+      {[...slides, slides[0]].map((p, i) => (
+        <div class="relative h-full w-full shrink-0" data-slide={i < slides.length ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
+          <Image src={p.src} alt={i < slides.length ? p.alt : ''} widths={[640, 960, 1400]} sizes="(min-width: 768px) 50vw, 100vw" loading="lazy" class="chapter-slide absolute inset-0 size-full object-cover" />
+        </div>
+      ))}
+    </div>
     <span aria-hidden="true" class="photo-grain pointer-events-none absolute inset-0"></span>
     {usingSamples && <span class="absolute bottom-3 right-3 bg-white px-2 py-1 font-mono text-xs font-bold uppercase tracking-[.15em] text-ink">Sample photos</span>}
   </div>
-  <div class="stage-out relative mx-auto w-full max-w-[1440px]">
-    <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[58%] md:gap-5 ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
-      <p class="text-base font-extrabold tracking-wide">{showCities(show)} · {posterDate(show.data.startDate)}</p>
-      <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={fitStyle(show.data.title)}>{show.data.title}</h3>
-      {show.data.subtitle && <p class:list={['paper max-w-full px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip ? 'self-end' : 'self-start']}>{show.data.subtitle}</p>}
-      {show.data.soldOut && (
-        // Phones: the stamp sits in the text flow so it can never cover the title or the link.
-        <p style="transform:rotate(-12deg)" class:list={['stamp-in paper border-4 border-ink px-3 py-1 font-poster text-3xl leading-none md:hidden', flip ? 'self-end' : 'self-start']}>SOLD OUT</p>
-      )}
-      {venues.length > 0 && <p class="text-lg">{venues.join(' · ')}</p>}
-      {show.data.heroImage && (
-        <span class="relative block w-fit max-w-full">
-          <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="chapter-photo photo-graded aspect-[3/2] w-full max-w-[min(520px,100%)] border-[3px] border-current object-cover" />
-          <span aria-hidden="true" class="photo-grain pointer-events-none absolute inset-0"></span>
-        </span>
-      )}
-      <a href={showUrl(show)} class="py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Photos and details</a>
-    </div>
-  </div>
   {show.data.soldOut && (
-    // Wider screens: slapped on the empty side of the poster, opposite the text column.
+    // Wider screens: slapped on the photo side of the poster, opposite the text column.
     <p style="transform:rotate(-12deg)" class={`stamp-in paper absolute bottom-[12%] hidden border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none md:block ${flip ? 'left-[8%]' : 'right-[8%]'}`}>SOLD OUT</p>
   )}
 </article>
 
 <script>
-  // Side slideshow: crossfades every 5 s while its show is on screen; never under reduced motion.
+  // Photos slide sideways to the next every 5 s while the show is on screen; never under reduced motion.
+  // The first photo is repeated at the end of the strip, so the loop always slides forward.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const box of document.querySelectorAll<HTMLElement>('[data-chapter-slides]')) {
-      const slides = [...box.querySelectorAll<HTMLElement>('[data-slide]')];
-      if (slides.length < 2) continue;
+      const track = box.querySelector<HTMLElement>('[data-track]')!;
+      const items = [...track.children] as HTMLElement[];
+      const n = items.length - 1;
+      if (n < 2) continue;
       let at = 0;
       let seen = false;
-      new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.6 }).observe(box);
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.5 }).observe(box);
+      const go = (i: number, animate: boolean) => {
+        track.style.transition = animate ? 'translate 900ms cubic-bezier(.65,0,.35,1)' : 'none';
+        track.style.translate = `${-i * 100}% 0`;
+        items.forEach((el, k) => (k === i % n && k < n ? el.removeAttribute('aria-hidden') : el.setAttribute('aria-hidden', 'true')));
+        at = i;
+      };
+      track.addEventListener('transitionend', () => { if (at === n) go(0, false); });
       setInterval(() => {
-        if (!seen || document.hidden || box.offsetParent === null) return;
-        at = (at + 1) % slides.length;
-        slides.forEach((s, i) => {
-          s.toggleAttribute('data-active', i === at);
-          if (i === at) s.removeAttribute('aria-hidden');
-          else s.setAttribute('aria-hidden', 'true');
-        });
+        if (!seen || document.hidden) return;
+        go(at + 1, true);
       }, 5000);
     }
   }
