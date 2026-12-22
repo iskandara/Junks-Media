@@ -118,6 +118,24 @@ const partners = defineCollection({
   schema: ({ image }) => z.object({ name: z.string(), logo: opt(picture(image())), url: opt(url) }),
 });
 
+// News & Press: the editor pastes an article link and tags the shows it is about. At build time
+// src/lib/news.ts reads the article's page for its image, title, summary, date and source; any field
+// filled in here wins over what the page says. Keep in sync with public/admin/config.yml.
+const news = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/news' }),
+  schema: ({ image }) =>
+    z.object({
+      url,
+      shows: z.array(reference('shows')).default([]),
+      autoFill: z.boolean().default(true),
+      title: opt(z.string().max(160)),
+      summary: opt(z.string().max(400)),
+      date: opt(z.coerce.date()),
+      image: opt(picture(image())),
+      source: opt(z.string().max(60)),
+    }),
+});
+
 const settings = defineCollection({
   loader: glob({ pattern: ['site.json', 'about.md'], base: './src/content/settings' }),
   schema: ({ image }) =>
@@ -154,5 +172,6 @@ export const collections = {
   products,
   team,
   partners,
+  news,
   settings,
 };

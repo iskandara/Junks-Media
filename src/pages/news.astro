@@ -1,0 +1,69 @@
+---
+// News & Press: articles about Junks and its shows, newest first, filterable by show (event).
+// ?event=<show id> preselects a filter, so a tag elsewhere can link straight to it.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { getNews } from '../lib/news';
+import type { Show } from '../lib/shows';
+
+const news = await getNews();
+const allShows = await getCollection('shows');
+const shows = new Map<string, Show>(allShows.map((s) => [s.id, s]));
+// Filter chips: only shows that have articles, newest show first.
+const tagged = allShows
+  .filter((s) => news.some((n) => n.shows.includes(s.id)))
+  .sort((a, b) => +b.data.startDate - +a.data.startDate);
+const chip = 'border-[3px] border-ink px-4 py-2.5 font-extrabold aria-[pressed=false]:hover:bg-highlight active:translate-y-0.5 aria-pressed:bg-ink aria-pressed:text-cream';
+---
+<Base title="News & Press" description="What the press says about Junks Media and our shows.">
+  <section class="mx-auto max-w-[1440px] px-4 pb-16 pt-(--clear) sm:px-10" aria-labelledby="h">
+    <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">News &amp; Press</h1>
+    {news.length === 0 ? (
+      <p class="mt-8 text-xl">No articles yet. Check back after the next show.</p>
+    ) : (
+      <>
+        {tagged.length > 0 && (
+          <div data-news-filter role="group" aria-label="Filter by show" class="mt-8 flex flex-wrap gap-3">
+            <button type="button" data-event="" aria-pressed="true" class={chip}>All</button>
+            {tagged.map((s) => <button type="button" data-event={s.id} aria-pressed="false" class={chip}>{s.data.title}</button>)}
+          </div>
+        )}
+        <p data-news-count role="status" aria-live="polite" class="mt-4 font-semibold">{news.length} {news.length === 1 ? 'article' : 'articles'}</p>
+        <ul class="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {news.map((n) => (
+            <li data-news-item={n.shows.join(' ')}><NewsCard item={n} shows={shows} /></li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+</Base>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-news-filter]');
+  if (group) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-news-item]')];
+    const count = document.querySelector<HTMLElement>('[data-news-count]')!;
+    const apply = (event: string, push: boolean) => {
+      let shown = 0;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.event === event));
+      for (const it of items) {
+        const ok = !event || (it.dataset.newsItem ?? '').split(' ').includes(event);
+        it.hidden = !ok;
+        if (ok) shown++;
+      }
+      count.textContent = `${shown} ${shown === 1 ? 'article' : 'articles'}`;
+      if (push) {
+        const u = new URL(location.href);
+        if (event) u.searchParams.set('event', event);
+        else u.searchParams.delete('event');
+        history.replaceState(null, '', u);
+      }
+    };
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.event ?? '', true));
+    const start = new URLSearchParams(location.search).get('event') ?? '';
+    if (start && buttons.some((b) => b.dataset.event === start)) apply(start, false);
+  }
+</script>

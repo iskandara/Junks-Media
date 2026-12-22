@@ -190,6 +190,33 @@ collections:
       - { name: name, label: Name, widget: string }
       - { name: order, label: Order, widget: number, value_type: int, default: 0, hint: "Lower numbers come first." }
 
+  - name: news
+    label: News & Press
+    label_singular: Article
+    folder: src/content/news
+    extension: json
+    format: json
+    create: true
+    identifier_field: url
+    slug: "{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{url}}"
+    description: "Paste the link to an article about Junks or one of our shows and tag the shows. The site reads the image, title, summary, date and source from the article by itself each time it rebuilds (every night, or after you publish). Fill in a field below only to replace what the article says."
+    fields:
+      - { name: url, label: Article link, widget: string, pattern: ["^https://", "Must start with https://"], hint: "The full link to the article." }
+      - { name: shows, label: Shows (tags), widget: relation, collection: shows, value_field: "{{slug}}", search_fields: [title, city], display_fields: ["{{title}}, {{city}}"], multiple: true, required: false, hint: "Which of our shows the article is about. Visitors can filter News by these, and the article shows up on each show's page." }
+      - { name: autoFill, label: Read details from the article, widget: boolean, default: true, hint: "Turn off if the site cannot read the article (for example behind a paywall); then fill in the fields below yourself." }
+      - { name: title, label: Title (optional), widget: string, required: false, maxlength: 160 }
+      - { name: summary, label: Summary (optional), widget: text, required: false, hint: "A sentence or two. Up to 400 characters." }
+      - { name: date, label: Date (optional), widget: datetime, type: date, format: YYYY-MM-DD, required: false }
+      - name: image
+        label: Image (optional)
+        widget: object
+        required: false
+        fields:
+          - { name: src, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string, hint: "Describe the image for people who cannot see it." }
+      - { name: source, label: Source name (optional), widget: string, required: false, maxlength: 60, hint: "e.g. Rolling Stone Indonesia. Normally taken from the article's site." }
+
   - name: team
     label: Team
     label_singular: Team member

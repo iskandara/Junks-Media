@@ -1,0 +1,14 @@
+{
+  "url": "https://example.com/sample-news-2",
+  "shows": [
+    "sample-artist-d-live-in-jakarta"
+  ],
+  "autoFill": false,
+  "title": "[Sample] Headline of a review of the show",
+  "summary": "[Placeholder summary] A sentence or two from the article.",
+  "image": {
+    "src": "../../assets/montage/sample-05.jpg",
+    "alt": "Sample photo"
+  },
+  "source": "Sample magazine"
+}

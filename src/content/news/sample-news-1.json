@@ -1,0 +1,14 @@
+{
+  "url": "https://example.com/sample-news-1",
+  "shows": [
+    "sample-festival-2025"
+  ],
+  "autoFill": false,
+  "title": "[Sample] Headline of an article about the festival",
+  "summary": "[Placeholder summary] The first lines of the article appear here, read from the news site.",
+  "image": {
+    "src": "../../assets/montage/sample-02.jpg",
+    "alt": "Sample photo"
+  },
+  "source": "Sample news site"
+}

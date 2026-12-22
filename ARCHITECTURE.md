@@ -89,7 +89,7 @@ Sveltia notes **(verify against current docs)**: backend `github` with the repo 
 
 ## 5. Components
 
-`Header`, `Footer`, `Seo`, `Hero`, `ShowCard`, `ShowGrid`, `ShowFilters`, `DateBlock`, `VenueBlock`, `DiscoverAreas`, `Gallery` (captions, prev/next, keyboard), `TicketsBlock` (switches to the "event ended" state on past shows), `ProductCard`, `NewsletterForm`, `ContactForm`, `AboutHero` (video + logo overlay), `TeamGrid`, `PartnerLogos`.
+`Header`, `Footer`, `Seo`, `Hero`, `ShowCard`, `ShowGrid`, `ShowFilters`, `DateBlock`, `VenueBlock`, `DiscoverAreas` (not used since 22 Dec 2026), `Gallery` (captions, prev/next, keyboard), `TicketsBlock` (switches to the "event ended" state on past shows), `ProductCard`, `NewsCard` (News & Press, data from `src/lib/news.ts`), `NewsletterForm`, `ContactForm`, `AboutHero` (video + logo overlay), `TeamGrid`, `PartnerLogos`.
 
 Show status lives in `src/lib/shows.ts`: a show is **past** when `endDate` is before today in `Asia/Jakarta` at build time. Sort upcoming ascending, past descending. Pages render from this single function so Home, `/shows/` and `/past/` never disagree.
 

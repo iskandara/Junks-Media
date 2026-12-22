@@ -1524,3 +1524,16 @@ html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
 }
 ::view-transition-old(*.photo-grow) { animation: vt-fade-out 420ms ease-in 80ms both; }
 ::view-transition-new(*.photo-grow) { animation: vt-fade-in 420ms ease-out both; }
+
+/* News & Press (owner's request, 22 Dec 2026): show tags on each card. */
+.news-tag {
+  display: inline-block;
+  border: 2px solid currentColor;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.news-tag:hover { background: var(--color-highlight); color: var(--color-ink); }
+.news-tag:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 2px; }

@@ -21,7 +21,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
    - **Tour stops**: for a show with several dates or venues (a tour), add one row per date with its city and venue. Set the start and end date to the first and last stop; the city and venue fields above count as the first stop. The show page then lists every date and venue.
    - **Cover photo**: optional. It fills the screen at the top of the show page with the headline bottom right, so use a wide landscape photo (2000px or more across). Gallery photos join it as slides with dots.
    - **Look and feel**: pick a **preset**. This sets the show's colours, headline font, texture and big shape on the home page and on its own page. The other fields there are optional tweaks. If your colours are hard to read, the site switches the text to black or white.
-   - **Discover**: one item per stage or area, with its artists.
+   - **Discover**: one item per stage or area, with its artists. No longer shown on the show page (owner's request, 22 Dec 2026); the line-up still prints on the Past shows receipts.
    - **Gallery**: add photos after the show. They also slide in the cover at the top of the show page. Every photo needs alt text (a short description for people who cannot see it).
    - **Ticket link**: leave empty until sales open; the page then says the link is coming.
    - **Feature on the home page**: tick it on the one show that should be the big poster at the top. If no show is ticked, the next upcoming show is used.
@@ -29,6 +29,7 @@ Open `https://<your-domain>/admin/` and sign in with GitHub. You need write acce
 
 ### Other content
 - **Merch**: name, photo, price as it should read, link to the product on the external store, collection.
+- **News & Press**: paste the article's link and tag the shows it is about. On each rebuild the site reads the article's image, title, summary, date and the news site's name and icon by itself. Fill in a field only to replace what the article says, or turn off "Read details from the article" for a site that cannot be read (paywall); then fill in title, image and source yourself. Cards open the article on its own site. Visitors filter News by show, and each show page lists its own press under "In the press". The four "[Sample]" articles are placeholders: delete them once real ones are in.
 - **Team** and **Partners**: show up on the About page once at least one is added.
 - **Settings > Site settings**: footer audio (an MP3 for the footer's Play button; until one is set, Play shows as coming soon), social links (Instagram, LinkedIn, TikTok, Threads: each lights up its footer icon, missing ones show greyed out), tagline, contact emails (the "Send email" button shows the info address on hover and copies it on press; else booking; with neither it links to Instagram), social links, search defaults, Google Analytics ID (empty = off).
 - **Settings > About page**: the story, the line under the logo, and the hero video link (see below).

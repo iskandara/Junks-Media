@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Motif from '../../components/Motif.astro';
 import DateBlock from '../../components/DateBlock.astro';
 import VenueBlock from '../../components/VenueBlock.astro';
-import DiscoverAreas from '../../components/DiscoverAreas.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import { getNews } from '../../lib/news';
 import Gallery from '../../components/Gallery.astro';
 import TicketsBlock from '../../components/TicketsBlock.astro';
 import { fitStyle, themeStyle } from '../../lib/themes';
@@ -32,6 +33,9 @@ const cover = show.data.heroImage
   ? [{ src: show.data.heroImage.src, alt: show.data.heroImage.alt }, ...show.data.gallery.map((g) => ({ src: g.image, alt: g.alt }))]
   : [];
 const { Content } = await render(show);
+// Press about this show (News & Press entries tagged with it).
+const press = (await getNews()).filter((n) => n.shows.includes(show.id));
+const showMap = new Map([[show.id, show]]);
 const og = show.data.heroImage ? (await getImage({ src: show.data.heroImage.src, width: 1200 })).src : undefined;
 const description = `${show.data.title}${show.data.subtitle ? `, ${show.data.subtitle}` : ''}. ${formatDates(show)}, ${venueNames || cities}.`;
 
@@ -58,9 +62,9 @@ const jsonLd = {
 const sections = [
   ['date', tour ? 'Dates' : 'Date'],
   ['venue', tour ? 'Venues' : 'Venue'],
-  ['discover', 'Discover'],
   ['gallery', 'Gallery'],
   ['tickets', 'Tickets'],
+  ...(press.length > 0 ? [['press', 'Press']] : []),
 ];
 ---
 <Base title={show.data.title} description={description} image={og} fonts={showFonts([show])} jsonLd={jsonLd}>
@@ -138,12 +142,20 @@ const sections = [
         <VenueBlock venue={venue} city={show.data.city} stops={stops} />
       </div>
       {show.body?.trim() && <div class="max-w-2xl text-xl leading-relaxed [overflow-wrap:anywhere]"><Content /></div>}
-      <DiscoverAreas show={show} />
       <Gallery show={show} past={past} />
       {show.data.videoUrl && (
         <p><a href={show.data.videoUrl} rel="noopener" class="py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Watch the aftermovie</a></p>
       )}
       <TicketsBlock show={show} past={past} next={next} />
+      {press.length > 0 && (
+        <section id="press" aria-labelledby="press-h" class="flex flex-col gap-6">
+          <h2 id="press-h" class="headline text-5xl uppercase">In the press</h2>
+          <ul class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {press.map((n) => <li><NewsCard item={n} shows={showMap} heading="h3" /></li>)}
+          </ul>
+          <a href={`/news/?event=${show.id}`} class="self-start py-2 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">All news about {show.data.title}</a>
+        </section>
+      )}
     </div>
   </div>
 </Base>

@@ -1,0 +1,14 @@
+{
+  "url": "https://example.com/sample-news-4",
+  "shows": [
+    "sample-artist-a-live-in-jakarta"
+  ],
+  "autoFill": false,
+  "title": "[Sample] Headline of an announcement",
+  "summary": "[Placeholder summary] Replace these sample articles in the CMS under News & Press.",
+  "image": {
+    "src": "../../assets/montage/sample-11.jpg",
+    "alt": "Sample photo"
+  },
+  "source": "Sample newspaper"
+}

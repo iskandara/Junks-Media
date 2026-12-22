@@ -1,0 +1,38 @@
+---
+// One News & Press card: image, title, date, summary, the source's icon and name, and the shows it is
+// tagged with. The image and title open the article on its own site in a new tab.
+import { Image } from 'astro:assets';
+import { newsDate, type NewsItem } from '../lib/news';
+import { showUrl, type Show } from '../lib/shows';
+interface Props { item: NewsItem; shows: Map<string, Show>; heading?: 'h2' | 'h3' }
+const { item, shows, heading = 'h2' } = Astro.props;
+const H = heading;
+const tags = item.shows.map((id) => shows.get(id)).filter((s): s is Show => Boolean(s));
+---
+<article class="news-card flex h-full flex-col gap-3">
+  <a href={item.url} target="_blank" rel="noopener" class="group flex flex-col gap-3 no-underline">
+    <span class="news-img block aspect-[3/2] overflow-hidden border-[3px] border-current bg-white">
+      {item.image && 'local' in item.image ? (
+        <Image src={item.image.local} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 440px, (min-width: 640px) 45vw, 92vw" loading="lazy" class="size-full object-cover transition-[scale] duration-300 group-hover:scale-[1.03]" />
+      ) : item.image ? (
+        <img src={item.image.remote} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="size-full object-cover transition-[scale] duration-300 group-hover:scale-[1.03]" />
+      ) : (
+        <span class="grid size-full place-items-center p-4 text-center font-poster text-3xl uppercase text-ink/70">{item.source}</span>
+      )}
+    </span>
+    <H class="line-clamp-3 text-2xl font-extrabold leading-tight underline-offset-4 decoration-[3px] group-hover:underline">
+      {item.title}<span class="sr-only"> (opens {item.source} in a new tab)</span>
+    </H>
+  </a>
+  {item.date && <p class="text-sm font-bold"><time datetime={item.date.toISOString().slice(0, 10)}>{newsDate(item.date)}</time></p>}
+  {item.summary && <p class="line-clamp-3 text-base leading-snug">{item.summary}</p>}
+  <p class="mt-auto flex items-center gap-2 pt-1 text-sm font-bold">
+    {item.icon && <img src={item.icon} alt="" width="16" height="16" loading="lazy" referrerpolicy="no-referrer" class="size-4 shrink-0 object-contain" />}
+    <span class="truncate">{item.source}</span>
+  </p>
+  {tags.length > 0 && (
+    <ul class="flex flex-wrap gap-2" aria-label="Shows">
+      {tags.map((s) => <li><a href={showUrl(s)} class="news-tag">{s.data.title}</a></li>)}
+    </ul>
+  )}
+</article>
