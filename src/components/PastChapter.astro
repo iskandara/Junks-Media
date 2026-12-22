@@ -3,8 +3,11 @@
 // and only the content moves: the next show wipes up from the bottom while this one's content slides away.
 // Without scroll-driven animation support, or with reduced motion, chapters fall back to sticky full-screen
 // posters that stack as you scroll.
+// The side opposite the text is a full-bleed photo slideshow (wider screens only): the show's gallery
+// photos, or three of the sample photos in src/assets/montage/ (tagged "Sample") until it has some.
+// Every photo gets the same light grain and grade so real and sample photos sit together.
 import { Image } from 'astro:assets';
-import Motif from './Motif.astro';
+import type { ImageMetadata } from 'astro';
 import { fitStyle, themeStyle } from '../lib/themes';
 import { posterDate, showCities, showStops, showUrl, showTheme, type Show } from '../lib/shows';
 interface Props { show: Show; index: number; last: boolean }
@@ -13,6 +16,13 @@ const t = showTheme(show);
 const venues = [...new Set((await showStops(show)).map((s) => s.venue?.data.name).filter(Boolean))];
 const headingId = `past-${show.id}`;
 const flip = index % 2 === 1;
+const samples = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/montage/*.jpg', { eager: true }),
+).map((m) => m.default);
+const usingSamples = show.data.gallery.length === 0;
+const slides = usingSamples
+  ? [0, 1, 2].map((k) => ({ src: samples[(index * 3 + k) % samples.length], alt: '' }))
+  : show.data.gallery.map((g) => ({ src: g.image, alt: g.alt }));
 // Each layer reads its own step's timeline (enter) and the next step's (exit). Names are declared on the stage.
 const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
 ---
@@ -22,8 +32,23 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
   class:list={['themed stage-layer flex items-center overflow-clip border-t-4 border-ink px-4 pb-10 pt-(--clear) sm:px-10', { 'stage-last': last }]}
   style={themeStyle(t) + timelines}
 >
-  {t.texture !== 'none' && <div aria-hidden="true" class={`texture-${t.texture} pointer-events-none absolute top-16 size-[640px] rounded-full opacity-20 md:opacity-50 ${flip ? '-left-24' : '-right-24'}`}></div>}
-  <Motif motif={t.motif} class={`pointer-events-none absolute top-6 size-40 opacity-15 md:top-1/2 md:size-[clamp(14rem,34vw,30rem)] md:-translate-y-1/2 md:opacity-90 ${flip ? 'left-[3%]' : 'right-[3%]'}`} style="color:var(--ink)" />
+  <div class={`chapter-slides absolute inset-y-0 hidden w-[36%] md:block lg:w-[40%] ${flip ? 'left-0' : 'right-0'}`} data-chapter-slides {...(usingSamples ? { 'aria-hidden': 'true' } : {})}>
+    {slides.map((p, i) => (
+      <Image
+        src={p.src}
+        alt={p.alt}
+        widths={[640, 960, 1400]}
+        sizes="40vw"
+        loading="lazy"
+        class="chapter-slide absolute inset-0 size-full object-cover"
+        data-slide
+        data-active={i === 0 ? '' : undefined}
+        aria-hidden={i === 0 ? undefined : 'true'}
+      />
+    ))}
+    <span aria-hidden="true" class="photo-grain pointer-events-none absolute inset-0"></span>
+    {usingSamples && <span class="absolute bottom-3 right-3 bg-white px-2 py-1 font-mono text-xs font-bold uppercase tracking-[.15em] text-ink">Sample photos</span>}
+  </div>
   <div class="stage-out relative mx-auto w-full max-w-[1440px]">
     <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[58%] md:gap-5 ${flip ? 'items-end text-right md:ml-auto' : ''}`}>
       <p class="text-base font-extrabold tracking-wide">{showCities(show)} · {posterDate(show.data.startDate)}</p>
@@ -35,7 +60,10 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
       )}
       {venues.length > 0 && <p class="text-lg">{venues.join(' · ')}</p>}
       {show.data.heroImage && (
-        <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="chapter-photo aspect-[3/2] w-full max-w-[520px] border-[3px] border-current object-cover" />
+        <span class="relative block w-fit max-w-full">
+          <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[480, 960]} sizes="(min-width: 640px) 520px, 90vw" class="chapter-photo photo-graded aspect-[3/2] w-full max-w-[min(520px,100%)] border-[3px] border-current object-cover" />
+          <span aria-hidden="true" class="photo-grain pointer-events-none absolute inset-0"></span>
+        </span>
       )}
       <a href={showUrl(show)} class="py-3 text-lg font-extrabold underline decoration-[3px] underline-offset-4 hover:no-underline">Photos and details</a>
     </div>
@@ -45,3 +73,25 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
     <p style="transform:rotate(-12deg)" class={`stamp-in paper absolute bottom-[12%] hidden border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none md:block ${flip ? 'left-[8%]' : 'right-[8%]'}`}>SOLD OUT</p>
   )}
 </article>
+
+<script>
+  // Side slideshow: crossfades every 5 s while its show is on screen; never under reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const box of document.querySelectorAll<HTMLElement>('[data-chapter-slides]')) {
+      const slides = [...box.querySelectorAll<HTMLElement>('[data-slide]')];
+      if (slides.length < 2) continue;
+      let at = 0;
+      let seen = false;
+      new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.6 }).observe(box);
+      setInterval(() => {
+        if (!seen || document.hidden || box.offsetParent === null) return;
+        at = (at + 1) % slides.length;
+        slides.forEach((s, i) => {
+          s.toggleAttribute('data-active', i === at);
+          if (i === at) s.removeAttribute('aria-hidden');
+          else s.setAttribute('aria-hidden', 'true');
+        });
+      }, 5000);
+    }
+  }
+</script>

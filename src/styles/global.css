@@ -1477,3 +1477,21 @@ img.pr-reel-img {
 }
 .site-footer[data-night] .montage-pause:focus-visible { outline-color: #fff; }
 html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
+
+/* Home page past shows: photo side (owner's request, 22 Dec 2026). Full-bleed slideshow opposite the
+   text, crossfading. Grain and a light grade on every photo (side and text column) so the show photos
+   and the sample photos look like one set. */
+.chapter-slide {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.chapter-slide[data-active] { opacity: 1; }
+.chapter-slide,
+.photo-graded {
+  filter: saturate(0.82) contrast(1.06);
+}
+.photo-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
