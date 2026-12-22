@@ -23,7 +23,7 @@ const onHome = Astro.url.pathname === '/';
     <Image src={show.data.heroImage.src} alt={show.data.heroImage.alt} widths={[400, 800]} sizes="(min-width: 1024px) 400px, 90vw" class="relative aspect-[3/2] w-full border-[3px] border-current object-cover" />
   )}
   <p class="relative text-sm font-extrabold">{formatDates(show)} · {showCities(show)}</p>
-  <H class="headline fit-title relative uppercase [--min:1.75rem] [--size:3rem]" style={`${fitStyle(show.data.title)}${onHome ? `;view-transition-name:${vtName(show, 'title')}` : ''}`}>{show.data.title}</H>
+  <H class="headline fit-title relative uppercase [--min:1.75rem] [--size:3rem]" style={`${fitStyle(show.data.title)}${onHome ? `;view-transition-name:${vtName(show, 'title')};view-transition-class:show-title` : ''}`}>{show.data.title}</H>
   {show.data.subtitle && <p class="relative font-poster text-xl uppercase [overflow-wrap:anywhere]">{show.data.subtitle}</p>}
   <span class="relative mt-auto pt-2 text-sm font-extrabold underline decoration-2 underline-offset-4 group-hover:no-underline">
     {past ? 'See the show' : show.data.soldOut ? 'Sold out, see details' : 'Dates and tickets'}

@@ -3,13 +3,14 @@
 // and only the content moves: the next show wipes up from the bottom while this one's content slides away.
 // Without scroll-driven animation support, or with reduced motion, chapters fall back to sticky full-screen
 // posters that stack as you scroll.
-// The side opposite the text is a full-bleed photo slideshow (wider screens only): the show's gallery
-// photos, or three of the sample photos in src/assets/montage/ (tagged "Sample") until it has some.
-// Every photo gets the same light grain and grade so real and sample photos sit together.
+// The other half (under the text on phones) is printed like the receipts on /past/: the main photo (the
+// show's header photo) and a strip of its gallery photos sliding sideways, both grey through a dot screen.
+// Until a show has them, sample photos from src/assets/montage/ stand in, tagged "Sample".
+// The main photo is paired with the show page's cover (view transition): it grows into it and fades to colour.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { fitStyle, themeStyle } from '../lib/themes';
-import { posterDate, showCities, showStops, showUrl, showTheme, type Show } from '../lib/shows';
+import { posterDate, showCities, showStops, showUrl, showTheme, vtName, type Show } from '../lib/shows';
 interface Props { show: Show; index: number; last: boolean }
 const { show, index, last } = Astro.props;
 const t = showTheme(show);
@@ -19,9 +20,13 @@ const flip = index % 2 === 1;
 const samples = Object.values(
   import.meta.glob<{ default: ImageMetadata }>('../assets/montage/*.jpg', { eager: true }),
 ).map((m) => m.default);
-const usingSamples = show.data.gallery.length === 0;
-const slides = usingSamples
-  ? [0, 1, 2].map((k) => ({ src: samples[(index * 3 + k) % samples.length], alt: '' }))
+const sample = (k: number) => samples[(index * 4 + k) % samples.length];
+const main = show.data.heroImage
+  ? { src: show.data.heroImage.src, alt: show.data.heroImage.alt, sample: false }
+  : { src: sample(0), alt: '', sample: true };
+const reelSamples = show.data.gallery.length === 0;
+const reel = reelSamples
+  ? [1, 2, 3].map((k) => ({ src: sample(k), alt: '' }))
   : show.data.gallery.map((g) => ({ src: g.image, alt: g.alt }));
 // Each layer reads its own step's timeline (enter) and the next step's (exit). Names are declared on the stage.
 const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
@@ -35,7 +40,7 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
   <div class="stage-out relative mx-auto w-full max-w-[1440px] px-4 sm:px-10 md:px-0">
     <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[calc(50%-2.5rem)] md:gap-5 ${flip ? 'md:ml-auto md:items-end md:text-right' : ''}`}>
       <p class="text-base font-extrabold tracking-wide">{showCities(show)} · {posterDate(show.data.startDate)}</p>
-      <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={fitStyle(show.data.title)}>{show.data.title}</h3>
+      <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')};view-transition-class:show-title`}>{show.data.title}</h3>
       {show.data.subtitle && <p class:list={['paper max-w-full self-start px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip && 'md:self-end']}>{show.data.subtitle}</p>}
       {show.data.soldOut && (
         // Phones: the stamp sits in the text flow so it can never cover the title or the link.
@@ -46,50 +51,35 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
     </div>
   </div>
   {/* Photos: under the text on phones (filling the rest of the screen), the other half on wider screens. */}
-  <div
-    class={`chapter-slides relative mt-6 min-h-[13rem] flex-1 overflow-hidden border-4 border-(--ink) md:absolute md:inset-y-0 md:mt-0 md:w-1/2 ${flip ? 'md:left-0' : 'md:right-0'}`}
-    data-chapter-slides
-    {...(usingSamples ? { 'aria-hidden': 'true' } : { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': `Photos of ${show.data.title}` })}
-  >
-    <div class="chapter-track absolute inset-0 flex" data-track>
-      {[...slides, slides[0]].map((p, i) => (
-        <div class="relative h-full w-full shrink-0" data-slide={i < slides.length ? '' : undefined} aria-hidden={i === 0 ? undefined : 'true'}>
-          <Image src={p.src} alt={i < slides.length ? p.alt : ''} widths={[640, 960, 1400]} sizes="(min-width: 768px) 50vw, 100vw" loading="lazy" class="chapter-slide absolute inset-0 size-full object-cover" />
-        </div>
-      ))}
+  <div class={`home-print relative mt-6 flex min-h-[13rem] flex-1 flex-col gap-3 border-4 border-(--ink) p-3 md:absolute md:inset-y-0 md:mt-0 md:w-1/2 md:gap-4 md:p-5 ${flip ? 'md:left-0' : 'md:right-0'}`} data-chapter-slides>
+    <div class="relative min-h-0 flex-1">
+      <Image
+        src={main.src}
+        alt={main.alt}
+        widths={[640, 960, 1400]}
+        sizes="(min-width: 768px) 50vw, 100vw"
+        loading="lazy"
+        class="print-photo absolute inset-0 size-full"
+        style={`view-transition-name:${vtName(show, 'poster')};view-transition-class:photo-grow`}
+        aria-hidden={main.sample ? 'true' : undefined}
+      />
+      {main.sample && <span class="print-tag absolute bottom-2 right-2">Sample photo</span>}
     </div>
-    <span aria-hidden="true" class="photo-grain pointer-events-none absolute inset-0"></span>
-    {usingSamples && <span class="absolute bottom-3 right-3 bg-white px-2 py-1 font-mono text-xs font-bold uppercase tracking-[.15em] text-ink">Sample photos</span>}
+    <div class="home-reel relative" {...(reelSamples ? { 'aria-hidden': 'true' } : { role: 'region', 'aria-label': `Photos of ${show.data.title}`, tabindex: '0' })}>
+      <div class="pr-reel-track">
+        {[0, 1].map((copy) => (
+          <ul class="pr-reel-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {reel.map((g) => (
+              <li><Image src={g.src} alt={copy === 1 ? '' : g.alt} widths={[240, 480]} sizes="220px" loading="lazy" class="home-reel-img" /></li>
+            ))}
+          </ul>
+        ))}
+      </div>
+      {reelSamples && <span class="print-tag absolute bottom-3 right-2">Sample photos</span>}
+    </div>
   </div>
   {show.data.soldOut && (
     // Wider screens: slapped on the photo side of the poster, opposite the text column.
     <p style="transform:rotate(-12deg)" class={`stamp-in paper absolute bottom-[12%] hidden border-[5px] border-ink px-5 py-2 font-poster text-[clamp(2.5rem,5vw,4rem)] leading-none md:block ${flip ? 'left-[8%]' : 'right-[8%]'}`}>SOLD OUT</p>
   )}
 </article>
-
-<script>
-  // Photos slide sideways to the next every 5 s while the show is on screen; never under reduced motion.
-  // The first photo is repeated at the end of the strip, so the loop always slides forward.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const box of document.querySelectorAll<HTMLElement>('[data-chapter-slides]')) {
-      const track = box.querySelector<HTMLElement>('[data-track]')!;
-      const items = [...track.children] as HTMLElement[];
-      const n = items.length - 1;
-      if (n < 2) continue;
-      let at = 0;
-      let seen = false;
-      new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.5 }).observe(box);
-      const go = (i: number, animate: boolean) => {
-        track.style.transition = animate ? 'translate 900ms cubic-bezier(.65,0,.35,1)' : 'none';
-        track.style.translate = `${-i * 100}% 0`;
-        items.forEach((el, k) => (k === i % n && k < n ? el.removeAttribute('aria-hidden') : el.setAttribute('aria-hidden', 'true')));
-        at = i;
-      };
-      track.addEventListener('transitionend', () => { if (at === n) go(0, false); });
-      setInterval(() => {
-        if (!seen || document.hidden) return;
-        go(at + 1, true);
-      }, 5000);
-    }
-  }
-</script>

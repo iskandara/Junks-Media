@@ -1406,6 +1406,8 @@ img.pr-reel-img {
 ::view-transition-new(*) { animation: vt-fade-in 200ms ease-out 60ms both; }
 ::view-transition-old(root) { animation: vt-fade-out 220ms ease-out both; }
 ::view-transition-new(root) { animation: vt-fade-in 320ms ease-out 160ms both; }
+/* Titles always glide above the growing poster or photo. */
+::view-transition-group(*.show-title) { z-index: 1; }
 ::view-transition-group(site-menu) { z-index: 2; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
@@ -1475,13 +1477,50 @@ img.pr-reel-img {
 html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
 
 /* Home page past shows: photo side (owner's request, 22 Dec 2026). Half the poster on wider screens,
-   under the text on phones; photos slide sideways, framed in the heading colour. Grain and a light
-   grade on every photo so the show photos and the sample photos look like one set. */
-.chapter-slide {
-  filter: saturate(0.82) contrast(1.06);
+   under the text on phones, framed in the heading colour. Printed like the /past/ receipts: receipt paper,
+   the main photo on top and a sliding strip of gallery photos under it, both grey through a dot screen. */
+.home-print {
+  background: #fbfaf6;
+  color: var(--color-ink);
 }
-.photo-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.55;
+.print-photo,
+.home-reel-img {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.6) brightness(1.05);
+  mask: radial-gradient(circle, #000 55%, transparent 62%) 0 0 / 3px 3px;
 }
+.home-reel {
+  overflow: hidden;
+  border-block: 3px solid currentColor;
+  padding-block: 8px;
+}
+.home-reel .pr-reel-track { animation-play-state: running; }
+.home-reel:is(:hover, :focus) .pr-reel-track { animation-play-state: paused; }
+.home-reel:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
+.home-reel-img {
+  display: block;
+  width: clamp(88px, 14vw, 220px);
+  aspect-ratio: 3 / 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-reel { overflow-x: auto; }
+}
+.print-tag {
+  background: #fff;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+/* Home to show page: the printed main photo grows into the full-screen cover and fades to colour on the
+   way (slower crossfade than the other pairs). Both keep their crop while the box changes shape. */
+::view-transition-old(*.photo-grow),
+::view-transition-new(*.photo-grow) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(*.photo-grow) { animation: vt-fade-out 420ms ease-in 80ms both; }
+::view-transition-new(*.photo-grow) { animation: vt-fade-in 420ms ease-out both; }
