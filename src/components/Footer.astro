@@ -8,6 +8,8 @@
 //   Email    hover or focus shows the address, pressing copies it (scripts/copy-email.ts).
 //   Jacks    MIC and LINE IN: press to plug a cable in (with a click), press again to pull it out.
 //   REC toggles its lamp (red when pressed, grey when pressed again). The speaker grille is decoration.
+// Night: once the footer is a third of the way up the screen, its white background fades to navy (and back
+// when you scroll up again). Under reduced motion the colour just switches.
 // Everything works by keyboard, and nothing moves on its own: the dial text turns with scrolling only,
 // and not at all with reduced motion.
 import Montage from './Montage.astro';
@@ -54,7 +56,7 @@ const grille = Array.from({ length: 49 }, (_, i) => [i % 7, Math.floor(i / 7)])
   .filter(([x, y]) => Math.hypot(x - 3, y - 3) < 3.6);
 const dialText = `${site.tagline || site.name} · `.toUpperCase();
 ---
-<footer class="bg-white">
+<footer class="site-footer" data-footer>
   <div class="device-frame px-2 pb-3 pt-8 sm:px-3">
     <div class="device" data-device style={`--scr-bg:${palettes[0].bg};--scr-fg:${palettes[0].fg}`}>
       <div class="device-grid">
@@ -197,6 +199,13 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
 
 <script>
   import '../scripts/copy-email';
+  // Night: navy once the footer's top passes 65% of the screen height, white again above that.
+  const footer = document.querySelector<HTMLElement>('[data-footer]');
+  if (footer) {
+    new IntersectionObserver(([e]) => footer.toggleAttribute('data-night', e.isIntersecting), {
+      rootMargin: '0px 0px -35% 0px',
+    }).observe(footer);
+  }
   // Jacks: plug a cable in or pull it out, with a short click (silent if sound is off on Past shows).
   let jackAudio: AudioContext | undefined;
   for (const jack of document.querySelectorAll<HTMLButtonElement>('[data-jack]')) {

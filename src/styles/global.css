@@ -1459,3 +1459,21 @@ img.pr-reel-img {
   outline: 3px solid #fff;
   outline-offset: -4px;
 }
+
+/* Footer night (owner's request, 22 Dec 2026): the footer's white fades to the site navy as it comes
+   into view (Footer.astro sets data-night). The panel itself stays light; text around it turns white
+   (16:1 on navy). The page canvas follows, so overscrolling past the footer shows navy too. */
+.site-footer,
+.site-footer .montage {
+  background-color: #fff;
+  color: var(--color-ink);
+  transition: background-color 900ms cubic-bezier(.4, 0, .2, 1), color 900ms cubic-bezier(.4, 0, .2, 1);
+}
+.site-footer .montage { background-color: #f3f1ec; }
+.site-footer[data-night],
+.site-footer[data-night] .montage {
+  background-color: var(--color-navy);
+  color: #fff;
+}
+.site-footer[data-night] .montage-pause:focus-visible { outline-color: #fff; }
+html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
