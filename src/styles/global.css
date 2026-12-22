@@ -1477,7 +1477,7 @@ img.pr-reel-img {
 html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
 
 /* Home page past shows: photo side (owner's request, 22 Dec 2026). Half the poster on wider screens,
-   under the text on phones, framed in the heading colour. Printed like the /past/ receipts: receipt paper,
+   under the text on phones. Printed like the /past/ receipts: receipt paper,
    the main photo on top and a sliding strip of gallery photos under it, both grey through a dot screen. */
 .home-print {
   background: #fbfaf6;

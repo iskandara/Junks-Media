@@ -51,7 +51,7 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
     </div>
   </div>
   {/* Photos: under the text on phones (filling the rest of the screen), the other half on wider screens. */}
-  <div class={`home-print relative mt-6 flex min-h-[13rem] flex-1 flex-col gap-3 border-4 border-(--ink) p-3 md:absolute md:inset-y-0 md:mt-0 md:w-1/2 md:gap-4 md:p-5 ${flip ? 'md:left-0' : 'md:right-0'}`} data-chapter-slides>
+  <div class={`home-print relative mt-6 flex min-h-[13rem] flex-1 flex-col gap-3 p-3 md:absolute md:inset-y-0 md:mt-0 md:w-1/2 md:gap-4 md:p-5 ${flip ? 'md:left-0' : 'md:right-0'}`} data-chapter-slides>
     <div class="relative min-h-0 flex-1">
       <Image
         src={main.src}
