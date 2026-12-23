@@ -65,6 +65,14 @@ const validDate = (s: string | undefined) => {
   return Number.isNaN(d.getTime()) ? undefined : d;
 };
 
+/** "Headline - Site Name" or "Headline | Site Name" becomes "Headline" (the source is shown on its own). */
+function stripSite(title: string | undefined, site: string | undefined): string | undefined {
+  if (!title || !site) return title;
+  const esc = site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const cut = title.replace(new RegExp(`\\s+[-|\u2013\u2014\u00b7:]\\s+${esc}\\s*$`, 'i'), '').trim();
+  return cut || title;
+}
+
 /** Reads an article page's meta data. Pure, so it can be tested without the network. */
 export function parseMeta(html: string, pageUrl: string): PageMeta {
   const head = html.slice(0, 400_000);
@@ -92,12 +100,13 @@ export function parseMeta(html: string, pageUrl: string): PageMeta {
     else if (rel.includes('apple-touch-icon') && !touch) touch = httpUrl(a.href, pageUrl);
   }
 
+  const siteName = pick('og:site_name', 'application-name', 'apple-mobile-web-app-title');
   return {
-    title: pick('og:title', 'twitter:title') ?? (titleTag ? decode(titleTag) : undefined),
+    title: stripSite(pick('og:title', 'twitter:title') ?? (titleTag ? decode(titleTag) : undefined), siteName),
     summary: pick('og:description', 'twitter:description', 'description'),
     image: httpUrl(pick('og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src'), pageUrl),
     date: validDate(pick('article:published_time', 'og:published_time', 'datepublished', 'date', 'pubdate') ?? ldDate ?? timeTag),
-    siteName: pick('og:site_name', 'application-name', 'apple-mobile-web-app-title'),
+    siteName,
     icon: icon ?? touch ?? httpUrl('/favicon.ico', pageUrl),
   };
 }
