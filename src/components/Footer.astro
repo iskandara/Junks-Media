@@ -4,7 +4,7 @@
 //            The last fader stop turns the screen off: a dithered mic on black.
 //   PLAY     plays the audio file from Site settings (greyed out until one is set); the knob is volume.
 //   Mic pad  each press adds a thunder bolt above the mic, the fourth press clears them.
-//   Links    Upcoming events, Past events, About, Merch (centre of the dial), four socials (new tab).
+//   Links    Upcoming events, Past events, About, News & Press (centre of the dial), four socials (new tab).
 //   Email    hover or focus shows the address, pressing copies it (scripts/copy-email.ts).
 //   Jacks    MIC and LINE IN: press to plug a cable in (with a click), press again to pull it out.
 //   REC toggles its lamp (red when pressed, grey when pressed again). The speaker grille is decoration.
@@ -183,7 +183,7 @@ const dialText = `${site.tagline || site.name} · `.toUpperCase();
             <line x1="100" y1="22" x2="100" y2="30" stroke="currentColor" stroke-width="2"/>
             <text><textPath href="#dial-path" textLength="535" lengthAdjust="spacing">{dialText}{dialText}</textPath></text>
           </svg>
-          <a href="/merch/" class="tile round dial-btn">Merch</a>
+          <a href="/news/" class="tile round dial-btn dial-news"><span>News &amp;</span><span>Press</span></a>
         </div>
       </div>
     </div>

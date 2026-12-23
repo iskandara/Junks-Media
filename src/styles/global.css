@@ -776,7 +776,7 @@ html:has(.stage) {
 /* Speaker grille */
 .d-grille { place-items: center; }
 .d-grille svg { fill: var(--color-ink); }
-/* Dial: Merch in the middle, the tagline around it turns as the page scrolls. */
+/* Dial: News & Press in the middle, the tagline around it turns as the page scrolls. */
 .d-dial {
   position: relative;
   display: grid;
@@ -800,6 +800,7 @@ html:has(.stage) {
   font-weight: 700;
   letter-spacing: 0.12em;
   fill: currentColor;
+  pointer-events: none; /* the ring lies over the button; let clicks through */
 }
 /* The tagline turns slowly round the dial: one turn a minute. Still with reduced motion. */
 .dial-ring {
@@ -811,6 +812,14 @@ html:has(.stage) {
 .device .dial-btn {
   width: 52%;
   font-size: var(--key);
+}
+/* Two short lines so "News & Press" fits the round button (was "Merch"). */
+.device .dial-news {
+  place-content: center;
+  gap: 0.1em;
+  font-size: calc(var(--key) * 0.72);
+  line-height: 1;
+  text-align: center;
 }
 
 /* ---------- Past shows: the junk drawer of receipts (past.astro, PastReceipt.astro) ----------
