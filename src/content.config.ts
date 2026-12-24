@@ -65,7 +65,7 @@ const shows = defineCollection({
       theme: z
         .object({
           preset: z.enum(PRESET_IDS).default('poster-cream'),
-          headlineFont: opt(z.enum(FONT_IDS)),
+          headlineFont: opt(z.enum(FONT_IDS)), // ignored since 24 Dec 2026: all shows use Anton
           texture: opt(z.enum(TEXTURE_IDS)),
           motif: opt(z.enum(MOTIF_IDS)),
           background: opt(hex),

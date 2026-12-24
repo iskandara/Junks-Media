@@ -70,7 +70,7 @@ export const PRESETS = {
     accent: '#F0412B',
     paper: '#F3D9C4',
     paperText: '#4A0B12',
-    font: 'pirata',
+    font: 'anton',
     texture: 'grain',
     motif: 'none',
   },
@@ -81,7 +81,7 @@ export const PRESETS = {
     accent: '#111111',
     paper: '#FFFFFF',
     paperText: '#111111',
-    font: 'archivoBlack',
+    font: 'anton',
     texture: 'grain',
     motif: 'bolt',
   },
@@ -92,7 +92,7 @@ export const PRESETS = {
     accent: '#7FD3E6',
     paper: '#EDE6D6',
     paperText: '#101B3D',
-    font: 'bebas',
+    font: 'anton',
     texture: 'stripes',
     motif: 'circle',
   },
@@ -103,7 +103,7 @@ export const PRESETS = {
     accent: '#E2462B',
     paper: '#FFF7E6',
     paperText: '#13261A',
-    font: 'shrikhand',
+    font: 'anton',
     texture: 'halftone',
     motif: 'circle',
   },
@@ -141,7 +141,9 @@ export function resolveTheme(input: ThemeInput | undefined) {
   if (!text || contrast(text, background) < 4.5) {
     text = contrast('#141414', background) >= contrast('#FFFFFF', background) ? '#141414' : '#FFFFFF';
   }
-  const fontId = input?.headlineFont ?? base.font;
+  // Owner's request (24 Dec 2026): every show's headings use Anton. A headlineFont saved on older
+  // entries is ignored; the other fonts stay in FONTS so they can come back as a choice later.
+  const fontId: FontId = 'anton';
   return {
     background,
     text,

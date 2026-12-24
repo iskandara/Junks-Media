@@ -156,6 +156,7 @@ html:has(.stage) {
   );
   max-width: min(100%, max(var(--measure, 100%), calc(var(--longest, 8) * var(--glyph, 0.6) * 1em)));
   overflow-wrap: anywhere;
+  text-wrap: balance; /* no lone short word on the last line */
 }
 .chapter-title {
   --size: clamp(3.25rem, min(9vw, 12svh), 8.5rem);
