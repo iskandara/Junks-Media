@@ -901,6 +901,9 @@ html:has(.stage) {
 .pr-paper {
   padding: 16px 18px calc(var(--tear) + 14px);
   color: var(--color-ink);
+  /* Slight paper grain (owner's request, 25 Dec 2026): speckle and faint fibres over the receipt paper. */
+  background-image: url('/textures/paper-grain.svg');
+  background-size: 240px 240px;
 }
 .pr-head {
   display: block;
