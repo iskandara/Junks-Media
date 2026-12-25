@@ -21,7 +21,8 @@ const links = [
 ];
 const instagram = site.socials.find((s) => /instagram/i.test(s.label));
 ---
-<header class="receipt-wrap fixed left-3 top-3 z-50 [view-transition-name:site-menu] sm:left-5 sm:top-5" data-receipt data-open={startOpen ? '' : undefined}>
+{/* z-[1000]: the menu stays above everything on every page (open receipts use 60, dragged junk 70). */}
+<header class="receipt-wrap fixed left-3 top-3 z-[1000] [view-transition-name:site-menu] sm:left-5 sm:top-5" data-receipt data-open={startOpen ? '' : undefined}>
   <div class="receipt w-[180px] font-mono text-ink sm:w-[212px]">
     <div class="flex items-center justify-between gap-2 py-2 pl-3.5 pr-1.5">
       <a href="/" aria-label="Junks Media, home" class="block py-1.5">
