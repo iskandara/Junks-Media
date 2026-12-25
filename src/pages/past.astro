@@ -1,6 +1,8 @@
 ---
 // Past shows as a junk drawer full of folded till receipts, one pile per year (newest on top).
-// Press a receipt to unfold it (one open at a time), press it again to open the show.
+// Phones and tablets: press a receipt to unfold it (one open at a time), press it again to open the show.
+// Desktop (1024px and wider, owner's request 25 Dec 2026): each receipt unfolds by itself as it scrolls
+// into view and stays open; pressing it opens the show. Silent, since browsers allow sound only after a press.
 // The rustle is synthesised with Web Audio on each unfold, only after a press, and can be switched off
 // (remembered in localStorage).
 import Base from '../layouts/Base.astro';
@@ -16,7 +18,7 @@ const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
     <div class="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-4 sm:px-10">
       <div>
         <h1 id="h" class="font-poster text-[clamp(3.5rem,9vw,6.5rem)] uppercase leading-none">Past shows</h1>
-        {years.length > 0 && <p class="mt-3 max-w-md text-lg">Every show we put on, kept like old receipts. Press one to unfold it.</p>}
+        {years.length > 0 && <p class="mt-3 max-w-md text-lg">Every show we put on, kept like old receipts. <span class="lg:hidden">Press one to unfold it.</span><span class="hidden lg:inline">Press one to see the show.</span></p>}
       </div>
       {years.length > 0 && (
         <button type="button" class="min-h-11 border-2 border-white/80 px-4 font-mono text-[12px] font-bold uppercase tracking-[.15em]" aria-pressed="true" data-sound>
@@ -100,20 +102,46 @@ const numberOf = new Map(past.map((s, i) => [s.id, past.length - i]));
   for (const card of cards) {
     card.querySelector('[data-pr-toggle]')!.addEventListener('click', () => {
       if (card.hasAttribute('data-open')) { location.href = card.dataset.href!; return; }
-      for (const other of cards) if (other !== card && other.hasAttribute('data-open')) setOpen(other, false);
+      if (!desktop.matches) for (const other of cards) if (other !== card && other.hasAttribute('data-open')) setOpen(other, false);
       setOpen(card, true);
       rustle();
     });
   }
-  // Esc or a press outside folds the open receipt.
+  // Desktop: unfold each receipt as it comes into view and leave it open.
+  const desktop = matchMedia('(min-width: 1024px)');
+  let io: IntersectionObserver | undefined;
+  const watch = () => {
+    io?.disconnect();
+    io = undefined;
+    if (!desktop.matches) return;
+    io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const card = e.target as HTMLElement;
+          if (!card.hasAttribute('data-open')) setOpen(card, true);
+          io!.unobserve(card);
+        }
+      },
+      { rootMargin: '0px 0px -15% 0px' },
+    );
+    for (const c of cards) io.observe(c);
+  };
+  watch();
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches) for (const c of cards) setOpen(c, false);
+    watch();
+  });
+  // Esc or a press outside folds the open receipt (phones and tablets only).
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || desktop.matches) return;
     const open = cards.find((c) => c.hasAttribute('data-open'));
     if (!open) return;
     setOpen(open, false);
     open.querySelector<HTMLButtonElement>('[data-pr-toggle]')!.focus();
   });
   addEventListener('pointerdown', (e) => {
+    if (desktop.matches) return;
     for (const c of cards) if (c.hasAttribute('data-open') && !c.contains(e.target as Node)) setOpen(c, false);
   });
 </script>
