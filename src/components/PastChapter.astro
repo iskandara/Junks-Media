@@ -39,6 +39,9 @@ const timelines = `--tl:--step-${index};--tl-next:--step-${index + 1};`;
 >
   <div class="stage-out relative mx-auto w-full max-w-[1440px] px-4 sm:px-10 md:px-0">
     <div class={`chapter-in fit-box flex min-w-0 flex-col gap-4 md:max-w-[calc(50%-2.5rem)] md:gap-5 ${flip ? 'md:ml-auto md:items-end md:text-right' : ''}`}>
+      <a href="/past/" class:list={['past-tag-link group -mb-2 self-start', flip && 'md:self-end']}>
+        <span class="past-tag"><span aria-hidden="true" class="past-tag-star">★</span>Past shows<span aria-hidden="true" class="past-tag-arrow">→</span></span>
+      </a>
       <p class="text-base font-extrabold tracking-wide">{showCities(show)} · {posterDate(show.data.startDate)}</p>
       <h3 id={headingId} class="chapter-title fit-title headline uppercase" style={`${fitStyle(show.data.title)};view-transition-name:${vtName(show, 'title')};view-transition-class:show-title`}>{show.data.title}</h3>
       {show.data.subtitle && <p class:list={['paper max-w-full self-start px-3.5 py-1 font-poster text-[clamp(1.5rem,4svh,1.875rem)] uppercase', flip && 'md:self-end']}>{show.data.subtitle}</p>}

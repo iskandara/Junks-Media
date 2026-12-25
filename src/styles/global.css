@@ -1547,3 +1547,45 @@ html:has(.site-footer[data-night]) { background-color: var(--color-navy); }
 }
 .news-tag:hover { background: var(--color-highlight); color: var(--color-ink); }
 .news-tag:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 2px; }
+
+/* Home past shows: a "Past shows" ticket stub above the date (owner's request, 25 Dec 2026). Menu-receipt
+   paper and Space Mono, a punched notch on each end, a dashed perforation, tilted a little. Hover or
+   focus straightens it, the star spins and the arrow nudges out. The link box is 44px tall to tap. */
+.past-tag-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+  filter: drop-shadow(3px 3px 0 var(--ink, #141414)); /* follows the notched shape */
+}
+.past-tag-link:active { filter: drop-shadow(1px 1px 0 var(--ink, #141414)); }
+.past-tag {
+  --notch: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.4rem 0.95rem;
+  background: #fbfaf6;
+  color: #141414;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+  outline: 1.5px dashed #141414;
+  outline-offset: -4px;
+  border: 2px solid #141414;
+  mask:
+    radial-gradient(circle var(--notch) at left center, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at right center, #0000 98%, #000) right / 51% 100% no-repeat;
+  rotate: -2.5deg;
+  transition: rotate 220ms var(--ease-snap), translate 220ms var(--ease-snap);
+}
+.past-tag-star { display: inline-block; color: var(--color-junks); transition: rotate 420ms var(--ease-snap); }
+.past-tag-arrow { display: inline-block; transition: translate 220ms var(--ease-snap); }
+.past-tag-link:hover .past-tag, .past-tag-link:focus-visible .past-tag { rotate: 1.5deg; translate: 0 -2px; }
+.past-tag-link:hover .past-tag-star, .past-tag-link:focus-visible .past-tag-star { rotate: 144deg; }
+.past-tag-link:hover .past-tag-arrow, .past-tag-link:focus-visible .past-tag-arrow { translate: 3px 0; }
+.past-tag-link:active .past-tag { translate: 1px 1px; }
+.past-tag-link:focus-visible { outline: 3px solid var(--color-junks); outline-offset: 3px; }
